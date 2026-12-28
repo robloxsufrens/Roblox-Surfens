@@ -159,40 +159,42 @@
         #hud-username span { color: #FFD700; }
 
         /* ════════════ LEADERBOARD SYSTEM STYLES ════════════ */
-        #leaderboard-screen { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: linear-gradient(160deg, #1a1a2e 0%, #22223a 100%); display: none; flex-direction: column; z-index: 160; pointer-events: all; }
-        #leaderboard-header { display: flex; align-items: center; justify-content: space-between; padding: 14px 22px; background: rgba(0,0,0,0.35); border-bottom: 2px solid rgba(255,255,255,0.1); flex-shrink: 0; }
-        #leaderboard-title { font-family: 'Bangers', cursive; font-size: 30px; color: #FFD700; text-shadow: 2px 2px 0 rgba(0,0,0,0.5); transform: rotate(-2deg); }
+        #leaderboard-screen { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: linear-gradient(160deg, #150a33 0%, #24104f 55%, #120826 100%); display: none; flex-direction: column; z-index: 160; pointer-events: all; }
+        #leaderboard-header { display: flex; align-items: center; justify-content: space-between; padding: 14px 22px; background: rgba(20,6,50,0.55); border-bottom: 2px solid rgba(113,50,245,0.65); flex-shrink: 0; }
+        #leaderboard-title { font-family: 'Bangers', cursive; font-size: 30px; color: #d9c8ff; text-shadow: 2px 2px 0 rgba(75,31,168,0.9), 0 0 18px rgba(113,50,245,0.65); transform: rotate(-2deg); }
         #leaderboard-close { width: 38px; height: 38px; border-radius: 50%; background: rgba(255,255,255,0.1); border: 2px solid rgba(255,255,255,0.3); color: white; font-size: 18px; cursor: pointer; display: flex; align-items: center; justify-content: center; }
         #leaderboard-close:hover { background: rgba(255,107,107,0.3); border-color: #FF6B6B; }
         #leaderboard-body { flex: 1; display: flex; flex-direction: column; overflow: hidden; padding: 16px 18px; }
         #leaderboard-tabs { display: flex; gap: 8px; margin-bottom: 14px; flex-shrink: 0; }
         .lb-tab { font-family: 'Bangers', cursive; font-size: 15px; letter-spacing: 0.5px; color: rgba(255,255,255,0.7); background: rgba(255,255,255,0.06); border: 2px solid rgba(255,255,255,0.15); border-radius: 20px; padding: 7px 16px; cursor: pointer; transition: all 0.15s; }
         .lb-tab:hover { background: rgba(255,255,255,0.12); color: white; }
-        .lb-tab.active { background: #9b59b6; color: white; border-color: #9b59b6; }
+        .lb-tab.active { background: linear-gradient(180deg, #8a5cff, #7132F5 60%, #4b1fa8); color: white; border-color: #a78bfa; box-shadow: 0 0 14px rgba(113,50,245,0.55); }
         #leaderboard-list-wrap { flex: 1; overflow-y: auto; padding-right: 4px; }
         #leaderboard-list-wrap::-webkit-scrollbar { width: 6px; }
         #leaderboard-list-wrap::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.2); border-radius: 3px; }
         #leaderboard-list { display: flex; flex-direction: column; gap: 6px; }
-        .lb-row { display: flex; align-items: center; background: rgba(255,255,255,0.06); border: 2px solid rgba(255,255,255,0.1); border-radius: 12px; padding: 10px 14px; transition: all 0.15s; }
-        .lb-row:hover { background: rgba(255,255,255,0.1); }
-        .lb-row.top-1 { border-color: #FFD700; background: rgba(255,215,0,0.1); }
-        .lb-row.top-2 { border-color: #C0C0C0; background: rgba(192,192,192,0.08); }
-        .lb-row.top-3 { border-color: #CD7F32; background: rgba(205,127,50,0.08); }
+        .lb-row { display: flex; align-items: center; background: rgba(113,50,245,0.10); border: 2px solid rgba(167,139,250,0.28); border-radius: 12px; padding: 10px 14px; transition: all 0.15s; }
+        .lb-row:hover { background: rgba(113,50,245,0.20); }
+        .lb-row.me { border-color: #a78bfa; background: rgba(113,50,245,0.30); box-shadow: 0 0 16px rgba(113,50,245,0.45); }
+        .lb-you { font-family: 'Roboto', sans-serif; font-size: 9px; font-weight: 900; letter-spacing: 0.6px; color: #fff; background: #7132F5; border-radius: 8px; padding: 2px 7px; margin-left: 8px; vertical-align: 2px; }
+        .lb-row.top-1 { border-color: #c4b5fd; background: rgba(113,50,245,0.34); }
+        .lb-row.top-2 { border-color: rgba(196,181,253,0.65); background: rgba(113,50,245,0.22); }
+        .lb-row.top-3 { border-color: rgba(167,139,250,0.5); background: rgba(113,50,245,0.16); }
         .lb-rank { font-family: 'Bangers', cursive; font-size: 22px; width: 36px; text-align: center; color: rgba(255,255,255,0.6); }
-        .lb-rank.gold { color: #FFD700; }
+        .lb-rank.gold { color: #e9e2ff; text-shadow: 0 0 12px rgba(167,139,250,0.9); }
         .lb-rank.silver { color: #C0C0C0; }
         .lb-rank.bronze { color: #CD7F32; }
         .lb-info { flex: 1; margin-left: 12px; }
         .lb-name { font-family: 'Bangers', cursive; font-size: 16px; color: white; }
         .lb-meta { font-size: 11px; color: rgba(255,255,255,0.5); display: flex; gap: 8px; }
-        .lb-score { font-family: 'Bangers', cursive; font-size: 22px; color: #FFD700; text-align: right; min-width: 80px; }
+        .lb-score { font-family: 'Bangers', cursive; font-size: 22px; color: #d9c8ff; text-align: right; min-width: 80px; }
         .lb-empty { text-align: center; color: rgba(255,255,255,0.4); font-size: 16px; padding: 40px 20px; }
         .lb-empty-icon { font-size: 48px; margin-bottom: 10px; }
-        #leaderboard-footer { padding: 10px 22px; background: rgba(0,0,0,0.25); border-top: 2px solid rgba(255,255,255,0.08); text-align: center; font-size: 11px; color: rgba(255,255,255,0.4); flex-shrink: 0; }
+        #leaderboard-footer { padding: 10px 22px; background: rgba(20,6,50,0.55); border-top: 2px solid rgba(113,50,245,0.45); text-align: center; font-size: 11px; color: rgba(217,200,255,0.75); flex-shrink: 0; }
         .new-highscore-badge { background: linear-gradient(90deg, #FFD700, #FFA500); color: #333; font-family: 'Bangers', cursive; font-size: 14px; padding: 4px 14px; border-radius: 20px; display: inline-block; margin-top: 10px; animation: pulse 1.5s infinite; }
         .lb-filter-row { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; flex-shrink: 0; }
         #lb-search { flex: 1; padding: 8px 14px; font-size: 14px; color: white; background: rgba(255,255,255,0.08); border: 2px solid rgba(255,255,255,0.15); border-radius: 20px; outline: none; }
-        #lb-search:focus { border-color: #9b59b6; }
+        #lb-search:focus { border-color: #7132F5; box-shadow: 0 0 12px rgba(113,50,245,0.45); }
         #lb-search::placeholder { color: rgba(255,255,255,0.4); }
         .btn-leaderboard { background: linear-gradient(180deg, #C89BF2 0%, #9b59b6 45%, #6E3A8C 100%); --btn-shade: #45225B; margin-top: 4px; } .btn-leaderboard:hover { filter: brightness(1.06); }
 
@@ -346,7 +348,7 @@
             <div id="leaderboard-list"></div>
         </div>
     </div>
-    <div id="leaderboard-footer">Top 50 scores are saved locally on your device</div>
+    <div id="leaderboard-footer">&#x1F4A7; Scores on this device only &mdash; best score per player, last 30 days</div>
 </div>
 
 <!-- ════════════ DAILY REWARDS SCREEN ════════════ -->
@@ -4570,8 +4572,12 @@ const game = new SubwaySurfers3D();
     //  CONSTANTS & STORAGE HELPERS
     // ──────────────────────────────────────────────────────────
     const USERNAME_KEY = 'subway_username';
-    const LEADERBOARD_KEY = 'subway_leaderboard';
+    // v2 key: scores submitted to older builds (pre-Ink theme / old speed
+    // curve) are intentionally NOT carried over — fresh board.
+    const LEADERBOARD_KEY = 'surfens_leaderboard_v2';
+    const LEGACY_LEADERBOARD_KEY = 'subway_leaderboard';
     const MAX_ENTRIES = 50;
+    const MAX_AGE_MS = 30 * 24 * 60 * 60 * 1000; // drop entries older than 30 days
 
     function loadUsername() {
         return localStorage.getItem(USERNAME_KEY) || '';
@@ -4579,16 +4585,52 @@ const game = new SubwaySurfers3D();
     function saveUsername(name) {
         localStorage.setItem(USERNAME_KEY, name.trim());
     }
+    // Validate + prune expired + keep only each player's best score
+    // (username match is case-insensitive), sorted desc, capped.
+    function cleanLeaderboard(entries) {
+        if (!Array.isArray(entries)) return [];
+        const cutoff = Date.now() - MAX_AGE_MS;
+        const bestByName = {};
+        entries.forEach(e => {
+            if (!e || typeof e.username !== 'string' || !e.username.trim()) return;
+            const score = Math.floor(Number(e.score));
+            const date = Number(e.date);
+            if (!isFinite(score) || score <= 0 || !isFinite(date) || date < cutoff) return;
+            const key = e.username.trim().toLowerCase();
+            const clean = {
+                username: e.username.trim(),
+                score: score,
+                distance: Math.max(0, Math.floor(Number(e.distance) || 0)),
+                coins: Math.max(0, Math.floor(Number(e.coins) || 0)),
+                character: typeof e.character === 'string' ? e.character : 'jake',
+                date: date
+            };
+            if (!bestByName[key] || clean.score > bestByName[key].score) bestByName[key] = clean;
+        });
+        return Object.keys(bestByName).map(k => bestByName[k])
+            .sort((a, b) => b.score - a.score)
+            .slice(0, MAX_ENTRIES);
+    }
     function loadLeaderboard() {
-        try { return JSON.parse(localStorage.getItem(LEADERBOARD_KEY)) || []; }
-        catch (e) { return []; }
+        // One-time cleanup of the legacy board so old submitted scores
+        // never resurface. Username and other saves are untouched.
+        try { localStorage.removeItem(LEGACY_LEADERBOARD_KEY); } catch (e) {}
+        let raw = [];
+        try { raw = JSON.parse(localStorage.getItem(LEADERBOARD_KEY)) || []; }
+        catch (e) { raw = []; }
+        const cleaned = cleanLeaderboard(raw);
+        // Persist the cleanup (pruned/deduped) so storage stays tidy.
+        try {
+            if (JSON.stringify(cleaned) !== JSON.stringify(raw)) {
+                localStorage.setItem(LEADERBOARD_KEY, JSON.stringify(cleaned));
+            }
+        } catch (e) {}
+        return cleaned;
     }
     function saveLeaderboard(entries) {
-        // Keep only top MAX_ENTRIES sorted by score descending
-        entries.sort((a, b) => b.score - a.score);
-        if (entries.length > MAX_ENTRIES) entries = entries.slice(0, MAX_ENTRIES);
-        localStorage.setItem(LEADERBOARD_KEY, JSON.stringify(entries));
-        return entries;
+        const cleaned = cleanLeaderboard(entries);
+        try { localStorage.setItem(LEADERBOARD_KEY, JSON.stringify(cleaned)); } catch (e) {}
+        return cleaned;
     }
 
     // ──────────────────────────────────────────────────────────
@@ -4735,24 +4777,36 @@ const game = new SubwaySurfers3D();
             return;
         }
 
+        const myName = (loadUsername() || '').trim().toLowerCase();
         let html = '';
         entries.forEach((entry, index) => {
             const rank = index + 1;
             const rankClass = rank === 1 ? 'gold' : rank === 2 ? 'silver' : rank === 3 ? 'bronze' : '';
-            const rowClass = rank === 1 ? 'top-1' : rank === 2 ? 'top-2' : rank === 3 ? 'top-3' : '';
-            const dateStr = new Date(entry.date).toLocaleDateString();
+            const isMe = myName && entry.username.trim().toLowerCase() === myName;
+            const rowClass = (rank === 1 ? 'top-1' : rank === 2 ? 'top-2' : rank === 3 ? 'top-3' : '') + (isMe ? ' me' : '');
             const charName = entry.character ? entry.character.charAt(0).toUpperCase() + entry.character.slice(1) : 'Jake';
 
             html += '<div class="lb-row ' + rowClass + '">';
             html += '<div class="lb-rank ' + rankClass + '">' + rank + '</div>';
             html += '<div class="lb-info">';
-            html += '<div class="lb-name">' + escapeHtml(entry.username) + '</div>';
-            html += '<div class="lb-meta"><span>' + charName + '</span> &bull; <span>' + entry.distance + 'm</span> &bull; <span>' + entry.coins + ' coins</span> &bull; <span>' + dateStr + '</span></div>';
+            html += '<div class="lb-name">' + escapeHtml(entry.username) + (isMe ? '<span class="lb-you">YOU</span>' : '') + '</div>';
+            html += '<div class="lb-meta"><span>' + escapeHtml(charName) + '</span> &bull; <span>' + entry.distance + 'm</span> &bull; <span>' + entry.coins + ' coins</span> &bull; <span>' + relativeDate(entry.date) + '</span></div>';
             html += '</div>';
             html += '<div class="lb-score">' + entry.score.toLocaleString() + '</div>';
             html += '</div>';
         });
         lbList.innerHTML = html;
+    }
+
+    function relativeDate(ts) {
+        const then = new Date(ts);
+        const now = new Date();
+        const startOf = d => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
+        const days = Math.round((startOf(now) - startOf(then)) / 86400000);
+        if (days <= 0) return 'Today';
+        if (days === 1) return 'Yesterday';
+        if (days < 30) return days + 'd ago';
+        return then.toLocaleDateString();
     }
 
     function escapeHtml(text) {
@@ -4870,28 +4924,40 @@ const game = new SubwaySurfers3D();
     // ──────────────────────────────────────────────────────────
     //  SAVE SCORE TO LEADERBOARD (called on game over)
     // ──────────────────────────────────────────────────────────
+    let scoreSubmittedForRun = false;
     function saveScoreToLeaderboard() {
-        const username = loadUsername() || 'Anonymous';
+        // showGameOver can fire more than once for the same run
+        // (multiple collision paths) — submit at most once per run.
+        if (scoreSubmittedForRun) return;
+        scoreSubmittedForRun = true;
+
+        const score = Math.floor(g.score);
+        if (!isFinite(score) || score <= 0) return;
+
+        const username = (loadUsername() || 'Anonymous').trim() || 'Anonymous';
         const entries = loadLeaderboard();
 
-        // Keep a direct reference to the new entry object so we can find it
-        // again after sorting, even if the username/score isn't unique.
-        const newEntry = {
+        // One entry per player: only replace the stored best when this
+        // run actually beats it (case-insensitive username match).
+        const key = username.toLowerCase();
+        const existing = entries.find(e => e.username.trim().toLowerCase() === key);
+        if (existing && existing.score >= score) {
+            const badge = document.getElementById('new-highscore-badge');
+            if (badge) badge.style.display = 'none';
+            return;
+        }
+        const kept = entries.filter(e => e.username.trim().toLowerCase() !== key);
+        kept.push({
             username: username,
-            score: Math.floor(g.score),
+            score: score,
             distance: Math.floor(g.distance),
             coins: g.coins,
             character: g.selectedChar,
             date: Date.now()
-        };
-        entries.push(newEntry);
+        });
 
-        const saved = saveLeaderboard(entries);
-
-        // Check if this score is in top 3 (object identity survives the sort,
-        // but the entry may have been dropped if the board is full and the
-        // score didn't make the cut, hence indexOf can return -1)
-        const playerRank = saved.indexOf(newEntry);
+        const saved = saveLeaderboard(kept);
+        const playerRank = saved.findIndex(e => e.username.trim().toLowerCase() === key);
 
         // Show new high score badge if top 3
         const newHighscoreBadge = document.getElementById('new-highscore-badge');
@@ -4916,6 +4982,7 @@ const game = new SubwaySurfers3D();
     // ──────────────────────────────────────────────────────────
     const _startGame = g.startGame.bind(g);
     g.startGame = function() {
+        scoreSubmittedForRun = false;
         _startGame();
         hudUsername.style.display = 'block';
         updateUsernameDisplay();
