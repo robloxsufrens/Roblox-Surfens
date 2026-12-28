@@ -48,6 +48,14 @@
         .btn-play { background: linear-gradient(180deg, #b79cff 0%, #7132F5 48%, #4b1fa8 100%); --btn-shade: #2a1a5e; } .btn-play:hover { filter: brightness(1.06); }
         .btn-characters { background: linear-gradient(180deg, #5e3fa8 0%, #3d2a7a 55%, #2a1a5e 100%); --btn-shade: #140a33; } .btn-characters:hover { filter: brightness(1.06); }
         .btn-shop { background: linear-gradient(180deg, #FFE28A 0%, #FFC233 45%, #F5A300 100%); color: #4a2f00; text-shadow: 0 1px 0 rgba(255,255,255,0.4); --btn-shade: #A66B00; } .btn-shop:hover { filter: brightness(1.06); }
+        .btn-gtd { display: inline-flex; flex-direction: column; align-items: center; gap: 3px; line-height: 1.05; text-decoration: none; background: linear-gradient(180deg, #d9c8ff 0%, #9d6bff 38%, #7132F5 72%, #4b1fa8 100%); --btn-shade: #2a1a5e; border: 2px solid rgba(255,255,255,0.75); box-shadow: inset 0 3px 0 rgba(255,255,255,0.55), inset 0 -6px 10px rgba(0,0,0,0.18), 0 7px 0 var(--btn-shade), 0 0 26px rgba(113,50,245,0.85), 0 14px 22px rgba(0,0,0,0.4); animation: gtdPulse 1.8s ease-in-out infinite; }
+        .btn-gtd:hover { filter: brightness(1.1); }
+        .btn-gtd .gtd-sub { display: inline-flex; align-items: center; gap: 8px; font-size: 15px; letter-spacing: 1.5px; color: #e6dcff; }
+        .btn-gtd .gtd-spots { font-family: 'Roboto', sans-serif; font-size: 11px; font-weight: 900; letter-spacing: 0.8px; color: #2a1a5e; background: linear-gradient(180deg, #FFE28A, #FFC233); border-radius: 999px; padding: 3px 9px; text-shadow: none; box-shadow: inset 0 1px 0 rgba(255,255,255,0.7), 0 2px 6px rgba(0,0,0,0.35); white-space: nowrap; }
+        @keyframes gtdPulse { 0%, 100% { box-shadow: inset 0 3px 0 rgba(255,255,255,0.55), inset 0 -6px 10px rgba(0,0,0,0.18), 0 7px 0 #2a1a5e, 0 0 18px rgba(113,50,245,0.65), 0 14px 22px rgba(0,0,0,0.4); } 50% { box-shadow: inset 0 3px 0 rgba(255,255,255,0.55), inset 0 -6px 10px rgba(0,0,0,0.18), 0 7px 0 #2a1a5e, 0 0 34px rgba(157,107,255,1), 0 14px 22px rgba(0,0,0,0.4); } }
+        .btn-gtd-username { font-size: 23px; padding: 12px 34px; border-radius: 30px; margin: 0; max-width: 92vw; }
+        .btn-gtd-menu { font-size: 22px; padding: 10px 32px; border-radius: 28px; margin: 6px 8px 2px; max-width: 92vw; }
+        @media (max-width: 600px) { .btn-gtd-username, .btn-gtd-menu { font-size: 21px; padding: 10px 28px; } .btn-gtd .gtd-spots { font-size: 10px; padding: 2px 7px; } }
         .character-select { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin: 16px 0; max-width: 560px; padding: 0 10px; }
         .char-card { width: 108px; height: 138px; background: linear-gradient(180deg, rgba(255,255,255,0.14), rgba(255,255,255,0.03) 40%, rgba(0,0,0,0.25));
             border-radius: 16px; border: 3px solid rgba(255,255,255,0.15); box-shadow: 0 6px 0 rgba(0,0,0,0.35), 0 10px 16px rgba(0,0,0,0.4), inset 0 2px 0 rgba(255,255,255,0.2);
@@ -513,6 +521,7 @@
             <div class="username-hint">3-16 characters, letters & numbers only</div>
         </div>
         <button class="btn btn-username" id="btn-username-save">&#x1F3C3; LET'S GO!</button>
+        <a class="btn btn-gtd btn-gtd-username" href="https://surfens.fun/gtd.html" target="_blank" rel="noopener"><span>&#x1F4A7; GTD FREE MINT</span><span class="gtd-sub">LOCK YOUR SPOT <span class="gtd-spots">500 SPOTS</span></span></a>
     </div>
 </div>
 
@@ -577,6 +586,7 @@
     </div>
     <button class="btn btn-play" id="btn-play">&#x25B6; PLAY</button>
     <div><button class="btn btn-characters" id="btn-shop">&#x1F6D2; SHOP</button><button class="btn btn-shop" id="btn-daily">&#x1F4C5; DAILY</button></div>
+    <a class="btn btn-gtd btn-gtd-menu" href="https://surfens.fun/gtd.html" target="_blank" rel="noopener"><span>&#x1F4A7; GTD FREE MINT</span><span class="gtd-sub">LOCK YOUR SPOT <span class="gtd-spots">500 SPOTS</span></span></a>
     <button class="btn btn-leaderboard" id="btn-leaderboard">&#x1F3C6; LEADERBOARD</button>
 </div>
 <div id="gameover-screen">
