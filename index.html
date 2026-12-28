@@ -3,54 +3,60 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-    <title>Roblox Surfens - Endless Runner</title>
+    <title>Roblox Surfens - Endless Runner on Ink</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%237132F5'/%3E%3Cpath d='M32 8 C38 20 45 27 45 37 a13 13 0 1 1 -26 0 C19 27 26 20 32 8z' fill='%23ffffff'/%3E%3Cellipse cx='26' cy='38' rx='3.4' ry='6' fill='%237132F5' opacity='0.55' transform='rotate(-18 26 38)'/%3E%3C/svg%3E">
     <link href="https://fonts.googleapis.com/css2?family=Bangers&family=Roboto:wght@400;700;900&display=swap" rel="stylesheet">
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; user-select: none; -webkit-user-select: none; }
-        body { overflow: hidden; background: #1a1a2e; font-family: 'Roboto', sans-serif; touch-action: none; }
+        body { overflow: hidden; background: #1c1038; font-family: 'Roboto', sans-serif; touch-action: none; }
         #game-container { position: relative; width: 100vw; height: 100vh; overflow: hidden; }
         #canvas-container { position: absolute; top: 0; left: 0; width: 100%; height: 100%; }
         canvas { display: block; }
         .ui-overlay { position: absolute; pointer-events: none; z-index: 10; }
         #hud { top: 0; left: 0; width: 100%; padding: 15px 20px; display: flex; justify-content: space-between; align-items: flex-start; }
         .hud-left, .hud-right { display: flex; flex-direction: column; gap: 8px; }
-        .hud-item { background: rgba(0,0,0,0.6); backdrop-filter: blur(10px); border-radius: 12px; padding: 8px 16px; color: white; font-weight: 900; text-shadow: 2px 2px 0 rgba(0,0,0,0.5); border: 2px solid rgba(255,255,255,0.2); }
+        .hud-item { background: rgba(28,16,56,0.62); backdrop-filter: blur(10px); border-radius: 12px; padding: 8px 16px; color: white; font-weight: 900; text-shadow: 2px 2px 0 rgba(0,0,0,0.5); border: 2px solid rgba(157,107,255,0.55); }
         .hud-item .label { font-size: 10px; text-transform: uppercase; letter-spacing: 1px; opacity: 0.8; font-weight: 400; }
         .hud-item .value { font-size: 24px; font-family: 'Bangers', cursive; letter-spacing: 1px; }
         .score-value { color: #FFD700; font-size: 32px !important; }
         .coin-value { color: #FFA500; }
-        .multiplier-value { color: #FF6B6B; }
-        .distance-value { color: #4ECDC4; }
+        .multiplier-value { color: #cdb4ff; }
+        .distance-value { color: #9d6bff; }
         #powerups-bar { position: absolute; bottom: 100px; left: 50%; transform: translateX(-50%); display: flex; gap: 10px; pointer-events: none; }
         .powerup-icon { width: 50px; height: 50px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 24px; border: 3px solid white; box-shadow: 0 4px 15px rgba(0,0,0,0.3); position: relative; animation: pulse 1s infinite; }
         .powerup-icon .timer { position: absolute; bottom: -20px; font-size: 12px; font-weight: 900; color: white; text-shadow: 1px 1px 2px black; }
         @keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.1); } }
-        #start-screen { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: radial-gradient(ellipse at center, rgba(10,10,20,0.35) 0%, rgba(5,5,15,0.6) 55%, rgba(0,0,0,0.82) 100%); display: flex; flex-direction: column; align-items: center; justify-content: center; z-index: 100; pointer-events: all; }
-        .game-title { position: relative; font-family: 'Bangers', cursive; font-size: 84px; letter-spacing: 2px; color: #FFE066; -webkit-text-stroke: 3px #B33D2E;
-            background: linear-gradient(180deg, #FFF6C8 0%, #FFD700 35%, #FFA500 70%, #FF8C00 100%);
+        #start-screen { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: radial-gradient(ellipse at center, rgba(42,26,94,0.32) 0%, rgba(24,12,52,0.58) 55%, rgba(10,4,28,0.85) 100%); display: flex; flex-direction: column; align-items: center; justify-content: center; z-index: 100; pointer-events: all; }
+        .game-title { position: relative; font-family: 'Bangers', cursive; font-size: 84px; letter-spacing: 2px; color: #e6dcff; -webkit-text-stroke: 2px #2a1a5e;
+            background: linear-gradient(180deg, #ffffff 0%, #e6dcff 30%, #cdb4ff 58%, #9d6bff 100%);
             -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
-            filter: drop-shadow(0 2px 0 #B33D2E) drop-shadow(0 4px 0 #B33D2E) drop-shadow(0 6px 0 #922) drop-shadow(0 9px 0 #7a1c1c) drop-shadow(0 14px 18px rgba(0,0,0,0.55));
+            filter: drop-shadow(0 2px 0 #2a1a5e) drop-shadow(0 4px 0 #2a1a5e) drop-shadow(0 6px 0 #1e0f45) drop-shadow(0 9px 0 #140a33) drop-shadow(0 14px 18px rgba(20,6,50,0.6));
             transform: rotate(-3deg) perspective(300px) rotateX(8deg); margin-bottom: 6px; animation: titleBounce 2s infinite; }
-        .game-subtitle { font-family: 'Bangers', cursive; font-size: 30px; letter-spacing: 3px; color: #7CF5E8; -webkit-text-stroke: 1.5px #0d6b63;
-            text-shadow: 0 2px 0 #0d6b63, 0 4px 0 #0a5049, 0 7px 10px rgba(0,0,0,0.5);
-            margin-bottom: 34px; transform: rotate(2deg); }
+        .game-subtitle { font-family: 'Bangers', cursive; font-size: 30px; letter-spacing: 3px; color: #e6dcff; -webkit-text-stroke: 1.5px #3b1478;
+            text-shadow: 0 2px 0 #3b1478, 0 4px 0 #2a1a5e, 0 7px 10px rgba(0,0,0,0.5);
+            margin-bottom: 10px; transform: rotate(2deg); }
+        .ink-badge { display: inline-flex; align-items: center; gap: 9px; background: linear-gradient(180deg, #8a5cff, #7132F5 55%, #4b1fa8);
+            border: 2px solid rgba(255,255,255,0.65); border-radius: 999px; padding: 6px 20px 6px 12px; margin-bottom: 22px;
+            box-shadow: 0 0 22px rgba(113,50,245,0.75), 0 6px 0 rgba(20,6,50,0.55), inset 0 2px 0 rgba(255,255,255,0.45);
+            font-family: 'Bangers', cursive; letter-spacing: 2px; color: white; font-size: 21px; text-shadow: 0 2px 0 rgba(20,6,50,0.6); }
+        .ink-badge svg { width: 26px; height: 26px; filter: drop-shadow(0 2px 3px rgba(20,6,50,0.55)); }
         @keyframes titleBounce { 0%, 100% { transform: rotate(-3deg) perspective(300px) rotateX(8deg) translateY(0); } 50% { transform: rotate(-3deg) perspective(300px) rotateX(8deg) translateY(-10px); } }
         .btn { position: relative; pointer-events: all; cursor: pointer; border: none; font-family: 'Bangers', cursive; font-size: 26px; letter-spacing: 1px; padding: 16px 46px; border-radius: 50px; color: white; text-shadow: 2px 2px 0 rgba(0,0,0,0.35);
             box-shadow: inset 0 3px 0 rgba(255,255,255,0.45), inset 0 -6px 10px rgba(0,0,0,0.18), 0 7px 0 var(--btn-shade, rgba(0,0,0,0.35)), 0 12px 18px rgba(0,0,0,0.35);
             transition: all 0.08s; margin: 8px; }
         .btn:active { transform: translateY(5px); box-shadow: inset 0 3px 0 rgba(255,255,255,0.45), inset 0 -4px 8px rgba(0,0,0,0.18), 0 2px 0 var(--btn-shade, rgba(0,0,0,0.35)), 0 4px 10px rgba(0,0,0,0.25); }
-        .btn-play { background: linear-gradient(180deg, #FF9B7A 0%, #FF6B4A 45%, #F5401F 100%); --btn-shade: #A81F0E; } .btn-play:hover { filter: brightness(1.06); }
-        .btn-characters { background: linear-gradient(180deg, #7CF2E8 0%, #38C9BC 45%, #16948A 100%); --btn-shade: #0C5A54; } .btn-characters:hover { filter: brightness(1.06); }
+        .btn-play { background: linear-gradient(180deg, #b79cff 0%, #7132F5 48%, #4b1fa8 100%); --btn-shade: #2a1a5e; } .btn-play:hover { filter: brightness(1.06); }
+        .btn-characters { background: linear-gradient(180deg, #5e3fa8 0%, #3d2a7a 55%, #2a1a5e 100%); --btn-shade: #140a33; } .btn-characters:hover { filter: brightness(1.06); }
         .btn-shop { background: linear-gradient(180deg, #FFE28A 0%, #FFC233 45%, #F5A300 100%); color: #4a2f00; text-shadow: 0 1px 0 rgba(255,255,255,0.4); --btn-shade: #A66B00; } .btn-shop:hover { filter: brightness(1.06); }
         .character-select { display: flex; gap: 16px; margin: 22px 0; }
         .char-card { width: 108px; height: 138px; background: linear-gradient(180deg, rgba(255,255,255,0.14), rgba(255,255,255,0.03) 40%, rgba(0,0,0,0.25));
             border-radius: 16px; border: 3px solid rgba(255,255,255,0.15); box-shadow: 0 6px 0 rgba(0,0,0,0.35), 0 10px 16px rgba(0,0,0,0.4), inset 0 2px 0 rgba(255,255,255,0.2);
             cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; padding-top: 10px; transition: all 0.2s; pointer-events: all; }
-        .char-card:hover { border-color: #FFD700; transform: translateY(-3px) scale(1.04); }
-        .char-card.selected { border-color: #4ECDC4; background: linear-gradient(180deg, rgba(78,205,196,0.32), rgba(78,205,196,0.05) 40%, rgba(0,0,0,0.25)); box-shadow: 0 0 0 3px rgba(78,205,196,0.55), 0 0 22px rgba(78,205,196,0.65), 0 6px 0 rgba(0,0,0,0.35), 0 10px 16px rgba(0,0,0,0.4); transform: translateY(-2px); }
+        .char-card:hover { border-color: #9d6bff; transform: translateY(-3px) scale(1.04); }
+        .char-card.selected { border-color: #9d6bff; background: linear-gradient(180deg, rgba(113,50,245,0.38), rgba(113,50,245,0.08) 40%, rgba(0,0,0,0.25)); box-shadow: 0 0 0 3px rgba(113,50,245,0.6), 0 0 24px rgba(113,50,245,0.8), 0 6px 0 rgba(0,0,0,0.35), 0 10px 16px rgba(0,0,0,0.4); transform: translateY(-2px); }
         .char-emoji { font-size: 50px; } .char-name { font-family: 'Bangers', cursive; letter-spacing: 1px; color: white; font-size: 15px; text-shadow: 0 2px 0 rgba(0,0,0,0.5); margin-top: auto; margin-bottom: 8px; }
         #social-link { pointer-events: all; display: inline-block; margin-top: 14px; color: rgba(255,255,255,0.7); font-size: 14px; font-weight: 700; text-decoration: none; border: 2px solid rgba(255,255,255,0.25); border-radius: 30px; padding: 6px 18px; transition: all 0.15s; }
-        #social-link:hover { color: white; border-color: #4ECDC4; background: rgba(78,205,196,0.12); }
+        #social-link:hover { color: white; border-color: #9d6bff; background: rgba(113,50,245,0.18); }
         /* Live 3D character thumbnails (replace generic hat/bow/headset/robot emoji) */
         .char-thumb { width: 92px; height: 100px; position: relative; display: flex; align-items: center; justify-content: center; }
         .char-thumb canvas { width: 100% !important; height: 100% !important; display: block; }
@@ -275,7 +281,8 @@
 <div id="start-screen" style="display:none;">
     <div class="game-title">ROBLOX SURFENS</div>
     <div class="game-subtitle">3D ENDLESS RUNNER</div>
-    <div id="welcome-text" style="font-family:'Bangers',cursive;font-size:22px;letter-spacing:1px;color:#fff;text-shadow:0 2px 0 rgba(0,0,0,0.6), 0 4px 8px rgba(0,0,0,0.5);margin-bottom:14px;">Welcome, <span id="welcome-username" style="color:#7CF5E8;">Player</span>!</div>
+    <div class="ink-badge"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 4 C39 18 47 26 47 38 a15 15 0 1 1 -30 0 C17 26 25 18 32 4z" fill="#ffffff"/><ellipse cx="25" cy="39" rx="3.6" ry="6.5" fill="#7132F5" opacity="0.55" transform="rotate(-18 25 39)"/></svg>ON INK</div>
+    <div id="welcome-text" style="font-family:'Bangers',cursive;font-size:22px;letter-spacing:1px;color:#fff;text-shadow:0 2px 0 rgba(0,0,0,0.6), 0 4px 8px rgba(0,0,0,0.5);margin-bottom:14px;">Welcome, <span id="welcome-username" style="color:#cdb4ff;">Player</span>!</div>
     <div class="character-select">
         <div class="char-card selected" data-char="jake"><div class="char-thumb" id="char-thumb-jake"><div class="char-emoji">&#x1F9E2;</div></div><div class="char-name">Jake</div></div>
         <div class="char-card" data-char="tricky"><div class="char-thumb" id="char-thumb-tricky"><div class="char-emoji">&#x1F380;</div></div><div class="char-name">Tricky</div></div>
@@ -302,7 +309,7 @@
 <div id="shop-screen">
     <div id="shop-header">
         <div id="shop-title">&#x1F6D2; SHOP</div>
-        <div id="shop-balance"><span class="coin-ico">&#x1FA99;</span><span class="coin-amt" id="shop-coin-amt">0</span></div>
+        <div id="shop-balance"><span class="coin-ico" style="color:#9d6bff;">&#x1F4A7;</span><span class="coin-amt" id="shop-coin-amt">0</span></div>
         <button id="shop-close">&#x2715;</button>
     </div>
     <div id="shop-body">
@@ -399,6 +406,38 @@ function rsSpeckle(x, w, h, n, alpha, light) {
 function rsStitch(x, x1, y1, x2, y2, col) {
     x.strokeStyle = col; x.lineWidth = 2; x.setLineDash([6, 5]);
     x.beginPath(); x.moveTo(x1, y1); x.lineTo(x2, y2); x.stroke(); x.setLineDash([]);
+}
+// Ink droplet logo (generic ink-drop mark + optional INK wordmark), drawn procedurally.
+function rsInkDrop(x, cx, cy, size, col, hi) {
+    x.save();
+    x.fillStyle = col;
+    x.beginPath();
+    x.moveTo(cx, cy - size * 0.62);
+    x.bezierCurveTo(cx + size * 0.42, cy - size * 0.08, cx + size * 0.5, cy + size * 0.14, cx + size * 0.5, cy + size * 0.3);
+    x.bezierCurveTo(cx + size * 0.5, cy + size * 0.58, cx + size * 0.28, cy + size * 0.72, cx, cy + size * 0.72);
+    x.bezierCurveTo(cx - size * 0.28, cy + size * 0.72, cx - size * 0.5, cy + size * 0.58, cx - size * 0.5, cy + size * 0.3);
+    x.bezierCurveTo(cx - size * 0.5, cy + size * 0.14, cx - size * 0.42, cy - size * 0.08, cx, cy - size * 0.62);
+    x.fill();
+    if (hi !== false) {
+        x.fillStyle = 'rgba(255,255,255,0.75)';
+        x.beginPath(); x.ellipse(cx - size * 0.18, cy + size * 0.28, size * 0.1, size * 0.2, 0.5, 0, 7); x.fill();
+    }
+    x.restore();
+}
+function rsInkSplatter(x, w, h, n, col, yMin, yMax) {
+    x.save(); x.fillStyle = col;
+    for (let i = 0; i < n; i++) {
+        const cx = Math.random() * w, cy = (yMin || 0) + Math.random() * ((yMax || h) - (yMin || 0));
+        const r = 2 + Math.random() * 9;
+        x.globalAlpha = 0.35 + Math.random() * 0.5;
+        x.beginPath(); x.arc(cx, cy, r, 0, 7); x.fill();
+        for (let j = 0; j < 4; j++) {
+            const a = Math.random() * 6.28, d = r + 3 + Math.random() * 12;
+            x.beginPath(); x.arc(cx + Math.cos(a) * d, cy + Math.sin(a) * d, 1 + Math.random() * 2.6, 0, 7); x.fill();
+        }
+        if (Math.random() > 0.6) x.fillRect(cx - 1, cy, 2, 8 + Math.random() * 22); // drip
+    }
+    x.restore(); x.globalAlpha = 1;
 }
 const RS_MAT_CACHE = {};
 function rsCached(key, build) { if (!RS_MAT_CACHE[key]) RS_MAT_CACHE[key] = build(); return RS_MAT_CACHE[key]; }
@@ -509,10 +548,13 @@ function rsTorsoMats(colors, id, shirtOverride) {
             x.strokeStyle = 'rgba(255,255,255,0.9)'; x.lineWidth = 6; x.lineCap = 'round';
             x.beginPath(); x.moveTo(w / 2 - 26, 34); x.quadraticCurveTo(w / 2 - 34, 84, w / 2 - 24, 118); x.stroke();
             x.beginPath(); x.moveTo(w / 2 + 26, 34); x.quadraticCurveTo(w / 2 + 34, 84, w / 2 + 24, 118); x.stroke();
-            // Chest print: badge + bolt
-            x.fillStyle = 'rgba(255,255,255,0.92)'; x.beginPath(); x.arc(66, 118, 34, 0, 7); x.fill();
-            x.strokeStyle = rsShade(shirt, 0.7); x.lineWidth = 5; x.beginPath(); x.arc(66, 118, 34, 0, 7); x.stroke();
-            bolt(x, 66, 118, 52, '#FFC400');
+            // Chest print: Ink droplet badge
+            x.fillStyle = 'rgba(255,255,255,0.94)'; x.beginPath(); x.arc(46, 118, 34, 0, 7); x.fill();
+            x.strokeStyle = '#7132F5'; x.lineWidth = 5; x.beginPath(); x.arc(46, 118, 34, 0, 7); x.stroke();
+            rsInkDrop(x, 46, 106, 38, '#7132F5');
+            x.fillStyle = '#3b1478'; x.font = 'bold 19px Arial'; x.textAlign = 'center';
+            x.fillText('INK', 46, 144);
+            rsInkSplatter(x, w, h, 7, '#7132F5', h * 0.45, h * 0.95);
             // Kangaroo pocket
             x.fillStyle = rsShade(shirt, 0.88);
             x.beginPath(); x.moveTo(48, h - 108); x.lineTo(w - 48, h - 108); x.lineTo(w - 72, h - 26); x.lineTo(72, h - 26); x.closePath(); x.fill();
@@ -528,13 +570,16 @@ function rsTorsoMats(colors, id, shirtOverride) {
             x.beginPath(); x.ellipse(w / 2, 44, 74, 46, 0, 0, Math.PI); x.fill();
             x.fillStyle = rsShade(shirt, 0.66);
             x.beginPath(); x.ellipse(w / 2, 40, 50, 30, 0, 0, Math.PI); x.fill();
-            // Big back print
-            x.fillStyle = 'rgba(255,255,255,0.94)'; x.beginPath(); x.arc(w / 2, 168, 62, 0, 7); x.fill();
-            x.strokeStyle = rsShade(shirt, 0.7); x.lineWidth = 7; x.beginPath(); x.arc(w / 2, 168, 62, 0, 7); x.stroke();
-            bolt(x, w / 2, 168, 96, '#FFC400');
+            // Big back print: Ink droplet + wordmark
+            x.fillStyle = 'rgba(255,255,255,0.94)'; x.beginPath(); x.arc(w / 2, 168, 64, 0, 7); x.fill();
+            x.strokeStyle = '#7132F5'; x.lineWidth = 7; x.beginPath(); x.arc(w / 2, 168, 64, 0, 7); x.stroke();
+            rsInkDrop(x, w / 2, 146, 72, '#7132F5');
+            x.fillStyle = '#3b1478'; x.font = 'bold 30px Arial'; x.textAlign = 'center';
+            x.fillText('INK', w / 2, 216);
             x.fillStyle = 'rgba(255,255,255,0.95)';
             x.font = 'bold 34px Arial'; x.textAlign = 'center';
             x.fillText('SURFENS', w / 2, 278);
+            rsInkSplatter(x, w, h, 8, '#7132F5', h * 0.55, h * 0.98);
             x.fillStyle = rsShade(shirt, 0.78); x.fillRect(0, h - 24, w, 24);
             rsAO(x, w, h, 0.18);
         });
@@ -566,8 +611,11 @@ function rsLegMats(colors, id) {
             x.fillStyle = 'rgba(0,0,0,0.14)'; x.fillRect(w / 2 - 2, 30, 4, h - 64);
             x.fillStyle = 'rgba(255,255,255,0.13)';
             x.beginPath(); x.ellipse(w / 2, h * 0.52, 34, 30, 0, 0, 7); x.fill();
+            // Ink splatter up the shin
+            rsInkSplatter(x, w, h, 6, '#7132F5', h * 0.45, h * 0.95);
             // Cuff
             x.fillStyle = rsShade(pants, 0.8); x.fillRect(0, h - 30, w, 30);
+            x.fillStyle = '#7132F5'; x.fillRect(0, h - 30, w, 6);
             rsStitch(x, 4, h - 34, w - 4, h - 34, 'rgba(255,210,130,0.6)');
             rsAO(x, w, h, 0.16);
         });
@@ -598,10 +646,11 @@ function rsShoeMats(colors, id, shoeOverride) {
     return rsCached('shoe_' + id + '_' + shoe, () => {
         const side = rsCanvasTex(192, 128, (x, w, h) => {
             x.fillStyle = rsShade(shoe, 1); x.fillRect(0, 0, w, h);
-            x.fillStyle = 'rgba(255,255,255,0.85)';
+            x.fillStyle = 'rgba(157,107,255,0.9)';
             x.beginPath(); x.moveTo(0, h * 0.42); x.quadraticCurveTo(w * 0.5, h * 0.2, w, h * 0.5); x.lineTo(w, h * 0.66); x.quadraticCurveTo(w * 0.5, h * 0.38, 0, h * 0.6); x.closePath(); x.fill();
             // Sole
             x.fillStyle = '#f2f2f2'; x.fillRect(0, h - 34, w, 34);
+            x.fillStyle = '#7132F5'; x.fillRect(0, h - 34, w, 7);
             x.fillStyle = 'rgba(0,0,0,0.18)'; x.fillRect(0, h - 34, w, 5);
             x.fillStyle = rsShade(shoe, 0.8); x.fillRect(0, h - 12, w, 5);
             rsAO(x, w, h, 0.14);
@@ -610,7 +659,7 @@ function rsShoeMats(colors, id, shoeOverride) {
             x.fillStyle = rsShade(shoe, 1.02); x.fillRect(0, 0, w, h);
             x.fillStyle = 'rgba(255,255,255,0.9)';
             x.beginPath(); x.ellipse(w / 2, h * 0.62, w * 0.46, h * 0.3, 0, 0, Math.PI); x.fill();
-            x.strokeStyle = 'rgba(255,255,255,0.95)'; x.lineWidth = 7; x.lineCap = 'round';
+            x.strokeStyle = '#7132F5'; x.lineWidth = 7; x.lineCap = 'round';
             for (let i = 0; i < 3; i++) { const y = 26 + i * 20; x.beginPath(); x.moveTo(34, y); x.lineTo(w - 34, y + 10); x.stroke(); x.beginPath(); x.moveTo(w - 34, y); x.lineTo(34, y + 10); x.stroke(); }
             x.fillStyle = '#f2f2f2'; x.fillRect(0, h - 30, w, 30);
             rsAO(x, w, h, 0.13);
@@ -618,7 +667,7 @@ function rsShoeMats(colors, id, shoeOverride) {
         const top = rsCanvasTex(128, 192, (x, w, h) => {
             x.fillStyle = rsShade(shoe, 0.98); x.fillRect(0, 0, w, h);
             x.fillStyle = rsShade(shoe, 0.82); x.fillRect(30, 26, w - 60, 96);
-            x.strokeStyle = 'rgba(255,255,255,0.95)'; x.lineWidth = 8; x.lineCap = 'round';
+            x.strokeStyle = '#7132F5'; x.lineWidth = 8; x.lineCap = 'round';
             for (let i = 0; i < 4; i++) { const y = 40 + i * 24; x.beginPath(); x.moveTo(36, y); x.lineTo(w - 36, y + 12); x.stroke(); x.beginPath(); x.moveTo(w - 36, y); x.lineTo(36, y + 12); x.stroke(); }
             x.fillStyle = 'rgba(255,255,255,0.9)';
             x.beginPath(); x.ellipse(w / 2, h - 6, w * 0.48, 40, 0, Math.PI, 0); x.fill();
@@ -643,11 +692,12 @@ function rsArmMats(colors, id) {
             x.fillStyle = rsShade(colors.shirt, 0.74); x.fillRect(0, h * 0.44, w, h * 0.08);
             x.fillStyle = rsShade(colors.skin, 1); x.fillRect(0, h * 0.52, w, h * 0.48);
             rsSpeckle(x, w, h * 0.5, 160, 0.05, false);
+            rsInkSplatter(x, w, h * 0.5, 4, '#7132F5', 0, h * 0.5);
             rsAO(x, w, h, 0.16);
         });
         const fore = rsCanvasTex(128, 192, (x, w, h) => {
             x.fillStyle = rsShade(colors.skin, 0.99); x.fillRect(0, 0, w, h);
-            if (robo) { x.strokeStyle = 'rgba(0,80,55,0.6)'; x.lineWidth = 4; x.beginPath(); x.moveTo(20, 20); x.lineTo(20, h - 40); x.lineTo(70, h - 40); x.stroke(); }
+            if (robo) { x.strokeStyle = 'rgba(113,50,245,0.85)'; x.lineWidth = 4; x.beginPath(); x.moveTo(20, 20); x.lineTo(20, h - 40); x.lineTo(70, h - 40); x.stroke(); }
             rsAO(x, w, h, 0.17);
         });
         const hand = rsCanvasTex(128, 128, (x, w, h) => {
@@ -690,13 +740,15 @@ class SubwaySurfers3D {
         this.trains = []; this.obstacles = []; this.coinObjects = [];
         this.powerupObjects = []; this.particles = [];
         this.worldZ = 0; this.spawnZ = -200; this.lastSpawnZ = 0;
+        // Ink-purple family palettes per city: deep indigo skies, violet fog/walls,
+        // gold reserved for coins so pickups always pop against the purple track.
         this.locations = [
-            { name: 'NEW YORK', sky: 0x87CEEB, ground: 0x555555, wall: 0x8B4513, accent: 0xFF6B6B, fog: 0x87CEEB },
-            { name: 'RIO', sky: 0x87CEEB, ground: 0x8B7355, wall: 0xFFD700, accent: 0xFF69B4, fog: 0x87CEEB },
-            { name: 'TOKYO', sky: 0x2c3e50, ground: 0x2c3e50, wall: 0x9b59b6, accent: 0x00ff88, fog: 0x2c3e50 },
-            { name: 'PARIS', sky: 0x87CEEB, ground: 0x95a5a6, wall: 0xe67e22, accent: 0xFFD700, fog: 0x87CEEB },
-            { name: 'CAIRO', sky: 0xF5DEB3, ground: 0xd4a574, wall: 0xc0392b, accent: 0x1abc9c, fog: 0xF5DEB3 },
-            { name: 'SEOUL', sky: 0x9b59b6, ground: 0x34495e, wall: 0x3498db, accent: 0xe74c3c, fog: 0x9b59b6 }
+            { name: 'NEW YORK', sky: 0x7a68c8, skyTop: 0x2a1a5e, ground: 0x453d63, wall: 0x5b4a8a, accent: 0x7132F5, fog: 0x6a5acd },
+            { name: 'RIO', sky: 0x9a7bc8, skyTop: 0x3d1a6e, ground: 0x52406b, wall: 0x8e44ad, accent: 0xff5da2, fog: 0x8a6bc0 },
+            { name: 'TOKYO', sky: 0x3d2a7a, skyTop: 0x140a33, ground: 0x2e2450, wall: 0x4b2e83, accent: 0x9d6bff, fog: 0x352463 },
+            { name: 'PARIS', sky: 0xa58fd8, skyTop: 0x45307d, ground: 0x5a4f78, wall: 0x6c4ab0, accent: 0xffd166, fog: 0x9783cc },
+            { name: 'CAIRO', sky: 0xc9a0dc, skyTop: 0x5e3a8a, ground: 0x6b5678, wall: 0x7d4a9e, accent: 0x7132F5, fog: 0xb98fd0 },
+            { name: 'SEOUL', sky: 0x5e3fa8, skyTop: 0x1e0f45, ground: 0x3a2c5e, wall: 0x7132F5, accent: 0xff5da2, fog: 0x52388f }
         ];
         this.currentLocation = 0; this.locationDistance = 0; this.locationChangeInterval = 800;
         this.keys = {}; this.touchStartX = 0; this.touchStartY = 0; this.touchStartTime = 0;
@@ -718,11 +770,13 @@ class SubwaySurfers3D {
     }
 
     setupRenderer() {
-        this.renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false });
+        const isMobile = window.innerWidth < 820;
+        this.isMobile = isMobile;
+        this.renderer = new THREE.WebGLRenderer({ antialias: !isMobile, alpha: false, powerPreference: 'high-performance' });
         this.renderer.setSize(window.innerWidth, window.innerHeight);
-        this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, window.innerWidth < 820 ? 1.5 : 2));
+        this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, isMobile ? 1.25 : 2));
         this.renderer.shadowMap.enabled = true;
-        this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+        this.renderer.shadowMap.type = isMobile ? THREE.PCFShadowMap : THREE.PCFSoftShadowMap;
         this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
         this.renderer.toneMappingExposure = 1.16;
         this.renderer.outputEncoding = THREE.sRGBEncoding;
@@ -731,8 +785,8 @@ class SubwaySurfers3D {
 
     setupScene() {
         this.scene = new THREE.Scene();
-        this.scene.background = new THREE.Color(0x87CEEB);
-        this.scene.fog = new THREE.Fog(0x9cc8e6, 48, 205);
+        this.scene.background = new THREE.Color(0x7a68c8);
+        this.scene.fog = new THREE.Fog(0x6a5acd, 42, 190);
         this.createSky();
         this.createClouds();
     }
@@ -740,13 +794,13 @@ class SubwaySurfers3D {
     // Gradient sky dome with a warm sun disc + glow and a pale horizon haze band,
     // matched to the directional light direction so light and sky agree.
     createSky() {
-        const skyGeo = new THREE.SphereGeometry(400, 32, 20);
+        const skyGeo = new THREE.SphereGeometry(240, 32, 20);
         this.skyMat = new THREE.ShaderMaterial({
             uniforms: {
-                topColor: { value: new THREE.Color(0x2a63a8) },
-                bottomColor: { value: new THREE.Color(0x7fb8e0) },
+                topColor: { value: new THREE.Color(0x2a1a5e) },
+                bottomColor: { value: new THREE.Color(0x6a5acd) },
                 sunDirection: { value: new THREE.Vector3(-0.42, 0.62, -0.66).normalize() },
-                sunColor: { value: new THREE.Color(0xffe3b3) },
+                sunColor: { value: new THREE.Color(0xffe0b3) },
                 offset: { value: 20 },
                 exponent: { value: 0.55 }
             },
@@ -800,7 +854,7 @@ class SubwaySurfers3D {
                 const t = i / 15;
                 puffs.push({ cx: 34 + t * (w - 68) + (Math.random() - 0.5) * 18, cy: 74 - Math.sin(t * Math.PI) * 26 + (Math.random() - 0.5) * 10, r: 20 + Math.sin(t * Math.PI) * 26 + Math.random() * 10 });
             }
-            puffs.forEach(p => puff(p.cx, p.cy + 9, p.r, 'rgba(168,184,205,0.5)'));
+            puffs.forEach(p => puff(p.cx, p.cy + 9, p.r, 'rgba(122,102,180,0.55)'));
             puffs.forEach(p => puff(p.cx, p.cy, p.r, 'rgba(255,255,255,0.62)'));
             puffs.forEach(p => puff(p.cx - p.r * 0.25, p.cy - p.r * 0.35, p.r * 0.55, 'rgba(255,255,255,0.75)'));
             // Fade texture edges so the plane boundary never shows
@@ -817,10 +871,10 @@ class SubwaySurfers3D {
         });
         const cloudMat = new THREE.MeshBasicMaterial({ map: cloudTex, transparent: true, opacity: 0.9, depthWrite: false, fog: false });
         this.clouds = [];
-        for (let i = 0; i < 22; i++) {
+        for (let i = 0; i < (this.isMobile ? 10 : 16); i++) {
             const s = 18 + Math.random() * 30;
             const cloud = new THREE.Mesh(new THREE.PlaneGeometry(s, s * 0.5), cloudMat);
-            cloud.position.set((Math.random() - 0.5) * 300, 48 + Math.random() * 38, -Math.random() * 900 + 100);
+            cloud.position.set((Math.random() - 0.5) * 300, 48 + Math.random() * 38, -Math.random() * 420 + 60);
             cloud.userData.driftSpeed = 0.4 + Math.random() * 0.6;
             this.scene.add(cloud);
             this.clouds.push(cloud);
@@ -828,14 +882,14 @@ class SubwaySurfers3D {
     }
 
     setupCamera() {
-        this.camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 500);
+        this.camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 260);
         this.camera.position.set(0, 8, 12);
         this.camera.lookAt(0, 2, -10);
     }
 
     setupLights() {
         // Low ambient so the sun does the modelling; hemisphere gives sky/ground bounce.
-        const ambient = new THREE.AmbientLight(0xdfeaf5, 0.22);
+        const ambient = new THREE.AmbientLight(0xd8ccff, 0.26);
         this.scene.add(ambient); this.ambientLight = ambient;
         const sun = new THREE.DirectionalLight(0xfff0d8, 1.45);
         sun.position.set(-21, 31, -33);
@@ -845,16 +899,16 @@ class SubwaySurfers3D {
         sun.shadow.mapSize.height = shadowRes;
         sun.shadow.camera.near = 5;
         sun.shadow.camera.far = 110;
-        sun.shadow.camera.left = -24; sun.shadow.camera.right = 24;
-        sun.shadow.camera.top = 24; sun.shadow.camera.bottom = -24;
+        sun.shadow.camera.left = -19; sun.shadow.camera.right = 19;
+        sun.shadow.camera.top = 19; sun.shadow.camera.bottom = -19;
         sun.shadow.bias = -0.0004;
         sun.shadow.normalBias = 0.03;
         this.scene.add(sun); this.sun = sun;
         this.scene.add(sun.target);
-        const rim = new THREE.DirectionalLight(0xffd9a0, 0.35);
+        const rim = new THREE.DirectionalLight(0x9d6bff, 0.45);
         rim.position.set(8, 6, 14);
         this.scene.add(rim);
-        const hemi = new THREE.HemisphereLight(0xbfd9ff, 0x6b5a48, 0.55);
+        const hemi = new THREE.HemisphereLight(0xcdb4ff, 0x3a2c5e, 0.55);
         this.scene.add(hemi); this.hemiLight = hemi;
     }
 
@@ -868,10 +922,10 @@ class SubwaySurfers3D {
         if (this.character) this.scene.remove(this.character);
         this.character = new THREE.Group();
         const charColors = {
-            jake: { skin: 0xffccaa, shirt: 0xFF6B6B, pants: 0x3498db, shoes: 0xFFD700, hat: 0xe74c3c },
+            jake: { skin: 0xffccaa, shirt: 0xFF6B6B, pants: 0x3498db, shoes: 0xFFD700, hat: 0x7132F5 },
             tricky: { skin: 0xffccaa, shirt: 0xFF69B4, pants: 0x9b59b6, shoes: 0xffffff, hat: 0xff69b4 },
-            fresh: { skin: 0x8B4513, shirt: 0x2ecc71, pants: 0x34495e, shoes: 0xFFD700, hat: 0x000000 },
-            yutani: { skin: 0x00ff88, shirt: 0x2c3e50, pants: 0x1abc9c, shoes: 0x00ff88, hat: 0x00ff88 }
+            fresh: { skin: 0x8B4513, shirt: 0x2ecc71, pants: 0x34495e, shoes: 0xFFD700, hat: 0x2a1a5e },
+            yutani: { skin: 0x00ff88, shirt: 0x2c3e50, pants: 0x1abc9c, shoes: 0x9d6bff, hat: 0x7132F5 }
         };
         const colors = charColors[this.selectedChar] || charColors.jake;
         const isRobo = this.selectedChar === 'yutani';
@@ -910,6 +964,7 @@ class SubwaySurfers3D {
                 x.fillStyle = rsShade(colors.hat, 1); x.fillRect(0, 0, w, h);
                 x.strokeStyle = 'rgba(0,0,0,0.3)'; x.lineWidth = 3;
                 [0.25, 0.5, 0.75].forEach(f => { x.beginPath(); x.moveTo(w * f, 0); x.lineTo(w * f, h); x.stroke(); });
+                rsInkDrop(x, w / 2, h * 0.42, 44, 'rgba(255,255,255,0.95)');
                 rsAO(x, w, h, 0.16);
             });
             const capMat = new THREE.MeshStandardMaterial({ map: capTex, roughness: 0.75 });
@@ -929,6 +984,18 @@ class SubwaySurfers3D {
             });
             const backTuft = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.18, 0.07), hairMat);
             backTuft.position.set(0, 2.13, -0.23); U(backTuft);
+            if (this.selectedChar === 'fresh') {
+                // Glowing Ink-purple headphones
+                const bandMat = new THREE.MeshStandardMaterial({ color: 0x2a1a5e, metalness: 0.5, roughness: 0.4 });
+                const band = new THREE.Mesh(new THREE.TorusGeometry(0.28, 0.035, 8, 20, Math.PI), bandMat);
+                band.position.y = 2.14; U(band);
+                const cupMat = new THREE.MeshStandardMaterial({ color: 0x7132F5, emissive: 0x7132F5, emissiveIntensity: 0.55, metalness: 0.4, roughness: 0.35 });
+                [-1, 1].forEach(side => {
+                    const cup = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.12, 0.08, 14), cupMat);
+                    cup.rotation.z = Math.PI / 2;
+                    cup.position.set(side * 0.27, 2.08, 0); U(cup);
+                });
+            }
         } else if (this.selectedChar === 'tricky') {
             const hairTop = new THREE.Mesh(new THREE.BoxGeometry(0.49, 0.16, 0.45), hairMat);
             hairTop.position.y = 2.3; hairTop.castShadow = true; U(hairTop);
@@ -947,7 +1014,7 @@ class SubwaySurfers3D {
             // Bun + bow
             const bun = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.2, 0.24), hairMat);
             bun.position.set(0, 2.44, -0.08); U(bun);
-            const bowMat = new THREE.MeshStandardMaterial({ color: 0xff69b4, roughness: 0.6 });
+            const bowMat = new THREE.MeshStandardMaterial({ color: 0x7132F5, emissive: 0x7132F5, emissiveIntensity: 0.25, roughness: 0.6 });
             [-1, 1].forEach(side => {
                 const wing = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.09, 0.05), bowMat);
                 wing.position.set(side * 0.13, 2.5, -0.08); wing.rotation.z = side * 0.45; U(wing);
@@ -957,13 +1024,13 @@ class SubwaySurfers3D {
             const bandMat = new THREE.MeshStandardMaterial({ color: 0x22303a, metalness: 0.7, roughness: 0.35 });
             const band = new THREE.Mesh(new THREE.TorusGeometry(0.27, 0.035, 8, 20, Math.PI), bandMat);
             band.position.y = 2.08; U(band);
-            const cupMat = new THREE.MeshStandardMaterial({ color: 0x00c46a, emissive: 0x00ff88, emissiveIntensity: 0.35, metalness: 0.5, roughness: 0.35 });
+            const cupMat = new THREE.MeshStandardMaterial({ color: 0x7132F5, emissive: 0x9d6bff, emissiveIntensity: 0.6, metalness: 0.5, roughness: 0.35 });
             [-1, 1].forEach(side => {
                 const cup = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 0.07, 14), cupMat);
                 cup.rotation.z = Math.PI / 2;
                 cup.position.set(side * 0.26, 2.06, 0); U(cup);
             });
-            const antMat = new THREE.MeshStandardMaterial({ color: 0x00ff88, emissive: 0x00ff88, emissiveIntensity: 0.7, metalness: 0.6 });
+            const antMat = new THREE.MeshStandardMaterial({ color: 0x9d6bff, emissive: 0x7132F5, emissiveIntensity: 0.9, metalness: 0.6 });
             const antStem = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 0.2, 6), antMat);
             antStem.position.set(0.14, 2.36, 0); U(antStem);
             const antTip = new THREE.Mesh(new THREE.SphereGeometry(0.05, 10, 10), antMat);
@@ -976,7 +1043,7 @@ class SubwaySurfers3D {
             const eye = new THREE.Group();
             if (isRobo) {
                 const glow = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.07, 0.04),
-                    new THREE.MeshStandardMaterial({ color: 0x00ffaa, emissive: 0x00ffaa, emissiveIntensity: 1.1 }));
+                    new THREE.MeshStandardMaterial({ color: 0xcdb4ff, emissive: 0x9d6bff, emissiveIntensity: 1.2 }));
                 eye.add(glow);
             } else {
                 const sclera = new THREE.Mesh(new THREE.BoxGeometry(0.095, 0.12, 0.035),
@@ -994,7 +1061,7 @@ class SubwaySurfers3D {
         };
         this.charLeftEye = U(buildEye(-1));
         this.charRightEye = U(buildEye(1));
-        const browMat = new THREE.MeshStandardMaterial({ color: isRobo ? 0x00c46a : hairColor, roughness: 0.8 });
+        const browMat = new THREE.MeshStandardMaterial({ color: isRobo ? 0x7132F5 : hairColor, roughness: 0.8 });
         const buildBrow = (side) => {
             const brow = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.032, 0.035), browMat);
             brow.position.set(side * 0.105, 2.2, 0.215);
@@ -1006,7 +1073,7 @@ class SubwaySurfers3D {
             new THREE.MeshStandardMaterial({ color: new THREE.Color(colors.skin).multiplyScalar(0.9), roughness: 0.55, metalness: isRobo ? 0.4 : 0 }));
         nose.position.set(0, 2.0, 0.215); U(nose);
         const mouth = new THREE.Group();
-        const mouthMat = new THREE.MeshStandardMaterial({ color: isRobo ? 0x00c46a : 0x8a3b3b, roughness: 0.6 });
+        const mouthMat = new THREE.MeshStandardMaterial({ color: isRobo ? 0x7132F5 : 0x8a3b3b, roughness: 0.6 });
         const mouthCenter = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.03, 0.03), mouthMat);
         mouth.add(mouthCenter);
         [-1, 1].forEach(side => {
@@ -1079,8 +1146,10 @@ class SubwaySurfers3D {
                 rsStitch(x, 8, 56, w - 8, 56, 'rgba(255,220,170,0.7)');
                 x.fillStyle = '#8a5022'; x.fillRect(34, 130, w - 68, 92);
                 rsStitch(x, 38, 136, w - 38, 136, 'rgba(255,220,170,0.7)');
-                x.fillStyle = '#FFC400'; x.beginPath(); x.arc(w / 2, 96, 20, 0, 7); x.fill();
-                x.fillStyle = '#7c451c'; x.font = 'bold 26px Arial'; x.textAlign = 'center'; x.fillText('RS', w / 2, 105);
+                rsInkSplatter(x, w, h, 9, '#7132F5', 40, h);
+                x.fillStyle = 'rgba(255,255,255,0.94)'; x.beginPath(); x.arc(w / 2, 96, 24, 0, 7); x.fill();
+                rsInkDrop(x, w / 2, 90, 30, '#7132F5');
+                x.fillStyle = '#3b1478'; x.font = 'bold 15px Arial'; x.textAlign = 'center'; x.fillText('INK', w / 2, 114);
                 rsAO(x, w, h, 0.2);
             });
             const packMat = new THREE.MeshStandardMaterial({ map: packTex, roughness: 0.85 });
@@ -1308,7 +1377,7 @@ class SubwaySurfers3D {
         // Painted lane guide lines (worn paint look, subtle emissive for readability)
         this.trackLines = [];
         for (let i = -1; i <= 1; i++) {
-            const lineMat = new THREE.MeshStandardMaterial({ color: 0xd8b13a, emissive: 0xFFD700, emissiveIntensity: 0.12, roughness: 0.7 });
+            const lineMat = new THREE.MeshStandardMaterial({ color: 0x4b1fa8, emissive: 0x7132F5, emissiveIntensity: 0.75, roughness: 0.5 });
             const line = new THREE.Mesh(new THREE.PlaneGeometry(0.22, 1000), lineMat);
             line.rotation.x = -Math.PI / 2;
             line.position.set(i * 3.5, 0.035, -400);
@@ -1384,8 +1453,8 @@ class SubwaySurfers3D {
         // Overhead light bars
         this.lights = [];
         const lightGeo = new THREE.BoxGeometry(0.5, 0.2, 2);
-        const lightMat = new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xfff3d6, emissiveIntensity: 0.85, roughness: 0.4 });
-        for (let z = 0; z > -1000; z -= 20) {
+        const lightMat = new THREE.MeshStandardMaterial({ color: 0xe6dcff, emissive: 0xb79cff, emissiveIntensity: 0.9, roughness: 0.4 });
+        for (let z = 0; z > -300; z -= 30) {
             const light = new THREE.Mesh(lightGeo, lightMat);
             light.position.set(0, 7.5, z);
             this.scene.add(light); this.lights.push(light);
@@ -1402,21 +1471,53 @@ class SubwaySurfers3D {
         this.scene.add(this.contactShadow);
 
         this.createGraffiti();
+        this.createInkBanners();
         this.createLampPosts();
         this.createSkyline();
         this.createAmbientParticles();
+    }
+
+    // Overhead Ink banners spanning the track; recycled toward the player in update().
+    createInkBanners() {
+        const tex = rsCanvasTex(1024, 192, (x, w, h) => {
+            x.clearRect(0, 0, w, h);
+            x.fillStyle = 'rgba(42,26,94,0.92)';
+            x.beginPath();
+            const r = 42;
+            x.moveTo(r, 8); x.lineTo(w - r, 8); x.quadraticCurveTo(w - 8, 8, w - 8, r);
+            x.lineTo(w - 8, h - r); x.quadraticCurveTo(w - 8, h - 8, w - r, h - 8);
+            x.lineTo(r, h - 8); x.quadraticCurveTo(8, h - 8, 8, h - r);
+            x.lineTo(8, r); x.quadraticCurveTo(8, 8, r, 8); x.fill();
+            x.strokeStyle = '#7132F5'; x.lineWidth = 7; x.stroke();
+            rsInkSplatter(x, w, h, 12, '#7132F5', 0, h);
+            rsInkDrop(x, 120, h / 2 - 8, 104, '#9d6bff');
+            x.fillStyle = '#ffffff'; x.font = 'bold 92px Arial'; x.textAlign = 'left';
+            x.fillText('INK', 196, h / 2 + 34);
+            x.fillStyle = '#cdb4ff'; x.font = 'bold 54px Arial';
+            x.fillText('SURFENS', 452, h / 2 + 26);
+            rsInkDrop(x, w - 110, h / 2 - 8, 104, '#9d6bff');
+        });
+        const mat = new THREE.MeshBasicMaterial({ map: tex, transparent: true, side: THREE.DoubleSide, depthWrite: false });
+        this.inkBanners = [];
+        [-55, -145, -235].forEach(z => {
+            const b = new THREE.Mesh(new THREE.PlaneGeometry(11.5, 2.15), mat);
+            b.position.set(0, 6.6, z);
+            this.scene.add(b);
+            this.inkBanners.push(b);
+        });
     }
 
     // Street lamp posts running along both sides of the track, glowing at dusk-blue locations.
     createLampPosts() {
         this.lampGlows = [];
         const poleMat = new THREE.MeshStandardMaterial({ color: 0x2b2b2b, metalness: 0.7, roughness: 0.4 });
-        const glowMat = new THREE.MeshStandardMaterial({ color: 0xFFE9A8, emissive: 0xFFD27A, emissiveIntensity: 1.0 });
+        const glowMat = new THREE.MeshStandardMaterial({ color: 0xe6dcff, emissive: 0x9d6bff, emissiveIntensity: 1.1 });
+        this.lampGlowMat = glowMat;
         for (let side = -1; side <= 1; side += 2) {
-            for (let z = -5; z > -1000; z -= 35) {
+            for (let z = -5; z > -280; z -= 35) {
                 const post = new THREE.Group();
                 const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.09, 3.6, 8), poleMat);
-                pole.position.y = 1.8; pole.castShadow = true;
+                pole.position.y = 1.8;
                 post.add(pole);
                 const arm = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.8, 6), poleMat);
                 arm.rotation.z = Math.PI / 2;
@@ -1426,7 +1527,7 @@ class SubwaySurfers3D {
                 lamp.position.set(-side * 0.8, 3.4, 0);
                 post.add(lamp);
                 const halo = new THREE.Sprite(new THREE.SpriteMaterial({
-                    map: this.glowTex, color: 0xffd9a0, transparent: true, opacity: 0.32,
+                    map: this.glowTex, color: 0x9d6bff, transparent: true, opacity: 0.38,
                     depthWrite: false, blending: THREE.AdditiveBlending
                 }));
                 halo.scale.set(1.7, 1.7, 1);
@@ -1457,7 +1558,7 @@ class SubwaySurfers3D {
                         x.fillStyle = '#2c3444'; x.fillRect(wx - 1.5, wy - 1.5, ww + 3, wh + 3);
                         const roll = Math.random();
                         if (roll > 0.72) {
-                            x.fillStyle = Math.random() > 0.4 ? '#ffd9a0' : '#cfe8ff';
+                            x.fillStyle = Math.random() > 0.45 ? '#cdb4ff' : (Math.random() > 0.5 ? '#ffd9a0' : '#e6dcff');
                             x.fillRect(wx, wy, ww, wh);
                             litWindows.push([wx, wy, ww, wh]);
                         } else {
@@ -1476,22 +1577,22 @@ class SubwaySurfers3D {
             }, 1, 2);
             const emissiveMap = rsCanvasTex(160, 320, (x, w, h) => {
                 x.fillStyle = '#000'; x.fillRect(0, 0, w, h);
-                x.fillStyle = '#ffca7a';
+                x.fillStyle = '#b79cff';
                 litWindows.forEach(win => x.fillRect(win[0], win[1], win[2], win[3]));
             }, 1, 2);
             const mat = new THREE.MeshStandardMaterial({
-                color: tint, map, emissiveMap, emissive: 0xffbe78, emissiveIntensity: 0.5, roughness: 0.72, metalness: 0.12
+                color: tint, map, emissiveMap, emissive: 0x9d6bff, emissiveIntensity: 0.55, roughness: 0.72, metalness: 0.12
             });
             mat.userData.baseTint = new THREE.Color(tint);
             return mat;
         };
-        this.skylineMats = [buildMat(0xc3ccd8), buildMat(0xb4c2d4), buildMat(0xd2c6b4), buildMat(0xaebfd2)];
+        this.skylineMats = [buildMat(0xb8a8d8), buildMat(0xa894cc), buildMat(0xc4b4dc), buildMat(0x9d8ac4)];
 
         this.skylineBuildings = [];
         for (let side = -1; side <= 1; side += 2) {
-            for (let z = -20; z > -1000; z -= 24 + Math.random() * 14) {
-                const h = 12 + Math.random() * 30;
-                const w = 6 + Math.random() * 6;
+            for (let z = -20; z > -320; z -= 36 + Math.random() * 20) {
+                const h = 16 + Math.random() * 34;
+                const w = 9 + Math.random() * 8;
                 const mat = this.skylineMats[Math.floor(Math.random() * this.skylineMats.length)];
                 const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, w), mat);
                 b.position.set(side * (16 + Math.random() * 22), h / 2, z);
@@ -1560,49 +1661,58 @@ class SubwaySurfers3D {
     updateSkylineForLocation(loc) {
         const key = { 'NEW YORK': 'ny', 'RIO': 'rio', 'TOKYO': 'tokyo', 'PARIS': 'paris', 'CAIRO': 'cairo', 'SEOUL': 'seoul' }[loc.name];
         if (this.landmarks) { Object.values(this.landmarks).forEach(lm => lm.visible = false); if (key && this.landmarks[key]) this.landmarks[key].visible = true; }
-        if (this.skylineMats) { this.skylineMats.forEach(m => { m.color = m.userData.baseTint.clone().lerp(new THREE.Color(loc.accent), 0.22); }); }
+        if (this.skylineMats) { this.skylineMats.forEach(m => { m.color.copy(m.userData.baseTint).lerp(new THREE.Color(loc.accent), 0.22); }); }
     }
 
     // Subtle floating dust/firefly motes drifting around the track for atmosphere.
     createAmbientParticles() {
-        const count = 140;
+        const count = this.isMobile ? 60 : 120;
         const geo = new THREE.BufferGeometry();
         const positions = new Float32Array(count * 3);
         for (let i = 0; i < count; i++) {
             positions[i * 3] = (Math.random() - 0.5) * 18;
             positions[i * 3 + 1] = Math.random() * 9 + 0.5;
-            positions[i * 3 + 2] = -Math.random() * 400;
+            positions[i * 3 + 2] = -Math.random() * 220;
         }
         geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
-        this.ambientParticleMat = new THREE.PointsMaterial({ color: 0xffe2b0, size: 0.09, transparent: true, opacity: 0.38, depthWrite: false });
+        this.ambientParticleMat = new THREE.PointsMaterial({ color: 0xb79cff, size: 0.1, transparent: true, opacity: 0.5, depthWrite: false });
         this.ambientPoints = new THREE.Points(geo, this.ambientParticleMat);
         this.scene.add(this.ambientPoints);
     }
 
     createGraffiti() {
+        // Ink splatter mural: transparent canvas so the brick wall shows through,
+        // purple splats + droplet logo + SURFENS wordmark.
         const canvas = document.createElement('canvas');
         canvas.width = 512; canvas.height = 256;
         const ctx = canvas.getContext('2d');
-        ctx.fillStyle = '#8B4513'; ctx.fillRect(0, 0, 512, 256);
-        ctx.font = 'bold 60px Arial'; ctx.fillStyle = '#FF6B6B';
-        ctx.save(); ctx.translate(256, 128); ctx.rotate(-0.2);
-        ctx.fillText('ROBLOX', -150, -20);
-        ctx.fillStyle = '#4ECDC4'; ctx.fillText('SURFENS', -160, 50);
+        ctx.clearRect(0, 0, 512, 256);
+        rsInkSplatter(ctx, 512, 256, 26, '#7132F5', 0, 256);
+        rsInkSplatter(ctx, 512, 256, 10, '#2a1a5e', 0, 256);
+        ctx.save(); ctx.translate(150, 118); ctx.rotate(-0.06);
+        ctx.fillStyle = 'rgba(255,255,255,0.92)';
+        ctx.beginPath(); ctx.arc(0, 0, 74, 0, 7); ctx.fill();
+        ctx.strokeStyle = '#7132F5'; ctx.lineWidth = 8; ctx.stroke();
+        rsInkDrop(ctx, 0, -22, 78, '#7132F5');
+        ctx.fillStyle = '#3b1478'; ctx.font = 'bold 40px Arial'; ctx.textAlign = 'center';
+        ctx.fillText('INK', 0, 56);
         ctx.restore();
-        for (let i = 0; i < 50; i++) {
-            ctx.fillStyle = 'hsl(' + Math.random() * 360 + ', 80%, 60%)';
-            ctx.beginPath();
-            ctx.arc(Math.random() * 512, Math.random() * 256, Math.random() * 20 + 5, 0, Math.PI * 2);
-            ctx.fill();
-        }
+        ctx.save(); ctx.translate(356, 128); ctx.rotate(-0.05);
+        ctx.font = 'bold 54px Arial'; ctx.textAlign = 'center';
+        ctx.fillStyle = '#2a1a5e'; ctx.fillText('SURFENS', 3, 3);
+        ctx.fillStyle = '#cdb4ff'; ctx.fillText('SURFENS', 0, 0);
+        ctx.font = 'bold 30px Arial'; ctx.fillStyle = '#ffffff';
+        ctx.fillText('ON INK', 0, 44);
+        ctx.restore();
         const texture = new THREE.CanvasTexture(canvas);
+        texture.encoding = THREE.sRGBEncoding;
         this.walls.forEach(wall => {
-            const graffitiGeo = new THREE.PlaneGeometry(3, 2);
-            const graffitiMat = new THREE.MeshStandardMaterial({ map: texture, transparent: true, opacity: 0.9 });
-            for (let z = 0; z > -1000; z -= 30) {
+            const graffitiGeo = new THREE.PlaneGeometry(5, 2.5);
+            const graffitiMat = new THREE.MeshStandardMaterial({ map: texture, transparent: true, opacity: 0.96, roughness: 0.9 });
+            for (let z = -18; z > -290; z -= 46) {
                 const graffiti = new THREE.Mesh(graffitiGeo, graffitiMat);
                 const side = wall.position.x > 0 ? -1 : 1;
-                graffiti.position.set(wall.position.x + side * 1.01, 3 + Math.random() * 3, z);
+                graffiti.position.set(wall.position.x + side * 1.01, 3.4 + Math.random() * 1.6, z);
                 graffiti.rotation.y = side * Math.PI / 2;
                 this.scene.add(graffiti);
             }
@@ -1994,7 +2104,8 @@ class SubwaySurfers3D {
         // ── Position and register ──
         busGroup.position.set(lane * 3.5, 0, z);
         busGroup.rotation.y = Math.PI; // face toward camera (same as character)
-        busGroup.userData = { type: 'train', lane: lane, length: busL, height: totalH };
+        busGroup.userData = { type: 'train', lane: lane, length: busL, height: totalH,
+            boxes: [{ cx: 0, cy: totalH / 2 + 0.2, hx: 1.4, hy: totalH / 2 + 0.25, hz: busL / 2 + 0.3 }] };
         this.scene.add(busGroup);
         this.trains.push(busGroup);
 
@@ -2067,17 +2178,17 @@ class SubwaySurfers3D {
                 const geo = new THREE.BoxGeometry(3, 1.2, 0.5);
                 const mat = new THREE.MeshStandardMaterial({ color: 0xff6b6b });
                 obstacle = new THREE.Mesh(geo, mat); obstacle.position.y = 0.6;
-                obstacle.userData = { type: 'barrier', height: 1.2 };
+                obstacle.userData = { type: 'barrier', height: 1.2, boxes: [{ cx: 0, cy: 0, hx: 1.5, hy: 0.6, hz: 0.25 }] };
             } else if (type < 0.66) {
                 const geo = new THREE.BoxGeometry(0.8, 3, 0.8);
                 const mat = new THREE.MeshStandardMaterial({ color: 0x95a5a6 });
                 obstacle = new THREE.Mesh(geo, mat); obstacle.position.y = 1.5;
-                obstacle.userData = { type: 'pillar', height: 3 };
+                obstacle.userData = { type: 'pillar', height: 3, boxes: [{ cx: 0, cy: 0, hx: 0.4, hy: 1.5, hz: 0.4 }] };
             } else {
                 const geo = new THREE.BoxGeometry(3, 0.8, 0.5);
                 const mat = new THREE.MeshStandardMaterial({ color: 0xe74c3c });
                 obstacle = new THREE.Mesh(geo, mat); obstacle.position.y = 0.4;
-                obstacle.userData = { type: 'low', height: 0.8 };
+                obstacle.userData = { type: 'low', height: 0.8, boxes: [{ cx: 0, cy: 0, hx: 1.5, hy: 0.4, hz: 0.25 }] };
             }
             obstacle.position.x = lane * 3.5; obstacle.position.z = z + (Math.random() - 0.5) * 5; obstacle.castShadow = true;
             this.scene.add(obstacle); this.obstacles.push(obstacle);
@@ -2102,7 +2213,7 @@ class SubwaySurfers3D {
             stripe.position.y = 0.65;
             wallGroup.add(wall);
             wallGroup.add(stripe);
-            wallGroup.userData = { type: 'wall', wallType: 'low_full', height: 1.0, lane: null };
+            wallGroup.userData = { type: 'wall', wallType: 'low_full', height: 1.0, lane: null, boxes: [{ cx: 0, cy: 0.5, hx: 4.75, hy: 0.5, hz: 0.31 }] };
 
         } else if (wallType === 1) {
             // Tall wall with gap in one lane — must move to the gap lane
@@ -2110,7 +2221,7 @@ class SubwaySurfers3D {
             for (let lane = -1; lane <= 1; lane++) {
                 if (lane === gapLane) continue;
                 const geo = new THREE.BoxGeometry(2.8, 4.5, 0.6);
-                const mat = new THREE.MeshStandardMaterial({ color: 0x8e44ad, roughness: 0.5, metalness: 0.15 });
+                const mat = new THREE.MeshStandardMaterial({ color: 0x7132F5, roughness: 0.5, metalness: 0.15 });
                 const segment = new THREE.Mesh(geo, mat);
                 segment.position.set(lane * 3.5, 2.25, 0);
                 // Arrow pointing to gap
@@ -2121,12 +2232,14 @@ class SubwaySurfers3D {
                 wallGroup.add(segment);
                 wallGroup.add(arrow);
             }
-            wallGroup.userData = { type: 'wall', wallType: 'tall_gap', height: 4.5, gapLane: gapLane };
+            const gapBoxes = [];
+            for (let lane = -1; lane <= 1; lane++) { if (lane !== gapLane) gapBoxes.push({ cx: lane * 3.5, cy: 2.25, hx: 1.4, hy: 2.25, hz: 0.31 }); }
+            wallGroup.userData = { type: 'wall', wallType: 'tall_gap', height: 4.5, gapLane: gapLane, boxes: gapBoxes };
 
         } else if (wallType === 2) {
             // Double wall — middle lane blocked (tall), side lanes open
             const geo = new THREE.BoxGeometry(2.8, 3.5, 0.6);
-            const mat = new THREE.MeshStandardMaterial({ color: 0x16a085, roughness: 0.55, metalness: 0.2 });
+            const mat = new THREE.MeshStandardMaterial({ color: 0x4b2e83, roughness: 0.55, metalness: 0.2 });
             const centerWall = new THREE.Mesh(geo, mat);
             centerWall.position.set(0, 1.75, 0);
             // Warning stripes on center wall
@@ -2139,12 +2252,12 @@ class SubwaySurfers3D {
                 wallGroup.add(stripe);
             }
             wallGroup.add(centerWall);
-            wallGroup.userData = { type: 'wall', wallType: 'center_block', height: 3.5, gapLane: null };
+            wallGroup.userData = { type: 'wall', wallType: 'center_block', height: 3.5, gapLane: null, boxes: [{ cx: 0, cy: 1.75, hx: 1.41, hy: 1.75, hz: 0.31 }] };
 
         } else {
             // Sliding wall — full-width, taller but can SLIDE under
             const geo = new THREE.BoxGeometry(9.5, 1.6, 0.55);
-            const mat = new THREE.MeshStandardMaterial({ color: 0xe67e22, roughness: 0.5, metalness: 0.3 });
+            const mat = new THREE.MeshStandardMaterial({ color: 0x9d6bff, roughness: 0.5, metalness: 0.3 });
             const wall = new THREE.Mesh(geo, mat);
             wall.position.y = 2.2; // floats up high — slide under it
             // Support pillars at the sides
@@ -2156,7 +2269,7 @@ class SubwaySurfers3D {
                 wallGroup.add(pillar);
             }
             wallGroup.add(wall);
-            wallGroup.userData = { type: 'wall', wallType: 'slide_under', height: 1.6, minY: 1.4 };
+            wallGroup.userData = { type: 'wall', wallType: 'slide_under', height: 1.6, minY: 1.4, boxes: [{ cx: 0, cy: 2.2, hx: 4.75, hy: 0.8, hz: 0.28 }, { cx: -4.7, cy: 1.1, hx: 0.2, hy: 1.1, hz: 0.28 }, { cx: 4.7, cy: 1.1, hx: 0.2, hy: 1.1, hz: 0.28 }] };
         }
 
         wallGroup.position.set(0, 0, z);
@@ -2173,79 +2286,75 @@ class SubwaySurfers3D {
         else { for (let i = 0; i < 3; i++) { for (let j = 0; j < 3; j++) { this.createCoin((i - 1) * 3.5, 1, z - j * 3); } } }
     }
 
-    // ── Coin color variants (visual only — geometry/hitbox/score untouched) ──
-    // Each variant: base color, emissive glow color/intensity, and a rim-light accent.
-    static get COIN_VARIANTS() {
-        return [
-            { name: 'gold',   weight: 40, color: 0xFFC61A, emissive: 0xFFB300, emissiveIntensity: 0.28, metalness: 0.9, roughness: 0.22, rim: 0xFFF2B0 },
-            { name: 'silver', weight: 20, color: 0xE8EDF2, emissive: 0xC9D6E0, emissiveIntensity: 0.18, metalness: 0.9, roughness: 0.2, rim: 0xFFFFFF },
-            { name: 'blue',   weight: 14, color: 0x33C5FF, emissive: 0x1E90FF, emissiveIntensity: 0.55, metalness: 0.6, roughness: 0.1,  rim: 0xAEEBFF },
-            { name: 'purple', weight: 12, color: 0xB14CFF, emissive: 0x9B30FF, emissiveIntensity: 0.6,  metalness: 0.5, roughness: 0.1,  rim: 0xE6B8FF },
-            { name: 'green',  weight: 11, color: 0x2ECC71, emissive: 0x16A85B, emissiveIntensity: 0.45, metalness: 0.7, roughness: 0.12, rim: 0xA8F5C8 },
-            { name: 'rainbow',weight: 3,  color: 0xFFFFFF, emissive: 0xFFFFFF, emissiveIntensity: 0.5,  metalness: 0.9, roughness: 0.08, rim: 0xFFFFFF, isRainbow: true },
-        ];
-    }
-
-    pickCoinVariant() {
-        const variants = SubwaySurfers3D.COIN_VARIANTS;
-        const totalWeight = variants.reduce((sum, v) => sum + v.weight, 0);
-        let roll = Math.random() * totalWeight;
-        for (const v of variants) { if (roll < v.weight) return v; roll -= v.weight; }
-        return variants[0];
+    // ── Ink coin: purple metallic token with droplet + INK face and a gold rim,
+    // so it reads as "valuable coin" and pops against the purple track. Shared
+    // geometry/materials for every coin (no per-coin allocation, no glow sprite).
+    inkCoinMats() {
+        if (this._inkCoinMats) return this._inkCoinMats;
+        const face = (gold) => rsCanvasTex(256, 256, (x, w, h) => {
+            const cx = w / 2, cy = h / 2;
+            const g = x.createRadialGradient(cx - 40, cy - 50, 10, cx, cy, 128);
+            if (gold) { g.addColorStop(0, '#ffe9a8'); g.addColorStop(0.55, '#ffc61a'); g.addColorStop(1, '#c47f00'); }
+            else { g.addColorStop(0, '#c9a8ff'); g.addColorStop(0.45, '#7132F5'); g.addColorStop(1, '#3b1478'); }
+            x.fillStyle = g; x.beginPath(); x.arc(cx, cy, 128, 0, 7); x.fill();
+            // Gold rim + inner ring
+            x.strokeStyle = gold ? '#fff2b0' : '#ffd166'; x.lineWidth = 14;
+            x.beginPath(); x.arc(cx, cy, 116, 0, 7); x.stroke();
+            x.strokeStyle = gold ? 'rgba(146,90,0,0.65)' : 'rgba(255,255,255,0.5)'; x.lineWidth = 4;
+            x.beginPath(); x.arc(cx, cy, 100, 0, 7); x.stroke();
+            // Rim ticks
+            x.fillStyle = gold ? 'rgba(146,90,0,0.8)' : '#ffd166';
+            for (let i = 0; i < 24; i++) {
+                const a = i / 24 * Math.PI * 2;
+                x.save(); x.translate(cx + Math.cos(a) * 116, cy + Math.sin(a) * 116); x.rotate(a);
+                x.fillRect(-3, -7, 6, 14); x.restore();
+            }
+            rsInkDrop(x, cx, cy - 34, 92, gold ? '#7132F5' : '#ffffff');
+            x.fillStyle = gold ? '#3b1478' : '#ffffff';
+            x.font = 'bold 44px Arial'; x.textAlign = 'center';
+            x.fillText('INK', cx, cy + 78);
+            // Shine sweep
+            const sh = x.createLinearGradient(0, 0, w, h);
+            sh.addColorStop(0.32, 'rgba(255,255,255,0)'); sh.addColorStop(0.5, 'rgba(255,255,255,0.28)'); sh.addColorStop(0.68, 'rgba(255,255,255,0)');
+            x.fillStyle = sh; x.beginPath(); x.arc(cx, cy, 128, 0, 7); x.fill();
+        });
+        const edge = rsCanvasTex(256, 64, (x, w, h) => {
+            x.fillStyle = '#4b1fa8'; x.fillRect(0, 0, w, h);
+            for (let i = 0; i < 32; i++) {
+                x.fillStyle = i % 2 ? '#ffd166' : '#7132F5';
+                x.fillRect(i * 8, 0, 4, h);
+            }
+            x.fillStyle = 'rgba(255,255,255,0.25)'; x.fillRect(0, 0, w, 8);
+            x.fillStyle = 'rgba(0,0,0,0.3)'; x.fillRect(0, h - 8, w, 8);
+        }, 3, 1);
+        const edgeMat = new THREE.MeshStandardMaterial({ map: edge, metalness: 0.85, roughness: 0.32, emissive: 0x7132F5, emissiveIntensity: 0.22 });
+        const mkFace = (gold) => {
+            const t = face(gold);
+            return new THREE.MeshStandardMaterial({
+                map: t, emissiveMap: t, emissive: gold ? 0xffb300 : 0x8a5cff,
+                emissiveIntensity: gold ? 0.32 : 0.42, metalness: 0.55, roughness: 0.28
+            });
+        };
+        const inkFace = mkFace(false), goldFace = mkFace(true);
+        this._inkCoinMats = {
+            ink: [edgeMat, inkFace, inkFace],
+            goldink: [edgeMat, goldFace, goldFace]
+        };
+        return this._inkCoinMats;
     }
 
     createCoin(x, y, z) {
-        const variant = this.pickCoinVariant();
-        // Geometry, size, and hitbox are IDENTICAL to the original coin — gameplay untouched.
-        const coinGeo = new THREE.CylinderGeometry(0.3, 0.3, 0.1, 16);
-        const coinMat = new THREE.MeshStandardMaterial({
-            color: variant.color,
-            metalness: variant.metalness,
-            roughness: variant.roughness,
-            emissive: variant.emissive,
-            emissiveIntensity: variant.emissiveIntensity
-        });
-        const coin = new THREE.Mesh(coinGeo, coinMat);
-        coin.rotation.x = 0; coin.rotation.y = Math.PI / 2; coin.position.set(x, y, z); coin.castShadow = true;
-        coin.userData = { type: 'coin', collected: false, coinVariant: variant.name };
-
-        // Thin glowing rim ring around the edge for extra shine/visibility from afar.
-        const rimGeo = new THREE.TorusGeometry(0.3, 0.035, 8, 20);
-        const rimMat = new THREE.MeshBasicMaterial({ color: variant.rim, transparent: true, opacity: 0.85 });
-        const rim = new THREE.Mesh(rimGeo, rimMat);
-        rim.rotation.x = Math.PI / 2;
-        coin.add(rim);
-
-        // Soft outer glow sprite (additive, doesn't affect hitbox since it's not part of collision box logic).
-        if (!SubwaySurfers3D._glowSpriteTex) {
-            const glowCanvas = document.createElement('canvas');
-            glowCanvas.width = 64; glowCanvas.height = 64;
-            const gctx = glowCanvas.getContext('2d');
-            const grad = gctx.createRadialGradient(32, 32, 0, 32, 32, 32);
-            grad.addColorStop(0, 'rgba(255,255,255,0.9)');
-            grad.addColorStop(0.4, 'rgba(255,255,255,0.35)');
-            grad.addColorStop(1, 'rgba(255,255,255,0)');
-            gctx.fillStyle = grad; gctx.fillRect(0, 0, 64, 64);
-            SubwaySurfers3D._glowSpriteTex = new THREE.CanvasTexture(glowCanvas);
-        }
-        const glowMat = new THREE.SpriteMaterial({
-            map: SubwaySurfers3D._glowSpriteTex,
-            color: variant.rim,
-            transparent: true,
-            opacity: 0.35,
-            depthWrite: false,
-            blending: THREE.AdditiveBlending
-        });
-        const glow = new THREE.Sprite(glowMat);
-        glow.scale.set(1.1, 1.1, 1.1);
-        coin.add(glow);
-
-        // Rainbow special coin: cycles hue over time for a shimmering effect.
-        if (variant.isRainbow) {
-            coin.userData.rainbowHue = Math.random();
-            coin.userData.isRainbowCoin = true;
-        }
-
+        if (!this._coinGeo) this._coinGeo = new THREE.CylinderGeometry(0.33, 0.33, 0.09, 24);
+        const gold = Math.random() < 0.15; // rare gold Ink coin for variety
+        const mats = this.inkCoinMats();
+        const coin = new THREE.Mesh(this._coinGeo, gold ? mats.goldink : mats.ink);
+        coin.rotation.order = 'YXZ';
+        coin.rotation.x = Math.PI / 2; // face toward camera, spin around Y
+        coin.position.set(x, y, z);
+        coin.userData = {
+            type: 'coin', collected: false, coinVariant: gold ? 'goldink' : 'ink',
+            boxes: [{ cx: 0, cy: 0, hx: 0.5, hy: 0.5, hz: 0.5 }]
+        };
         this.scene.add(coin); this.coinObjects.push(coin);
     }
 
@@ -2262,7 +2371,7 @@ class SubwaySurfers3D {
         const ringMat = new THREE.MeshStandardMaterial({ color: color, emissive: color, emissiveIntensity: 0.8, transparent: true, opacity: 0.7 });
         const ring = new THREE.Mesh(ringGeo, ringMat); ring.rotation.x = Math.PI / 2; powerupGroup.add(ring);
         powerupGroup.position.set(lane * 3.5, 1.5, z);
-        powerupGroup.userData = { type: 'powerup', powerupType: type, collected: false };
+        powerupGroup.userData = { type: 'powerup', powerupType: type, collected: false, boxes: [{ cx: 0, cy: 0, hx: 0.7, hy: 0.7, hz: 0.7 }] };
         this.scene.add(powerupGroup); this.powerupObjects.push(powerupGroup);
     }
 
@@ -2329,16 +2438,12 @@ class SubwaySurfers3D {
     // ── Coin collect sparkle + flash (visual only, reuses existing this.particles system) ──
     // Lightweight: few small particles + 1 short-lived flash sprite, sized for mobile/Android performance.
     createCoinSparkle(position, coinUserData) {
-        const variant = (coinUserData && coinUserData.coinVariant) || 'gold';
+        const variant = (coinUserData && coinUserData.coinVariant) || 'ink';
         const sparkleColors = {
-            gold:    [0xFFD700, 0xFFF2B0],
-            silver:  [0xE8EDF2, 0xFFFFFF],
-            blue:    [0x33C5FF, 0xAEEBFF],
-            purple:  [0xB14CFF, 0xE6B8FF],
-            green:   [0x2ECC71, 0xA8F5C8],
-            rainbow: [0xFF66CC, 0x66CCFF]
+            ink:     [0x9d6bff, 0xe6dcff],
+            goldink: [0xFFD700, 0xcdb4ff]
         };
-        const [c1, c2] = sparkleColors[variant] || sparkleColors.gold;
+        const [c1, c2] = sparkleColors[variant] || sparkleColors.ink;
 
         // Small sparkle bits (4 only — cheap on mobile GPUs, reuses the existing particle update loop).
         const sparkleGeo = new THREE.TetrahedronGeometry(0.07);
@@ -2388,21 +2493,22 @@ class SubwaySurfers3D {
 
     changeLocation() {
         const loc = this.locations[this.currentLocation];
-        this.scene.background = new THREE.Color(loc.sky);
-        this.scene.fog.color = new THREE.Color(loc.fog);
-        this.ground.material.color = new THREE.Color(loc.ground);
-        this.walls.forEach(w => { w.material.color = new THREE.Color(loc.wall).lerp(new THREE.Color(0x9a938a), 0.45); });
-        if (this.wallFaceMats) this.wallFaceMats.forEach(m => { m.color = new THREE.Color(loc.wall).lerp(new THREE.Color(0x9a938a), 0.45); });
+        if (!this._tmpC) this._tmpC = new THREE.Color();
+        this.scene.background.setHex(loc.sky);
+        this.scene.fog.color.setHex(loc.fog);
+        this.ground.material.color.setHex(loc.ground);
+        this.walls.forEach(w => { w.material.color.setHex(loc.wall).lerp(this._tmpC.setHex(0x9a938a), 0.45); });
+        if (this.wallFaceMats) this.wallFaceMats.forEach(m => { m.color.setHex(loc.wall).lerp(this._tmpC.setHex(0x9a938a), 0.45); });
         if (this.hemiLight) {
-            this.hemiLight.color = new THREE.Color(loc.sky).lerp(new THREE.Color(0xffffff), 0.35);
-            this.hemiLight.groundColor = new THREE.Color(loc.ground).lerp(new THREE.Color(0x6b5a48), 0.5);
+            this.hemiLight.color.setHex(loc.sky).lerp(this._tmpC.setHex(0xffffff), 0.35);
+            this.hemiLight.groundColor.setHex(loc.ground).lerp(this._tmpC.setHex(0x3a2c5e), 0.5);
         }
         if (this.skyMat) {
-            this.skyMat.uniforms.bottomColor.value = new THREE.Color(loc.sky);
-            this.skyMat.uniforms.topColor.value = new THREE.Color(loc.skyTop || loc.sky).lerp(new THREE.Color(0x0a0a20), 0.35);
+            this.skyMat.uniforms.bottomColor.value.setHex(loc.sky).lerp(this._tmpC.setHex(0xffffff), 0.18);
+            this.skyMat.uniforms.topColor.value.setHex(loc.skyTop || loc.sky);
         }
         if (typeof this.updateSkylineForLocation === 'function') this.updateSkylineForLocation(loc);
-        if (this.ambientParticleMat) this.ambientParticleMat.color = new THREE.Color(0xffe2b0).lerp(new THREE.Color(loc.accent), 0.3);
+        if (this.ambientParticleMat) this.ambientParticleMat.color.setHex(0xb79cff).lerp(this._tmpC.setHex(loc.accent), 0.35);
         const indicator = document.getElementById('location-indicator');
         indicator.textContent = loc.name; indicator.style.opacity = '1';
         setTimeout(() => { indicator.style.opacity = '0'; }, 2000);
@@ -2435,20 +2541,19 @@ class SubwaySurfers3D {
         if (this.worldZ < this.lastSpawnZ - 15) { this.spawnChunk(this.worldZ - 200); this.lastSpawnZ = this.worldZ; }
         const targetX = this.targetLane * 3.5;
         this.character.position.x += (targetX - this.character.position.x) * 14 * dt; this.lane = this.targetLane;
-        if (this.isJumping) { this.character.position.y += this.jumpVelocity; this.jumpVelocity -= 0.015; if (this.character.position.y <= 0 && !this.isOnTrain) { this.character.position.y = 0; this.isJumping = false; this.jumpVelocity = 0; this.character.rotation.x = 0; this.leftArm.rotation.z = 0; this.rightArm.rotation.z = 0; this.createDust(this.character.position); } }
+        if (this.isJumping) { const step = dt * 60; this.character.position.y += this.jumpVelocity * step; this.jumpVelocity -= 0.015 * step; if (this.character.position.y <= 0 && !this.isOnTrain) { this.character.position.y = 0; this.isJumping = false; this.jumpVelocity = 0; this.character.rotation.x = 0; this.leftArm.rotation.z = 0; this.rightArm.rotation.z = 0; this.createDust(this.character.position); } }
         // ── Riding on top of a bus/train: stick to it while still standing on it, fall with gravity once it's gone ──
         if (this.isOnTrain && !this.isJumping) {
             const charX = this.character.position.x;
             const charZ = this.character.position.z;
             let ridingTrain = null;
-            this.trains.forEach(train => {
-                const tb = new THREE.Box3().setFromObject(train);
-                const margin = 0.5;
-                if (charX >= tb.min.x - margin && charX <= tb.max.x + margin &&
-                    charZ >= tb.min.z - margin && charZ <= tb.max.z + margin) {
-                    ridingTrain = train;
+            for (let i = 0; i < this.trains.length; i++) {
+                const train = this.trains[i];
+                if (Math.abs(charX - train.position.x) <= 1.9 &&
+                    Math.abs(charZ - train.position.z) <= train.userData.length / 2 + 0.5) {
+                    ridingTrain = train; break;
                 }
-            });
+            }
             if (ridingTrain) {
                 // Still on the bus roof - stay put on top of it
                 this.character.position.y = ridingTrain.userData.height + 0.5;
@@ -2648,7 +2753,12 @@ class SubwaySurfers3D {
         this.camera.position.x += (targetCamX - this.camera.position.x) * 3 * dt;
         this.camera.position.z = this.character.position.z + 12;
         this.camera.lookAt(this.character.position.x, 2, this.character.position.z - 10);
-        this.moveWorldObjects(moveDistance); this.checkCollisions(); this.updateHUD();
+        if (this.inkBanners) for (let i = 0; i < this.inkBanners.length; i++) {
+            const b = this.inkBanners[i];
+            b.position.z += moveDistance;
+            if (b.position.z > 16) b.position.z -= 270;
+        }
+        this.moveWorldObjects(moveDistance, dt); this.checkCollisions(); this.updateHUD();
     }
 
     updatePowerups(dt) {
@@ -2664,27 +2774,66 @@ class SubwaySurfers3D {
             const timer = document.getElementById('timer-magnet');
             if (timer) timer.textContent = Math.ceil(this.magnetTimer) + 's';
             if (this.magnetTimer <= 0) { this.hasMagnet = false; const el = document.getElementById('powerup-magnet'); if (el) el.remove(); }
-            else { this.coinObjects.forEach(coin => { if (!coin.userData.collected) { const dist = this.character.position.distanceTo(coin.position); if (dist < 8) { const dir = new THREE.Vector3().subVectors(this.character.position, coin.position).normalize(); coin.position.add(dir.multiplyScalar(0.3)); } } }); }
+            else {
+                if (!this._tmpV) this._tmpV = new THREE.Vector3();
+                for (let i = 0; i < this.coinObjects.length; i++) {
+                    const coin = this.coinObjects[i];
+                    if (coin.userData.collected) continue;
+                    if (this.character.position.distanceToSquared(coin.position) < 64) {
+                        this._tmpV.subVectors(this.character.position, coin.position).normalize().multiplyScalar(0.3);
+                        coin.position.add(this._tmpV);
+                    }
+                }
+            }
         }
         if (this.sneakersTimer > 0) { this.sneakersTimer -= dt; const timer = document.getElementById('timer-sneakers'); if (timer) timer.textContent = Math.ceil(this.sneakersTimer) + 's'; if (this.sneakersTimer <= 0) { this.speed = Math.min(this.speed - 5, this.maxSpeed); const el = document.getElementById('powerup-sneakers'); if (el) el.remove(); } }
         if (this.hasMultiplier) { this.multiplierTimer -= dt; const timer = document.getElementById('timer-multiplier'); if (timer) timer.textContent = Math.ceil(this.multiplierTimer) + 's'; if (this.multiplierTimer <= 0) { this.hasMultiplier = false; this.multiplier = 1; const el = document.getElementById('powerup-multiplier'); if (el) el.remove(); } }
     }
 
-    moveWorldObjects(moveDistance) {
-        this.trains.forEach((train, i) => { train.position.z += moveDistance; if (train.position.z > this.character.position.z + 20) { this.scene.remove(train); this.trains.splice(i, 1); } });
-        this.obstacles.forEach((obs, i) => { obs.position.z += moveDistance; if (obs.position.z > this.character.position.z + 20) { this.scene.remove(obs); this.obstacles.splice(i, 1); } });
-        this.coinObjects.forEach((coin, i) => { coin.position.z += moveDistance; coin.rotation.y += 0.05; if (coin.userData.isRainbowCoin) { coin.userData.rainbowHue = (coin.userData.rainbowHue + 0.008) % 1; const c = new THREE.Color().setHSL(coin.userData.rainbowHue, 0.9, 0.6); coin.material.color.copy(c); coin.material.emissive.copy(c); } if (coin.position.z > this.character.position.z + 20) { this.scene.remove(coin); this.coinObjects.splice(i, 1); } });
-        this.powerupObjects.forEach((powerup, i) => { powerup.position.z += moveDistance; powerup.rotation.y += 0.03; if (powerup.position.z > this.character.position.z + 20) { this.scene.remove(powerup); this.powerupObjects.splice(i, 1); } });
-        this.particles.forEach((particle, i) => { particle.position.z += moveDistance; particle.userData.life -= 0.02; particle.position.add(particle.userData.velocity); particle.scale.multiplyScalar(0.98); if (particle.userData.rotationSpeed) { particle.rotation.x += particle.userData.rotationSpeed.x; particle.rotation.y += particle.userData.rotationSpeed.y; particle.rotation.z += particle.userData.rotationSpeed.z; } if (particle.userData.life <= 0) { this.scene.remove(particle); this.particles.splice(i, 1); } });
+    moveWorldObjects(moveDistance, dt) {
+        const step = (dt || 0.016) * 60; // 1.0 at 60fps: identical feel, frame-rate independent
+        const killZ = this.character.position.z + 20;
+        for (let i = this.trains.length - 1; i >= 0; i--) { const t = this.trains[i]; t.position.z += moveDistance; if (t.position.z > killZ) { this.scene.remove(t); this.trains.splice(i, 1); } }
+        for (let i = this.obstacles.length - 1; i >= 0; i--) { const o = this.obstacles[i]; o.position.z += moveDistance; if (o.position.z > killZ) { this.scene.remove(o); this.obstacles.splice(i, 1); } }
+        for (let i = this.coinObjects.length - 1; i >= 0; i--) { const c = this.coinObjects[i]; c.position.z += moveDistance; c.rotation.y += 0.05 * step; if (c.position.z > killZ) { this.scene.remove(c); this.coinObjects.splice(i, 1); } }
+        for (let i = this.powerupObjects.length - 1; i >= 0; i--) { const p = this.powerupObjects[i]; p.position.z += moveDistance; p.rotation.y += 0.03 * step; if (p.position.z > killZ) { this.scene.remove(p); this.powerupObjects.splice(i, 1); } }
+        for (let i = this.particles.length - 1; i >= 0; i--) {
+            const particle = this.particles[i];
+            particle.position.z += moveDistance;
+            particle.userData.life -= 0.02 * step;
+            particle.position.x += particle.userData.velocity.x * step;
+            particle.position.y += particle.userData.velocity.y * step;
+            particle.position.z += particle.userData.velocity.z * step;
+            const sc = Math.pow(0.98, step); particle.scale.multiplyScalar(sc);
+            if (particle.userData.rotationSpeed) { particle.rotation.x += particle.userData.rotationSpeed.x * step; particle.rotation.y += particle.userData.rotationSpeed.y * step; particle.rotation.z += particle.userData.rotationSpeed.z * step; }
+            if (particle.userData.life <= 0) { this.scene.remove(particle); this.particles.splice(i, 1); }
+        }
     }
 
     checkCollisions() {
-        const charBox = new THREE.Box3().setFromObject(this.character);
-        const charHeight = this.isSliding ? 1.0 : 2.3;
-        const charY = this.character.position.y;
-        this.trains.forEach(train => {
-            const trainBox = new THREE.Box3().setFromObject(train);
-            if (charBox.intersectsBox(trainBox)) {
+        // Cheap manual AABB vs precomputed userData.boxes — the old version called
+        // Box3.setFromObject() (full subtree traverse) for every train/obstacle/
+        // coin/powerup every frame, which was the main mobile lag source.
+        const cp = this.character.position;
+        const cHx = 0.38, cHz = 0.34;
+        const cBot = cp.y - 0.02, cTop = cp.y + (this.isSliding ? 1.2 : 2.45);
+        const charY = cp.y;
+        const hit = (obj) => {
+            const boxes = obj.userData.boxes;
+            if (!boxes) return false;
+            const ox = obj.position.x, oy = obj.position.y, oz = obj.position.z;
+            for (let i = 0; i < boxes.length; i++) {
+                const b = boxes[i];
+                if (Math.abs(cp.x - (ox + b.cx)) < cHx + b.hx &&
+                    Math.abs(cp.z - oz) < cHz + b.hz &&
+                    cBot < oy + b.cy + b.hy && cTop > oy + b.cy - b.hy) return true;
+            }
+            return false;
+        };
+        for (let i = 0; i < this.trains.length; i++) {
+            const train = this.trains[i];
+            if (Math.abs(train.position.z - cp.z) > 8) continue;
+            if (hit(train)) {
                 // Safe whenever the character is above the bus roof line — either landing on it
                 // mid-jump, or already standing/riding on top of it (isJumping turns false right
                 // after landing, so that case must be included here too or the very next frame
@@ -2694,54 +2843,42 @@ class SubwaySurfers3D {
                 } else if (this.hasJetpack) { }
                 else { this.gameOver = true; this.createExplosion(this.character.position); this.showGameOver(); }
             }
-        });
-        this.obstacles.forEach(obs => {
-            const obsBox = new THREE.Box3().setFromObject(obs);
-            if (charBox.intersectsBox(obsBox)) {
-                if (this.hasJetpack) return;
-                // Original obstacles
-                if (obs.userData.type === 'low' && this.isSliding) return;
-                if (obs.userData.type === 'barrier' && this.isJumping && charY > obs.userData.height) return;
-                // Wall obstacles
-                if (obs.userData.type === 'wall') {
-                    const wt = obs.userData.wallType;
-                    // Low full wall — can jump over
-                    if (wt === 'low_full' && this.isJumping && charY > obs.userData.height - 0.3) return;
-                    // Tall wall with gap — safe if in gap lane
-                    if (wt === 'tall_gap') {
-                        if (this.lane === obs.userData.gapLane) return;
-                    }
-                    // Center block — safe if in side lanes (-1 or 1)
-                    if (wt === 'center_block') {
-                        if (this.lane !== 0) return;
-                    }
-                    // Slide-under wall — safe if sliding (char is short enough)
-                    if (wt === 'slide_under' && this.isSliding) return;
-                }
-                this.gameOver = true; this.createExplosion(this.character.position); this.showGameOver();
+        }
+        for (let i = 0; i < this.obstacles.length; i++) {
+            const obs = this.obstacles[i];
+            if (Math.abs(obs.position.z - cp.z) > 3) continue;
+            if (!hit(obs)) continue;
+            if (this.hasJetpack) continue;
+            if (obs.userData.type === 'low' && this.isSliding) continue;
+            if (obs.userData.type === 'barrier' && this.isJumping && charY > obs.userData.height) continue;
+            if (obs.userData.type === 'wall') {
+                const wt = obs.userData.wallType;
+                if (wt === 'low_full' && this.isJumping && charY > obs.userData.height - 0.3) continue;
+                if (wt === 'tall_gap' && this.lane === obs.userData.gapLane) continue;
+                if (wt === 'center_block' && this.lane !== 0) continue;
+                if (wt === 'slide_under' && this.isSliding) continue;
             }
-        });
-        this.coinObjects.forEach(coin => {
-            if (!coin.userData.collected) {
-                const coinBox = new THREE.Box3().setFromObject(coin);
-                if (charBox.intersectsBox(coinBox)) {
-                    coin.userData.collected = true; this.scene.remove(coin);
-                    this.coins++; this.score += 50 * this.multiplier;
-                    this.missions.coins.current++; this.updateMissions();
-                    this.showCoinPopup(coin.position);
-                    this.createCoinSparkle(coin.position, coin.userData);
-                }
+            this.gameOver = true; this.createExplosion(this.character.position); this.showGameOver();
+        }
+        for (let i = 0; i < this.coinObjects.length; i++) {
+            const coin = this.coinObjects[i];
+            if (coin.userData.collected || Math.abs(coin.position.z - cp.z) > 3) continue;
+            if (hit(coin)) {
+                coin.userData.collected = true; this.scene.remove(coin);
+                this.coins++; this.score += 50 * this.multiplier;
+                this.missions.coins.current++; this.updateMissions();
+                this.showCoinPopup(coin.position);
+                this.createCoinSparkle(coin.position, coin.userData);
             }
-        });
-        this.powerupObjects.forEach(powerup => {
-            if (!powerup.userData.collected) {
-                const powerupBox = new THREE.Box3().setFromObject(powerup);
-                if (charBox.intersectsBox(powerupBox)) {
-                    powerup.userData.collected = true; this.scene.remove(powerup);
-                    this.activatePowerup(powerup.userData.powerupType);
-                }
+        }
+        for (let i = 0; i < this.powerupObjects.length; i++) {
+            const powerup = this.powerupObjects[i];
+            if (powerup.userData.collected || Math.abs(powerup.position.z - cp.z) > 3) continue;
+            if (hit(powerup)) {
+                powerup.userData.collected = true; this.scene.remove(powerup);
+                this.activatePowerup(powerup.userData.powerupType);
             }
-        });
+        }
     }
 
     showCoinPopup(position) {
@@ -2769,21 +2906,45 @@ class SubwaySurfers3D {
     }
 
     updateHUD() {
-        document.getElementById('score').textContent = Math.floor(this.score);
-        document.getElementById('coins').textContent = this.coins;
-        document.getElementById('multiplier').textContent = 'x' + this.multiplier;
-        document.getElementById('distance').textContent = Math.floor(this.distance) + 'm';
+        // Cached elements + write-on-change: DOM writes every frame were a real mobile cost.
+        if (!this._hudEls) {
+            this._hudEls = {
+                score: document.getElementById('score'), coins: document.getElementById('coins'),
+                multiplier: document.getElementById('multiplier'), distance: document.getElementById('distance')
+            };
+            this._hudVals = {};
+        }
+        const e = this._hudEls, v = this._hudVals;
+        const sc = Math.floor(this.score), di = Math.floor(this.distance);
+        if (v.score !== sc) { v.score = sc; e.score.textContent = sc; }
+        if (v.coins !== this.coins) { v.coins = this.coins; e.coins.textContent = this.coins; }
+        if (v.mult !== this.multiplier) { v.mult = this.multiplier; e.multiplier.textContent = 'x' + this.multiplier; }
+        if (v.dist !== di) { v.dist = di; e.distance.textContent = di + 'm'; }
     }
 
     updateMissions() {
-        document.getElementById('mission-coins').textContent = Math.min(this.missions.coins.current, this.missions.coins.target) + '/' + this.missions.coins.target;
-        document.getElementById('mission-distance').textContent = Math.min(this.missions.distance.current, this.missions.distance.target) + '/' + this.missions.distance.target;
-        document.getElementById('mission-powerups').textContent = Math.min(this.missions.powerups.current, this.missions.powerups.target) + '/' + this.missions.powerups.target;
+        if (!this._misEls) {
+            this._misEls = {
+                coins: document.getElementById('mission-coins'),
+                distance: document.getElementById('mission-distance'),
+                powerups: document.getElementById('mission-powerups')
+            };
+            this._misVals = {};
+        }
+        const e = this._misEls, v = this._misVals;
+        const c = Math.min(this.missions.coins.current, this.missions.coins.target);
+        const d = Math.min(this.missions.distance.current, this.missions.distance.target);
+        const p = Math.min(this.missions.powerups.current, this.missions.powerups.target);
+        if (v.c !== c) { v.c = c; e.coins.textContent = c + '/' + this.missions.coins.target; }
+        if (v.d !== d) { v.d = d; e.distance.textContent = d + '/' + this.missions.distance.target; }
+        if (v.p !== p) { v.p = p; e.powerups.textContent = p + '/' + this.missions.powerups.target; }
     }
 
     animate() {
         requestAnimationFrame(() => this.animate());
-        const dt = Math.min(0.05, 0.016);
+        const now = performance.now();
+        const dt = Math.min(0.05, Math.max(0.001, (now - (this._lastT || now)) / 1000)) || 0.016;
+        this._lastT = now;
         this.update(dt);
         this.updateAmbience(dt);
         this.renderer.render(this.scene, this.camera);
@@ -2800,10 +2961,7 @@ class SubwaySurfers3D {
                 c.lookAt(this.camera.position.x, c.position.y, this.camera.position.z + 12);
             });
         }
-        if (this.lampGlows) {
-            const pulse = 0.85 + Math.sin(this.ambTime * 2) * 0.15;
-            this.lampGlows.forEach((l, i) => { l.material.emissiveIntensity = pulse + Math.sin(this.ambTime * 2 + i) * 0.1; });
-        }
+        if (this.lampGlowMat) this.lampGlowMat.emissiveIntensity = 1.0 + Math.sin(this.ambTime * 2) * 0.18;
         if (!this.isPlaying && !this.gameOver && this.upperBody) {
             const breathe = Math.sin(this.ambTime * 1.9);
             this.upperBody.position.y = 1.0 + breathe * 0.012;
@@ -2812,7 +2970,8 @@ class SubwaySurfers3D {
             if (this.rightArm) this.rightArm.rotation.x = -breathe * 0.045;
             if (this.charHead) this.charHead.rotation.y = Math.sin(this.ambTime * 0.55 + 0.6) * 0.14;
         }
-        if (this.ambientPoints) {
+        this._ambFrame = (this._ambFrame || 0) + 1;
+        if (this.ambientPoints && this._ambFrame % 2 === 0) {
             const pos = this.ambientPoints.geometry.attributes.position;
             for (let i = 0; i < pos.count; i++) {
                 let y = pos.getY(i) + Math.sin(this.ambTime + i) * 0.004;
@@ -3327,7 +3486,7 @@ const game = new SubwaySurfers3D();
 
             const price = document.createElement('div');
             price.className = 'shop-item-price';
-            price.innerHTML = own ? '<span class="free-tag">OWNED</span>' : ('🪙 ' + item.price);
+            price.innerHTML = own ? '<span class="free-tag">OWNED</span>' : ('<span style="color:#9d6bff;">💧</span> ' + item.price);
             card.appendChild(price);
 
             const btn = document.createElement('button');
@@ -3459,10 +3618,10 @@ const game = new SubwaySurfers3D();
     // Build a standalone character mesh (mirrors g.setupCharacter, but for any char + any equips)
     function buildPreviewCharacter(charId) {
         const charColors = {
-            jake: { skin: 0xffccaa, shirt: 0xFF6B6B, pants: 0x3498db, shoes: 0xFFD700, hat: 0xe74c3c },
+            jake: { skin: 0xffccaa, shirt: 0xFF6B6B, pants: 0x3498db, shoes: 0xFFD700, hat: 0x7132F5 },
             tricky: { skin: 0xffccaa, shirt: 0xFF69B4, pants: 0x9b59b6, shoes: 0xffffff, hat: 0xff69b4 },
-            fresh: { skin: 0x8B4513, shirt: 0x2ecc71, pants: 0x34495e, shoes: 0xFFD700, hat: 0x000000 },
-            yutani: { skin: 0x00ff88, shirt: 0x2c3e50, pants: 0x1abc9c, shoes: 0x00ff88, hat: 0x00ff88 }
+            fresh: { skin: 0x8B4513, shirt: 0x2ecc71, pants: 0x34495e, shoes: 0xFFD700, hat: 0x2a1a5e },
+            yutani: { skin: 0x00ff88, shirt: 0x2c3e50, pants: 0x1abc9c, shoes: 0x9d6bff, hat: 0x7132F5 }
         };
         const colors = charColors[charId] || charColors.jake;
         const charEquip = equipped[charId] || {};
@@ -3833,7 +3992,7 @@ const game = new SubwaySurfers3D();
         jake:   { skin: 0xffccaa, shirt: 0xFF6B6B, pants: 0x3498db, shoes: 0xFFD700, hat: 0xe74c3c },
         tricky: { skin: 0xffccaa, shirt: 0xFF69B4, pants: 0x9b59b6, shoes: 0xffffff, hat: 0xff69b4 },
         fresh:  { skin: 0x8B4513, shirt: 0x2ecc71, pants: 0x34495e, shoes: 0xFFD700, hat: 0x000000 },
-        yutani: { skin: 0x00ff88, shirt: 0x2c3e50, pants: 0x1abc9c, shoes: 0x00ff88, hat: 0x00ff88 }
+        yutani: { skin: 0x00ff88, shirt: 0x2c3e50, pants: 0x1abc9c, shoes: 0x9d6bff, hat: 0x7132F5 }
     };
 
     // Read shop equips (if any) just for shirt/shoes/hat color so the thumbnail matches what
@@ -4278,7 +4437,7 @@ const game = new SubwaySurfers3D();
             else if (i === currentDayIndex) cls += ' today';
             html += '<div class="' + cls + '">';
             html += '<div class="daily-day-label">Day ' + (i + 1) + '</div>';
-            html += '<div class="daily-day-icon">&#x1FA99;</div>';
+            html += '<div class="daily-day-icon" style="color:#9d6bff;">&#x1F4A7;</div>';
             html += '<div class="daily-day-amt">' + DAILY_REWARDS[i] + '</div>';
             html += '</div>';
         }
