@@ -6194,7 +6194,9 @@ const game = new SubwaySurfers3D();
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 // ════════════════════════════════════════════════════════════════
-//  CLOUD SAVE + GMAIL OTP LOGIN + GLOBAL LEADERBOARD (Supabase)
+//  CLOUD SAVE + GMAIL MAGIC-LINK LOGIN + GLOBAL LEADERBOARD (Supabase)
+//  Template email Supabase terkunci tanpa custom SMTP -> email hanya
+//  berisi magic link (tanpa kode OTP), jadi login via link Sign in.
 //  Login opsional — guest flow tidak berubah. Semua error jaringan
 //  ditangani anggun: fallback data lokal, gameplay tidak terblokir.
 //  Tabel dibuat user sekali via supabase-setup.sql; sebelum itu
@@ -6206,7 +6208,9 @@ const game = new SubwaySurfers3D();
     var sb = null;
     try {
         if (window.supabase && window.supabase.createClient) {
-            sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+            sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
+                auth: { detectSessionInUrl: true, persistSession: true, autoRefreshToken: true }
+            });
         }
     } catch (e) { console.warn('[cloud] supabase init gagal', e); }
 
@@ -6242,9 +6246,10 @@ const game = new SubwaySurfers3D();
         '<div class="cloud-title">💧 LOGIN WITH GMAIL</div>' +
         '<div class="cloud-sub" id="cloud-sub">Save your coins, items &amp; scores online.<br>Play on any phone, your runner follows you.</div>' +
         '<div id="cloud-step-email"><input class="cloud-input" id="cloud-email-input" type="email" placeholder="your@gmail.com" autocomplete="email" inputmode="email">' +
-        '<button class="cloud-btn" id="cloud-send-btn">SEND CODE</button></div>' +
+        '<button class="cloud-btn" id="cloud-send-btn">SEND LOGIN LINK</button></div>' +
         '<div id="cloud-step-otp" style="display:none"><input class="cloud-input" id="cloud-otp-input" type="text" placeholder="------" maxlength="6" autocomplete="one-time-code" inputmode="numeric">' +
         '<button class="cloud-btn" id="cloud-verify-btn">VERIFY &amp; LOGIN</button></div>' +
+        '<button class="cloud-cancel" id="cloud-code-toggle" style="display:none">Punya kode 6 digit?</button>' +
         '<div class="cloud-msg" id="cloud-msg"></div>' +
         '<button class="cloud-cancel" id="cloud-cancel-btn">Play as guest instead</button>' +
         '</div>';
@@ -6266,6 +6271,9 @@ const game = new SubwaySurfers3D();
         modal.style.display = 'flex';
         el('cloud-step-email').style.display = 'block';
         el('cloud-step-otp').style.display = 'none';
+        el('cloud-code-toggle').style.display = 'none';
+        el('cloud-send-btn').textContent = 'SEND LOGIN LINK';
+        el('cloud-sub').innerHTML = 'Save your coins, items &amp; scores online.<br>We email you a sign-in link — no password, no code.';
         msg('');
         setTimeout(function () { el('cloud-email-input').focus(); }, 80);
     }
@@ -6390,17 +6398,21 @@ const game = new SubwaySurfers3D();
     el('cloud-send-btn').addEventListener('click', function () {
         var email = el('cloud-email-input').value.trim().toLowerCase();
         if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { msg('Email-nya belum valid.', 'err'); return; }
-        var btn = this; btn.disabled = true; msg('Mengirim kode ke ' + email + ' …');
-        sb.auth.signInWithOtp({ email: email, options: { shouldCreateUser: true } }).then(function (res) {
+        var btn = this; btn.disabled = true; msg('Mengirim link login ke ' + email + ' …');
+        sb.auth.signInWithOtp({ email: email, options: { emailRedirectTo: 'https://surfens.fun/', shouldCreateUser: true } }).then(function (res) {
             btn.disabled = false;
             if (res.error) { msg(res.error.message, 'err'); return; }
             pendingEmail = email;
-            el('cloud-step-email').style.display = 'none';
-            el('cloud-step-otp').style.display = 'block';
-            el('cloud-sub').innerHTML = 'Kode 6 digit dikirim ke <b>' + email + '</b>.<br>Cek inbox (dan folder spam).';
-            msg('Kode terkirim!', 'ok');
-            setTimeout(function () { el('cloud-otp-input').focus(); }, 80);
-        }).catch(function (e) { btn.disabled = false; msg('Gagal kirim kode. Cek koneksi lalu coba lagi.', 'err'); console.warn('[cloud]', e); });
+            el('cloud-sub').innerHTML = 'Link login terkirim ke <b>' + email + '</b>.<br>Buka email (cek juga spam), tap <b>Sign in</b>, kamu balik ke game sudah login.';
+            btn.textContent = 'RESEND LINK';
+            el('cloud-code-toggle').style.display = '';
+            msg('Link terkirim! 📩', 'ok');
+        }).catch(function (e) { btn.disabled = false; msg('Gagal kirim link. Cek koneksi lalu coba lagi.', 'err'); console.warn('[cloud]', e); });
+    });
+    el('cloud-code-toggle').addEventListener('click', function () {
+        el('cloud-step-otp').style.display = 'block';
+        this.style.display = 'none';
+        setTimeout(function () { el('cloud-otp-input').focus(); }, 80);
     });
     el('cloud-verify-btn').addEventListener('click', function () {
         var code = el('cloud-otp-input').value.trim();
@@ -6429,8 +6441,14 @@ const game = new SubwaySurfers3D();
         });
     });
 
+    function cleanAuthHash() {
+        if (/#(access_token|refresh_token|error|type=)/.test(location.hash)) {
+            try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
+        }
+    }
     if (sb) {
         sb.auth.getSession().then(function (res) {
+            cleanAuthHash();
             user = (res.data && res.data.session && res.data.session.user) || null;
             refreshStatus();
             if (user) loadProfile();
@@ -6440,6 +6458,7 @@ const game = new SubwaySurfers3D();
             var changed = (!!next !== !!user) || (next && user && next.id !== user.id);
             user = next;
             refreshStatus();
+            if (user) cleanAuthHash();
             if (user && changed) loadProfile();
             if (!user) profileReady = false;
         });
