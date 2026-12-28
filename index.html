@@ -211,6 +211,7 @@
         #daily-claimed-msg { color: #4ECDC4; font-size: 14px; font-weight: 700; }
 
         /* ════════════ COOL FX SYSTEM STYLES ════════════ */
+        #realism-vignette { position:absolute; top:0; left:0; width:100%; height:100%; pointer-events:none; z-index:4; background: radial-gradient(ellipse at center, rgba(0,0,0,0) 52%, rgba(8,10,24,0.34) 100%), linear-gradient(to bottom, rgba(255,214,150,0.07) 0%, rgba(0,0,0,0) 22%); }
         #fx-flash { position: absolute; top:0; left:0; width:100%; height:100%; pointer-events:none; z-index: 40; opacity: 0; mix-blend-mode: screen; }
         #fx-vignette { position: absolute; top:0; left:0; width:100%; height:100%; pointer-events:none; z-index: 39; opacity: 0; background: radial-gradient(ellipse at center, rgba(255,0,0,0) 45%, rgba(180,0,0,0.55) 100%); transition: opacity 0.15s ease-out; }
         #fx-speedlines { position: absolute; top:-25%; left:-25%; width:150%; height:150%; pointer-events:none; z-index: 5; opacity: 0; background: repeating-conic-gradient(from 0deg, rgba(255,255,255,0.16) 0deg 1.1deg, rgba(255,255,255,0) 1.1deg 6deg); -webkit-mask-image: radial-gradient(ellipse at center, transparent 28%, black 72%); mask-image: radial-gradient(ellipse at center, transparent 28%, black 72%); }
@@ -225,6 +226,7 @@
 <body>
 <div id="game-container">
 <div id="canvas-container"></div>
+<div id="realism-vignette"></div>
 <div id="fx-speedlines"></div>
 <div id="fx-boost-tint"></div>
 <div id="fx-vignette"></div>
@@ -356,6 +358,317 @@
 </div>
 <script>
 
+// ══════════════════════════════════════════════════════════════
+//  PROCEDURAL TEXTURE HELPERS (realism pass — no external assets)
+// ══════════════════════════════════════════════════════════════
+function rsCanvasTex(w, h, draw, rx, ry) {
+    const c = document.createElement('canvas'); c.width = w; c.height = h;
+    draw(c.getContext('2d'), w, h);
+    const t = new THREE.CanvasTexture(c);
+    t.wrapS = t.wrapT = THREE.RepeatWrapping;
+    t.repeat.set(rx || 1, ry || 1);
+    t.encoding = THREE.sRGBEncoding;
+    t.anisotropy = 8;
+    return t;
+}
+function rsShade(hex, f) {
+    const r = Math.min(255, Math.round(((hex >> 16) & 255) * f));
+    const g = Math.min(255, Math.round(((hex >> 8) & 255) * f));
+    const b = Math.min(255, Math.round((hex & 255) * f));
+    return 'rgb(' + r + ',' + g + ',' + b + ')';
+}
+// Soft ambient-occlusion style darkening toward the bottom + side edges of a block face,
+// so flat Roblox blocks stop reading as flat-shaded plastic.
+function rsAO(x, w, h, a) {
+    let g = x.createLinearGradient(0, 0, 0, h);
+    g.addColorStop(0, 'rgba(255,255,255,0.10)'); g.addColorStop(0.55, 'rgba(0,0,0,0)');
+    g.addColorStop(1, 'rgba(0,0,0,' + a + ')');
+    x.fillStyle = g; x.fillRect(0, 0, w, h);
+    g = x.createLinearGradient(0, 0, w, 0);
+    g.addColorStop(0, 'rgba(0,0,0,' + (a * 0.85) + ')'); g.addColorStop(0.16, 'rgba(0,0,0,0)');
+    g.addColorStop(0.84, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,' + (a * 0.85) + ')');
+    x.fillStyle = g; x.fillRect(0, 0, w, h);
+}
+function rsSpeckle(x, w, h, n, alpha, light) {
+    for (let i = 0; i < n; i++) {
+        const v = light ? 200 + Math.random() * 55 : Math.random() * 70;
+        x.fillStyle = 'rgba(' + v + ',' + v + ',' + v + ',' + (alpha * (0.4 + Math.random() * 0.6)) + ')';
+        x.fillRect(Math.random() * w, Math.random() * h, 1 + Math.random() * 2.2, 1 + Math.random() * 2.2);
+    }
+}
+function rsStitch(x, x1, y1, x2, y2, col) {
+    x.strokeStyle = col; x.lineWidth = 2; x.setLineDash([6, 5]);
+    x.beginPath(); x.moveTo(x1, y1); x.lineTo(x2, y2); x.stroke(); x.setLineDash([]);
+}
+const RS_MAT_CACHE = {};
+function rsCached(key, build) { if (!RS_MAT_CACHE[key]) RS_MAT_CACHE[key] = build(); return RS_MAT_CACHE[key]; }
+
+// Head: painted face base (cheeks/hairline), hair on sides/back/top — 3D eyes/brows/mouth sit on top.
+function rsHeadMats(colors, id) {
+    return rsCached('head_' + id, () => {
+        const skin = colors.skin, robo = id === 'yutani';
+        const hair = id === 'tricky' ? 0x3a2a1e : id === 'fresh' ? 0x171310 : 0x4a2f1d;
+        const strands = (x, w, y0, y1, col) => {
+            x.strokeStyle = col; x.lineWidth = 3;
+            for (let i = 0; i < 26; i++) {
+                const sx = Math.random() * w;
+                x.globalAlpha = 0.16 + Math.random() * 0.2;
+                x.beginPath(); x.moveTo(sx, y0); x.quadraticCurveTo(sx + (Math.random() - 0.5) * 14, (y0 + y1) / 2, sx + (Math.random() - 0.5) * 8, y1); x.stroke();
+            }
+            x.globalAlpha = 1;
+        };
+        const face = rsCanvasTex(256, 256, (x, w, h) => {
+            x.fillStyle = rsShade(skin, 1); x.fillRect(0, 0, w, h);
+            if (robo) {
+                x.strokeStyle = 'rgba(0,60,40,0.55)'; x.lineWidth = 3;
+                x.strokeRect(14, 14, w - 28, h - 28);
+                x.beginPath(); x.moveTo(14, 70); x.lineTo(70, 70); x.lineTo(70, 110); x.stroke();
+                x.beginPath(); x.moveTo(w - 14, 190); x.lineTo(w - 80, 190); x.lineTo(w - 80, 150); x.stroke();
+                x.fillStyle = 'rgba(0,255,170,0.8)';
+                [[70, 110], [w - 80, 150], [128, 34]].forEach(p => { x.beginPath(); x.arc(p[0], p[1], 5, 0, 7); x.fill(); });
+            } else {
+                // Hairline fringe peeking under cap/hair
+                x.fillStyle = rsShade(hair, 1); x.fillRect(0, 0, w, 30);
+                for (let i = 0; i < 8; i++) { x.beginPath(); const fx = i * 32; x.moveTo(fx, 30); x.lineTo(fx + 16, 30 + 10 + (i % 3) * 5); x.lineTo(fx + 32, 30); x.fill(); }
+                strands(x, w, 0, 34, 'rgba(0,0,0,0.6)');
+                // Rosy cheeks + soft nose shadow
+                x.fillStyle = 'rgba(255,110,110,0.34)';
+                [54, 202].forEach(cx => { x.beginPath(); x.ellipse(cx, 172, 27, 15, 0, 0, 7); x.fill(); });
+                x.fillStyle = 'rgba(0,0,0,0.13)';
+                x.beginPath(); x.ellipse(128, 150, 9, 13, 0, 0, 7); x.fill();
+            }
+            rsAO(x, w, h, 0.13);
+        });
+        const side = rsCanvasTex(256, 256, (x, w, h) => {
+            x.fillStyle = rsShade(skin, 0.97); x.fillRect(0, 0, w, h);
+            if (robo) {
+                x.strokeStyle = 'rgba(0,60,40,0.5)'; x.lineWidth = 3; x.strokeRect(16, 16, w - 32, h - 32);
+                x.fillStyle = 'rgba(0,0,0,0.25)'; x.beginPath(); x.arc(128, 128, 34, 0, 7); x.fill();
+                x.fillStyle = 'rgba(0,255,170,0.75)'; x.beginPath(); x.arc(128, 128, 13, 0, 7); x.fill();
+            } else {
+                const depth = id === 'tricky' ? 0.92 : 0.52;
+                x.fillStyle = rsShade(hair, 1); x.fillRect(0, 0, w, h * depth);
+                x.beginPath(); x.ellipse(w / 2, h * depth, w / 2, 20, 0, 0, Math.PI); x.fill();
+                strands(x, w, 0, h * depth, 'rgba(0,0,0,0.65)');
+                strands(x, w, 0, h * depth * 0.8, 'rgba(255,220,180,0.5)');
+                // Ear
+                x.fillStyle = rsShade(skin, 0.92);
+                x.beginPath(); x.ellipse(128, 158, 20, 26, 0, 0, 7); x.fill();
+                x.fillStyle = 'rgba(0,0,0,0.16)';
+                x.beginPath(); x.ellipse(128, 158, 10, 15, 0, 0, 7); x.fill();
+            }
+            rsAO(x, w, h, 0.15);
+        });
+        const back = rsCanvasTex(256, 256, (x, w, h) => {
+            x.fillStyle = rsShade(skin, 0.95); x.fillRect(0, 0, w, h);
+            if (robo) {
+                x.strokeStyle = 'rgba(0,60,40,0.5)'; x.lineWidth = 3; x.strokeRect(16, 16, w - 32, h - 32);
+                x.fillStyle = 'rgba(0,255,170,0.65)'; x.fillRect(88, 60, 80, 12); x.fillRect(88, 92, 80, 12);
+            } else {
+                const depth = id === 'tricky' ? 1.0 : 0.78;
+                x.fillStyle = rsShade(hair, 0.96); x.fillRect(0, 0, w, h * depth);
+                strands(x, w, 0, h * depth, 'rgba(0,0,0,0.7)');
+                strands(x, w, 0, h * depth * 0.85, 'rgba(255,220,180,0.45)');
+                if (id === 'tricky') { x.fillStyle = 'rgba(255,105,180,0.9)'; x.fillRect(96, 26, 64, 16); }
+            }
+            rsAO(x, w, h, 0.16);
+        });
+        const top = rsCanvasTex(256, 256, (x, w, h) => {
+            x.fillStyle = rsShade(robo ? skin : hair, 1.02); x.fillRect(0, 0, w, h);
+            if (!robo) { strands(x, w, 0, h, 'rgba(0,0,0,0.6)'); strands(x, w, 0, h, 'rgba(255,220,180,0.4)'); }
+            rsAO(x, w, h, 0.12);
+        });
+        const m = t => new THREE.MeshStandardMaterial({ map: t, roughness: robo ? 0.32 : 0.55, metalness: robo ? 0.55 : 0 });
+        const plain = new THREE.MeshStandardMaterial({ color: skin, roughness: 0.6, metalness: robo ? 0.5 : 0 });
+        return [m(side), m(side), m(top), plain, m(face), m(back)];
+    });
+}
+
+// Torso: hoodie/tee with collar, zipper, drawstrings, kangaroo pocket, chest print; logo print on back.
+function rsTorsoMats(colors, id, shirtOverride) {
+    const shirt = (shirtOverride !== undefined && shirtOverride !== null) ? shirtOverride : colors.shirt;
+    return rsCached('torso_' + id + '_' + shirt, () => {
+        const robo = id === 'yutani';
+        const bolt = (x, cx, cy, s, col) => {
+            x.fillStyle = col; x.beginPath();
+            x.moveTo(cx + 0.12 * s, cy - 0.5 * s); x.lineTo(cx - 0.28 * s, cy + 0.08 * s); x.lineTo(cx - 0.02 * s, cy + 0.08 * s);
+            x.lineTo(cx - 0.12 * s, cy + 0.5 * s); x.lineTo(cx + 0.3 * s, cy - 0.1 * s); x.lineTo(cx + 0.02 * s, cy - 0.1 * s);
+            x.closePath(); x.fill();
+        };
+        const front = rsCanvasTex(256, 368, (x, w, h) => {
+            x.fillStyle = rsShade(shirt, 1); x.fillRect(0, 0, w, h);
+            rsSpeckle(x, w, h, 500, 0.05, false); rsSpeckle(x, w, h, 350, 0.05, true);
+            // Collar
+            x.fillStyle = rsShade(shirt, 0.72); x.fillRect(0, 0, w, 30);
+            x.beginPath(); x.ellipse(w / 2, 6, 52, 30, 0, 0, Math.PI); x.fillStyle = rsShade(shirt, 0.55); x.fill();
+            // Zipper + stitching
+            x.fillStyle = 'rgba(0,0,0,0.35)'; x.fillRect(w / 2 - 3, 30, 6, h - 30);
+            rsStitch(x, w / 2 - 14, 36, w / 2 - 14, h - 14, 'rgba(255,255,255,0.4)');
+            rsStitch(x, w / 2 + 14, 36, w / 2 + 14, h - 14, 'rgba(255,255,255,0.4)');
+            // Drawstrings
+            x.strokeStyle = 'rgba(255,255,255,0.9)'; x.lineWidth = 6; x.lineCap = 'round';
+            x.beginPath(); x.moveTo(w / 2 - 26, 34); x.quadraticCurveTo(w / 2 - 34, 84, w / 2 - 24, 118); x.stroke();
+            x.beginPath(); x.moveTo(w / 2 + 26, 34); x.quadraticCurveTo(w / 2 + 34, 84, w / 2 + 24, 118); x.stroke();
+            // Chest print: badge + bolt
+            x.fillStyle = 'rgba(255,255,255,0.92)'; x.beginPath(); x.arc(66, 118, 34, 0, 7); x.fill();
+            x.strokeStyle = rsShade(shirt, 0.7); x.lineWidth = 5; x.beginPath(); x.arc(66, 118, 34, 0, 7); x.stroke();
+            bolt(x, 66, 118, 52, '#FFC400');
+            // Kangaroo pocket
+            x.fillStyle = rsShade(shirt, 0.88);
+            x.beginPath(); x.moveTo(48, h - 108); x.lineTo(w - 48, h - 108); x.lineTo(w - 72, h - 26); x.lineTo(72, h - 26); x.closePath(); x.fill();
+            rsStitch(x, 54, h - 100, w - 54, h - 100, 'rgba(255,255,255,0.45)');
+            x.fillStyle = rsShade(shirt, 0.78); x.fillRect(0, h - 24, w, 24);
+            rsAO(x, w, h, 0.17);
+        });
+        const back = rsCanvasTex(256, 368, (x, w, h) => {
+            x.fillStyle = rsShade(shirt, 0.96); x.fillRect(0, 0, w, h);
+            rsSpeckle(x, w, h, 500, 0.05, false);
+            // Hood resting on the back
+            x.fillStyle = rsShade(shirt, 0.8);
+            x.beginPath(); x.ellipse(w / 2, 44, 74, 46, 0, 0, Math.PI); x.fill();
+            x.fillStyle = rsShade(shirt, 0.66);
+            x.beginPath(); x.ellipse(w / 2, 40, 50, 30, 0, 0, Math.PI); x.fill();
+            // Big back print
+            x.fillStyle = 'rgba(255,255,255,0.94)'; x.beginPath(); x.arc(w / 2, 168, 62, 0, 7); x.fill();
+            x.strokeStyle = rsShade(shirt, 0.7); x.lineWidth = 7; x.beginPath(); x.arc(w / 2, 168, 62, 0, 7); x.stroke();
+            bolt(x, w / 2, 168, 96, '#FFC400');
+            x.fillStyle = 'rgba(255,255,255,0.95)';
+            x.font = 'bold 34px Arial'; x.textAlign = 'center';
+            x.fillText('SURFENS', w / 2, 278);
+            x.fillStyle = rsShade(shirt, 0.78); x.fillRect(0, h - 24, w, 24);
+            rsAO(x, w, h, 0.18);
+        });
+        const side = rsCanvasTex(128, 368, (x, w, h) => {
+            x.fillStyle = rsShade(shirt, 0.9); x.fillRect(0, 0, w, h);
+            rsSpeckle(x, w, h, 260, 0.05, false);
+            rsStitch(x, w / 2, 10, w / 2, h - 30, 'rgba(255,255,255,0.35)');
+            x.fillStyle = rsShade(shirt, 0.74); x.fillRect(0, h - 24, w, 24);
+            rsAO(x, w, h, 0.2);
+        });
+        const m = t => new THREE.MeshStandardMaterial({ map: t, roughness: robo ? 0.4 : 0.82, metalness: robo ? 0.35 : 0 });
+        const plain = new THREE.MeshStandardMaterial({ color: new THREE.Color(shirt).multiplyScalar(0.75), roughness: 0.85 });
+        return [m(side), m(side), plain, plain, m(front), m(back)];
+    });
+}
+
+// Legs: pants with pockets, seams, knee fade, cuff.
+function rsLegMats(colors, id) {
+    return rsCached('leg_' + id, () => {
+        const pants = colors.pants;
+        const front = rsCanvasTex(128, 256, (x, w, h) => {
+            x.fillStyle = rsShade(pants, 1); x.fillRect(0, 0, w, h);
+            rsSpeckle(x, w, h, 320, 0.06, false); rsSpeckle(x, w, h, 200, 0.05, true);
+            // Pocket curve + stitching
+            x.strokeStyle = 'rgba(255,210,130,0.75)'; x.lineWidth = 3; x.setLineDash([6, 5]);
+            x.beginPath(); x.moveTo(6, 14); x.quadraticCurveTo(44, 26, 46, 66); x.stroke(); x.setLineDash([]);
+            rsStitch(x, 8, 70, 8, h - 34, 'rgba(255,210,130,0.55)');
+            // Center crease + knee fade
+            x.fillStyle = 'rgba(0,0,0,0.14)'; x.fillRect(w / 2 - 2, 30, 4, h - 64);
+            x.fillStyle = 'rgba(255,255,255,0.13)';
+            x.beginPath(); x.ellipse(w / 2, h * 0.52, 34, 30, 0, 0, 7); x.fill();
+            // Cuff
+            x.fillStyle = rsShade(pants, 0.8); x.fillRect(0, h - 30, w, 30);
+            rsStitch(x, 4, h - 34, w - 4, h - 34, 'rgba(255,210,130,0.6)');
+            rsAO(x, w, h, 0.16);
+        });
+        const back = rsCanvasTex(128, 256, (x, w, h) => {
+            x.fillStyle = rsShade(pants, 0.95); x.fillRect(0, 0, w, h);
+            rsSpeckle(x, w, h, 300, 0.06, false);
+            x.fillStyle = rsShade(pants, 0.88); x.fillRect(22, 26, w - 44, 56);
+            rsStitch(x, 26, 30, w - 26, 30, 'rgba(255,210,130,0.7)');
+            rsStitch(x, 26, 78, w - 26, 78, 'rgba(255,210,130,0.7)');
+            x.fillStyle = rsShade(pants, 0.8); x.fillRect(0, h - 30, w, 30);
+            rsAO(x, w, h, 0.17);
+        });
+        const side = rsCanvasTex(128, 256, (x, w, h) => {
+            x.fillStyle = rsShade(pants, 0.92); x.fillRect(0, 0, w, h);
+            rsStitch(x, w / 2, 8, w / 2, h - 34, 'rgba(255,210,130,0.55)');
+            x.fillStyle = rsShade(pants, 0.78); x.fillRect(0, h - 30, w, 30);
+            rsAO(x, w, h, 0.19);
+        });
+        const m = t => new THREE.MeshStandardMaterial({ map: t, roughness: 0.88 });
+        const plain = new THREE.MeshStandardMaterial({ color: new THREE.Color(pants).multiplyScalar(0.8), roughness: 0.9 });
+        return [m(side), m(side), plain, plain, m(front), m(back)];
+    });
+}
+
+// Shoes: colored upper, white sole band, toe cap, laces.
+function rsShoeMats(colors, id, shoeOverride) {
+    const shoe = (shoeOverride !== undefined && shoeOverride !== null) ? shoeOverride : colors.shoes;
+    return rsCached('shoe_' + id + '_' + shoe, () => {
+        const side = rsCanvasTex(192, 128, (x, w, h) => {
+            x.fillStyle = rsShade(shoe, 1); x.fillRect(0, 0, w, h);
+            x.fillStyle = 'rgba(255,255,255,0.85)';
+            x.beginPath(); x.moveTo(0, h * 0.42); x.quadraticCurveTo(w * 0.5, h * 0.2, w, h * 0.5); x.lineTo(w, h * 0.66); x.quadraticCurveTo(w * 0.5, h * 0.38, 0, h * 0.6); x.closePath(); x.fill();
+            // Sole
+            x.fillStyle = '#f2f2f2'; x.fillRect(0, h - 34, w, 34);
+            x.fillStyle = 'rgba(0,0,0,0.18)'; x.fillRect(0, h - 34, w, 5);
+            x.fillStyle = rsShade(shoe, 0.8); x.fillRect(0, h - 12, w, 5);
+            rsAO(x, w, h, 0.14);
+        });
+        const front = rsCanvasTex(128, 128, (x, w, h) => {
+            x.fillStyle = rsShade(shoe, 1.02); x.fillRect(0, 0, w, h);
+            x.fillStyle = 'rgba(255,255,255,0.9)';
+            x.beginPath(); x.ellipse(w / 2, h * 0.62, w * 0.46, h * 0.3, 0, 0, Math.PI); x.fill();
+            x.strokeStyle = 'rgba(255,255,255,0.95)'; x.lineWidth = 7; x.lineCap = 'round';
+            for (let i = 0; i < 3; i++) { const y = 26 + i * 20; x.beginPath(); x.moveTo(34, y); x.lineTo(w - 34, y + 10); x.stroke(); x.beginPath(); x.moveTo(w - 34, y); x.lineTo(34, y + 10); x.stroke(); }
+            x.fillStyle = '#f2f2f2'; x.fillRect(0, h - 30, w, 30);
+            rsAO(x, w, h, 0.13);
+        });
+        const top = rsCanvasTex(128, 192, (x, w, h) => {
+            x.fillStyle = rsShade(shoe, 0.98); x.fillRect(0, 0, w, h);
+            x.fillStyle = rsShade(shoe, 0.82); x.fillRect(30, 26, w - 60, 96);
+            x.strokeStyle = 'rgba(255,255,255,0.95)'; x.lineWidth = 8; x.lineCap = 'round';
+            for (let i = 0; i < 4; i++) { const y = 40 + i * 24; x.beginPath(); x.moveTo(36, y); x.lineTo(w - 36, y + 12); x.stroke(); x.beginPath(); x.moveTo(w - 36, y); x.lineTo(36, y + 12); x.stroke(); }
+            x.fillStyle = 'rgba(255,255,255,0.9)';
+            x.beginPath(); x.ellipse(w / 2, h - 6, w * 0.48, 40, 0, Math.PI, 0); x.fill();
+            rsAO(x, w, h, 0.12);
+        });
+        const sole = rsCanvasTex(128, 192, (x, w, h) => {
+            x.fillStyle = '#d9d9d9'; x.fillRect(0, 0, w, h);
+            x.fillStyle = 'rgba(0,0,0,0.22)';
+            for (let y = 10; y < h; y += 22) x.fillRect(10, y, w - 20, 8);
+        });
+        const m = t => new THREE.MeshStandardMaterial({ map: t, roughness: 0.5 });
+        return [m(side), m(side), m(top), m(sole), m(front), m(side)];
+    });
+}
+
+// Arms: shirt sleeve on the upper arm, skin forearm, hand with finger grooves.
+function rsArmMats(colors, id) {
+    return rsCached('arm_' + id, () => {
+        const robo = id === 'yutani';
+        const sleeve = rsCanvasTex(128, 192, (x, w, h) => {
+            x.fillStyle = rsShade(colors.shirt, 1); x.fillRect(0, 0, w, h * 0.52);
+            x.fillStyle = rsShade(colors.shirt, 0.74); x.fillRect(0, h * 0.44, w, h * 0.08);
+            x.fillStyle = rsShade(colors.skin, 1); x.fillRect(0, h * 0.52, w, h * 0.48);
+            rsSpeckle(x, w, h * 0.5, 160, 0.05, false);
+            rsAO(x, w, h, 0.16);
+        });
+        const fore = rsCanvasTex(128, 192, (x, w, h) => {
+            x.fillStyle = rsShade(colors.skin, 0.99); x.fillRect(0, 0, w, h);
+            if (robo) { x.strokeStyle = 'rgba(0,80,55,0.6)'; x.lineWidth = 4; x.beginPath(); x.moveTo(20, 20); x.lineTo(20, h - 40); x.lineTo(70, h - 40); x.stroke(); }
+            rsAO(x, w, h, 0.17);
+        });
+        const hand = rsCanvasTex(128, 128, (x, w, h) => {
+            x.fillStyle = rsShade(colors.skin, 1); x.fillRect(0, 0, w, h);
+            x.strokeStyle = 'rgba(0,0,0,0.28)'; x.lineWidth = 4;
+            [0.3, 0.5, 0.7].forEach(f => { x.beginPath(); x.moveTo(w * f, h * 0.45); x.lineTo(w * f, h - 6); x.stroke(); });
+            x.beginPath(); x.moveTo(8, h * 0.45); x.lineTo(w - 8, h * 0.45); x.stroke();
+            rsAO(x, w, h, 0.15);
+        });
+        const m = t => new THREE.MeshStandardMaterial({ map: t, roughness: robo ? 0.38 : 0.7, metalness: robo ? 0.45 : 0 });
+        const plainS = new THREE.MeshStandardMaterial({ color: colors.shirt, roughness: 0.8 });
+        const plainK = new THREE.MeshStandardMaterial({ color: colors.skin, roughness: 0.6, metalness: robo ? 0.45 : 0 });
+        return {
+            upper: [m(sleeve), m(sleeve), plainS, plainK, m(sleeve), m(sleeve)],
+            fore: [m(fore), m(fore), plainK, plainK, m(fore), m(fore)],
+            hand: [m(hand), m(hand), plainK, plainK, m(hand), m(hand)]
+        };
+    });
+}
+
+
 class SubwaySurfers3D {
     constructor() {
         this.container = document.getElementById('canvas-container');
@@ -411,25 +724,29 @@ class SubwaySurfers3D {
         this.renderer.shadowMap.enabled = true;
         this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
         this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
-        this.renderer.toneMappingExposure = 1.1;
+        this.renderer.toneMappingExposure = 1.16;
+        this.renderer.outputEncoding = THREE.sRGBEncoding;
         this.container.appendChild(this.renderer.domElement);
     }
 
     setupScene() {
         this.scene = new THREE.Scene();
         this.scene.background = new THREE.Color(0x87CEEB);
-        this.scene.fog = new THREE.Fog(0x87CEEB, 50, 220);
+        this.scene.fog = new THREE.Fog(0x9cc8e6, 48, 205);
         this.createSky();
         this.createClouds();
     }
 
-    // Big inverted dome with a soft top→horizon gradient, replacing the flat single-color sky.
+    // Gradient sky dome with a warm sun disc + glow and a pale horizon haze band,
+    // matched to the directional light direction so light and sky agree.
     createSky() {
-        const skyGeo = new THREE.SphereGeometry(400, 24, 16);
+        const skyGeo = new THREE.SphereGeometry(400, 32, 20);
         this.skyMat = new THREE.ShaderMaterial({
             uniforms: {
-                topColor: { value: new THREE.Color(0x4a90d9) },
-                bottomColor: { value: new THREE.Color(0x87CEEB) },
+                topColor: { value: new THREE.Color(0x2a63a8) },
+                bottomColor: { value: new THREE.Color(0x7fb8e0) },
+                sunDirection: { value: new THREE.Vector3(-0.42, 0.62, -0.66).normalize() },
+                sunColor: { value: new THREE.Color(0xffe3b3) },
                 offset: { value: 20 },
                 exponent: { value: 0.55 }
             },
@@ -442,11 +759,23 @@ class SubwaySurfers3D {
                 }
             `,
             fragmentShader: `
-                uniform vec3 topColor; uniform vec3 bottomColor; uniform float offset; uniform float exponent;
+                uniform vec3 topColor; uniform vec3 bottomColor; uniform vec3 sunDirection; uniform vec3 sunColor;
+                uniform float offset; uniform float exponent;
                 varying vec3 vWorldPosition;
                 void main() {
+                    vec3 dir = normalize(vWorldPosition);
                     float h = normalize(vWorldPosition + vec3(0.0, offset, 0.0)).y;
-                    gl_FragColor = vec4(mix(bottomColor, topColor, max(pow(max(h, 0.0), exponent), 0.0)), 1.0);
+                    vec3 col = mix(bottomColor, topColor, max(pow(max(h, 0.0), exponent), 0.0));
+                    // Horizon haze: pale band hugging the skyline, tinted by the fog color
+                    float haze = exp(-abs(dir.y) * 9.0);
+                    col = mix(col, bottomColor * 1.03, haze * 0.42);
+                    // Sun glow + disc
+                    float sunAmt = max(dot(dir, sunDirection), 0.0);
+                    col += sunColor * (pow(sunAmt, 10.0) * 0.22 + pow(sunAmt, 90.0) * 0.45);
+                    col += sunColor * smoothstep(0.9993, 0.9997, sunAmt) * 1.6;
+                    gl_FragColor = vec4(col, 1.0);
+                    #include <tonemapping_fragment>
+                    #include <encodings_fragment>
                 }
             `,
             side: THREE.BackSide,
@@ -457,23 +786,41 @@ class SubwaySurfers3D {
         this.scene.add(this.sky);
     }
 
-    // Soft painterly cloud puffs drifting slowly high above the track, purely atmospheric.
+    // Multi-puff procedural clouds: shaded blue-grey bellies, bright tops, soft edges.
     createClouds() {
-        const canvas = document.createElement('canvas');
-        canvas.width = 128; canvas.height = 128;
-        const ctx = canvas.getContext('2d');
-        const grad = ctx.createRadialGradient(64, 64, 5, 64, 64, 62);
-        grad.addColorStop(0, 'rgba(255,255,255,0.95)');
-        grad.addColorStop(0.6, 'rgba(255,255,255,0.55)');
-        grad.addColorStop(1, 'rgba(255,255,255,0)');
-        ctx.fillStyle = grad; ctx.fillRect(0, 0, 128, 128);
-        const cloudTex = new THREE.CanvasTexture(canvas);
-        const cloudMat = new THREE.MeshBasicMaterial({ map: cloudTex, transparent: true, depthWrite: false, fog: false });
+        const cloudTex = rsCanvasTex(256, 128, (x, w, h) => {
+            x.clearRect(0, 0, w, h);
+            const puff = (cx, cy, r, col) => {
+                const g = x.createRadialGradient(cx, cy, 0, cx, cy, r);
+                g.addColorStop(0, col); g.addColorStop(1, 'rgba(255,255,255,0)');
+                x.fillStyle = g; x.beginPath(); x.arc(cx, cy, r, 0, 7); x.fill();
+            };
+            const puffs = [];
+            for (let i = 0; i < 16; i++) {
+                const t = i / 15;
+                puffs.push({ cx: 34 + t * (w - 68) + (Math.random() - 0.5) * 18, cy: 74 - Math.sin(t * Math.PI) * 26 + (Math.random() - 0.5) * 10, r: 20 + Math.sin(t * Math.PI) * 26 + Math.random() * 10 });
+            }
+            puffs.forEach(p => puff(p.cx, p.cy + 9, p.r, 'rgba(168,184,205,0.5)'));
+            puffs.forEach(p => puff(p.cx, p.cy, p.r, 'rgba(255,255,255,0.62)'));
+            puffs.forEach(p => puff(p.cx - p.r * 0.25, p.cy - p.r * 0.35, p.r * 0.55, 'rgba(255,255,255,0.75)'));
+            // Fade texture edges so the plane boundary never shows
+            x.globalCompositeOperation = 'destination-out';
+            const fade = x.createLinearGradient(0, 0, w, 0);
+            fade.addColorStop(0, 'rgba(0,0,0,1)'); fade.addColorStop(0.18, 'rgba(0,0,0,0)');
+            fade.addColorStop(0.82, 'rgba(0,0,0,0)'); fade.addColorStop(1, 'rgba(0,0,0,1)');
+            x.fillStyle = fade; x.fillRect(0, 0, w, h);
+            const fadeY = x.createLinearGradient(0, 0, 0, h);
+            fadeY.addColorStop(0, 'rgba(0,0,0,1)'); fadeY.addColorStop(0.25, 'rgba(0,0,0,0)');
+            fadeY.addColorStop(0.8, 'rgba(0,0,0,0)'); fadeY.addColorStop(1, 'rgba(0,0,0,1)');
+            x.fillStyle = fadeY; x.fillRect(0, 0, w, h);
+            x.globalCompositeOperation = 'source-over';
+        });
+        const cloudMat = new THREE.MeshBasicMaterial({ map: cloudTex, transparent: true, opacity: 0.9, depthWrite: false, fog: false });
         this.clouds = [];
         for (let i = 0; i < 22; i++) {
-            const s = 14 + Math.random() * 22;
-            const cloud = new THREE.Mesh(new THREE.PlaneGeometry(s, s * 0.55), cloudMat);
-            cloud.position.set((Math.random() - 0.5) * 260, 45 + Math.random() * 35, -Math.random() * 900 + 100);
+            const s = 18 + Math.random() * 30;
+            const cloud = new THREE.Mesh(new THREE.PlaneGeometry(s, s * 0.5), cloudMat);
+            cloud.position.set((Math.random() - 0.5) * 300, 48 + Math.random() * 38, -Math.random() * 900 + 100);
             cloud.userData.driftSpeed = 0.4 + Math.random() * 0.6;
             this.scene.add(cloud);
             this.clouds.push(cloud);
@@ -487,30 +834,36 @@ class SubwaySurfers3D {
     }
 
     setupLights() {
-        const ambient = new THREE.AmbientLight(0xffffff, 0.6);
-        this.scene.add(ambient);
-        const sun = new THREE.DirectionalLight(0xffffff, 1.0);
-        sun.position.set(10, 20, 10);
+        // Low ambient so the sun does the modelling; hemisphere gives sky/ground bounce.
+        const ambient = new THREE.AmbientLight(0xdfeaf5, 0.22);
+        this.scene.add(ambient); this.ambientLight = ambient;
+        const sun = new THREE.DirectionalLight(0xfff0d8, 1.45);
+        sun.position.set(-21, 31, -33);
         sun.castShadow = true;
         sun.shadow.mapSize.width = 2048;
         sun.shadow.mapSize.height = 2048;
-        sun.shadow.camera.near = 0.5;
-        sun.shadow.camera.far = 100;
-        sun.shadow.camera.left = -30; sun.shadow.camera.right = 30;
-        sun.shadow.camera.top = 30; sun.shadow.camera.bottom = -30;
+        sun.shadow.camera.near = 5;
+        sun.shadow.camera.far = 110;
+        sun.shadow.camera.left = -24; sun.shadow.camera.right = 24;
+        sun.shadow.camera.top = 24; sun.shadow.camera.bottom = -24;
+        sun.shadow.bias = -0.0004;
+        sun.shadow.normalBias = 0.03;
         this.scene.add(sun); this.sun = sun;
-        const rim = new THREE.DirectionalLight(0xFFD700, 0.5);
-        rim.position.set(-5, 5, -5);
+        this.scene.add(sun.target);
+        const rim = new THREE.DirectionalLight(0xffd9a0, 0.35);
+        rim.position.set(8, 6, 14);
         this.scene.add(rim);
-        const hemi = new THREE.HemisphereLight(0x87CEEB, 0x555555, 0.4);
-        this.scene.add(hemi);
+        const hemi = new THREE.HemisphereLight(0xbfd9ff, 0x6b5a48, 0.55);
+        this.scene.add(hemi); this.hemiLight = hemi;
     }
 
+
     setupCharacter() {
-        // ── Classic blocky Roblox avatar (R6-style): flat rectangular blocks for the head,
-        // torso, and limbs, with NO elbow/knee bend — arms and legs swing rigidly from the
-        // shoulder/hip only, exactly like the stock Roblox running rig. This matches the
-        // already-blocky shop preview / character-select thumbnails elsewhere in the game. ──
+        // ── Blocky Roblox-style avatar (head/torso/limb blocks, R15-ish segmented arms
+        // and legs so elbows/knees can bend), dressed with procedural canvas textures:
+        // painted face + hair, hoodie with print/pocket, pants with seams, laced shoes.
+        // Upper body lives in its own group pivoting at the hips so shoulders can
+        // counter-rotate against the hips while running. ──
         if (this.character) this.scene.remove(this.character);
         this.character = new THREE.Group();
         const charColors = {
@@ -521,141 +874,225 @@ class SubwaySurfers3D {
         };
         const colors = charColors[this.selectedChar] || charColors.jake;
         const isRobo = this.selectedChar === 'yutani';
+        const hairColor = this.selectedChar === 'tricky' ? 0x3a2a1e : this.selectedChar === 'fresh' ? 0x171310 : 0x4a2f1d;
 
-        // ── Torso: single flat block, Roblox-style ──
-        const torsoGeo = new THREE.BoxGeometry(0.5, 0.72, 0.28);
-        const bodyMat = new THREE.MeshStandardMaterial({ color: colors.shirt, roughness: 0.45, metalness: isRobo ? 0.4 : 0.05 });
-        const body = new THREE.Mesh(torsoGeo, bodyMat);
+        this.upperBody = new THREE.Group();
+        this.upperBody.position.y = 1.0;
+        this.character.add(this.upperBody);
+        const U = (mesh) => { mesh.position.y -= 1.0; this.upperBody.add(mesh); return mesh; };
+
+        // ── Torso block with hoodie texture (chest print front, logo + hood on back) ──
+        const body = new THREE.Mesh(new THREE.BoxGeometry(0.52, 0.72, 0.3), rsTorsoMats(colors, this.selectedChar));
         body.position.y = 1.34; body.castShadow = true; body.receiveShadow = true;
         body.userData.isBodyMesh = true;
-        this.character.add(body);
-        // Small neck block bridging torso and head (kept short — Roblox necks barely show)
-        const neckGeo = new THREE.BoxGeometry(0.16, 0.14, 0.16);
-        const neckMat = new THREE.MeshStandardMaterial({ color: colors.skin, roughness: 0.5, metalness: isRobo ? 0.4 : 0 });
-        const neck = new THREE.Mesh(neckGeo, neckMat);
+        U(body); this.charTorso = body;
+        // Pelvis/waistband block bridging torso and legs
+        const pelvis = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.16, 0.28),
+            new THREE.MeshStandardMaterial({ color: new THREE.Color(colors.pants).multiplyScalar(0.92), roughness: 0.88 }));
+        pelvis.position.y = 0.96; pelvis.castShadow = true;
+        this.character.add(pelvis);
+        const neck = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.16, 0.16),
+            new THREE.MeshStandardMaterial({ color: colors.skin, roughness: 0.55, metalness: isRobo ? 0.45 : 0 }));
         neck.position.y = 1.76;
-        this.character.add(neck);
+        U(neck);
 
-        // ── Head: single flat block ──
-        const headGeo = new THREE.BoxGeometry(0.44, 0.42, 0.4);
-        const headMat = new THREE.MeshStandardMaterial({ color: colors.skin, roughness: 0.45, metalness: isRobo ? 0.5 : 0 });
-        const head = new THREE.Mesh(headGeo, headMat);
+        // ── Head block: painted face/hair textures per face ──
+        const head = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.43, 0.41), rsHeadMats(colors, this.selectedChar));
         head.position.y = 2.05; head.castShadow = true;
-        this.charHead = head;
-        this.character.add(head);
+        this.charHead = head; this.charHeadBaseY = 1.05;
+        U(head);
 
+        // ── Sculpted headwear / hair (layered blocks, still blocky) ──
+        const hairMat = new THREE.MeshStandardMaterial({ color: hairColor, roughness: 0.85 });
         if (this.selectedChar === 'jake' || this.selectedChar === 'fresh') {
-            const hatGeo = new THREE.BoxGeometry(0.45, 0.15, 0.45);
-            const hatMat = new THREE.MeshStandardMaterial({ color: colors.hat });
-            const hat = new THREE.Mesh(hatGeo, hatMat);
-            hat.position.y = 2.3;
-            this.character.add(hat);
-            const brimGeo = new THREE.BoxGeometry(0.45, 0.05, 0.2);
-            const brim = new THREE.Mesh(brimGeo, hatMat);
-            brim.position.set(0, 2.22, 0.25);
-            this.character.add(brim);
+            const capTex = rsCanvasTex(128, 128, (x, w, h) => {
+                x.fillStyle = rsShade(colors.hat, 1); x.fillRect(0, 0, w, h);
+                x.strokeStyle = 'rgba(0,0,0,0.3)'; x.lineWidth = 3;
+                [0.25, 0.5, 0.75].forEach(f => { x.beginPath(); x.moveTo(w * f, 0); x.lineTo(w * f, h); x.stroke(); });
+                rsAO(x, w, h, 0.16);
+            });
+            const capMat = new THREE.MeshStandardMaterial({ map: capTex, roughness: 0.75 });
+            const crown1 = new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.13, 0.48), capMat);
+            crown1.position.y = 2.3; crown1.castShadow = true; U(crown1);
+            const crown2 = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.11, 0.4), capMat);
+            crown2.position.y = 2.4; U(crown2);
+            const button = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.05, 0.1),
+                new THREE.MeshStandardMaterial({ color: new THREE.Color(colors.hat).multiplyScalar(0.75), roughness: 0.7 }));
+            button.position.y = 2.47; U(button);
+            const brim = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.045, 0.24), capMat);
+            brim.position.set(0, 2.25, 0.32); brim.rotation.x = 0.1; U(brim);
+            // Hair tufts escaping under the cap at the sides/back
+            [-1, 1].forEach(side => {
+                const tuft = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.2, 0.3), hairMat);
+                tuft.position.set(side * 0.24, 2.14, -0.03); U(tuft);
+            });
+            const backTuft = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.18, 0.07), hairMat);
+            backTuft.position.set(0, 2.13, -0.23); U(backTuft);
         } else if (this.selectedChar === 'tricky') {
-            // Small blocky hair tuft since Tricky has no cap
-            const bunGeo = new THREE.BoxGeometry(0.22, 0.16, 0.22);
-            const bunMat = new THREE.MeshStandardMaterial({ color: 0x3a2a1e, roughness: 0.7 });
-            const bun = new THREE.Mesh(bunGeo, bunMat);
-            bun.position.set(0, 2.27, -0.06);
-            this.character.add(bun);
+            const hairTop = new THREE.Mesh(new THREE.BoxGeometry(0.49, 0.16, 0.45), hairMat);
+            hairTop.position.y = 2.3; hairTop.castShadow = true; U(hairTop);
+            // Fringe blocks across the forehead
+            [-0.15, 0, 0.15].forEach((fx, i) => {
+                const fringe = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.14 + (i % 2) * 0.05, 0.07), hairMat);
+                fringe.position.set(fx, 2.2, 0.22); U(fringe);
+            });
+            // Side locks down to the shoulders + back panel
+            [-1, 1].forEach(side => {
+                const lock = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.52, 0.3), hairMat);
+                lock.position.set(side * 0.26, 2.0, -0.04); lock.castShadow = true; U(lock);
+            });
+            const backPanel = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.56, 0.08), hairMat);
+            backPanel.position.set(0, 1.98, -0.24); U(backPanel);
+            // Bun + bow
+            const bun = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.2, 0.24), hairMat);
+            bun.position.set(0, 2.44, -0.08); U(bun);
+            const bowMat = new THREE.MeshStandardMaterial({ color: 0xff69b4, roughness: 0.6 });
+            [-1, 1].forEach(side => {
+                const wing = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.09, 0.05), bowMat);
+                wing.position.set(side * 0.13, 2.5, -0.08); wing.rotation.z = side * 0.45; U(wing);
+            });
         } else if (isRobo) {
-            // Antenna for the robot character
-            const antStemGeo = new THREE.CylinderGeometry(0.02, 0.02, 0.18, 6);
-            const antMat = new THREE.MeshStandardMaterial({ color: 0x00ff88, emissive: 0x00ff88, emissiveIntensity: 0.6, metalness: 0.6 });
-            const antStem = new THREE.Mesh(antStemGeo, antMat);
-            antStem.position.set(0, 2.3, 0);
-            this.character.add(antStem);
-            const antTipGeo = new THREE.SphereGeometry(0.045, 8, 8);
-            const antTip = new THREE.Mesh(antTipGeo, antMat);
-            antTip.position.set(0, 2.4, 0);
-            this.character.add(antTip);
+            // Headphone band + ear cups + antenna
+            const bandMat = new THREE.MeshStandardMaterial({ color: 0x22303a, metalness: 0.7, roughness: 0.35 });
+            const band = new THREE.Mesh(new THREE.TorusGeometry(0.27, 0.035, 8, 20, Math.PI), bandMat);
+            band.position.y = 2.08; U(band);
+            const cupMat = new THREE.MeshStandardMaterial({ color: 0x00c46a, emissive: 0x00ff88, emissiveIntensity: 0.35, metalness: 0.5, roughness: 0.35 });
+            [-1, 1].forEach(side => {
+                const cup = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 0.07, 14), cupMat);
+                cup.rotation.z = Math.PI / 2;
+                cup.position.set(side * 0.26, 2.06, 0); U(cup);
+            });
+            const antMat = new THREE.MeshStandardMaterial({ color: 0x00ff88, emissive: 0x00ff88, emissiveIntensity: 0.7, metalness: 0.6 });
+            const antStem = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 0.2, 6), antMat);
+            antStem.position.set(0.14, 2.36, 0); U(antStem);
+            const antTip = new THREE.Mesh(new THREE.SphereGeometry(0.05, 10, 10), antMat);
+            antTip.position.set(0.14, 2.49, 0); U(antTip);
         }
 
-        // ── Flat decal-style face: block eyes + smile bar + brows, Roblox "face sticker" style ──
-        const eyeGeo = new THREE.BoxGeometry(0.075, 0.09, 0.05);
-        const eyeMat = new THREE.MeshStandardMaterial({ color: isRobo ? 0x00ff88 : 0x1a1208, emissive: isRobo ? 0x00ff88 : 0x000000, emissiveIntensity: isRobo ? 0.8 : 0 });
-        const leftEye = new THREE.Mesh(eyeGeo, eyeMat);
-        leftEye.position.set(-0.1, 2.08, 0.21);
-        this.charLeftEye = leftEye;
-        this.character.add(leftEye);
-        const rightEye = new THREE.Mesh(eyeGeo, eyeMat);
-        rightEye.position.set(0.1, 2.08, 0.21);
-        this.charRightEye = rightEye;
-        this.character.add(rightEye);
-        // Mouth mesh for expressions — flat bar (scale.x = width, matches existing expression code)
-        const mouthGeo = new THREE.BoxGeometry(0.11, 0.035, 0.05);
-        const mouthMat = new THREE.MeshStandardMaterial({ color: 0x7a2e2e });
-        this.charMouth = new THREE.Mesh(mouthGeo, mouthMat);
-        this.charMouth.position.set(0, 1.95, 0.23);
-        this.character.add(this.charMouth);
-        // Eyebrow meshes
-        const browGeo = new THREE.BoxGeometry(0.09, 0.035, 0.04);
-        const browMat = new THREE.MeshStandardMaterial({ color: 0x2b1c12 });
-        this.charLeftBrow = new THREE.Mesh(browGeo, browMat);
-        this.charLeftBrow.position.set(-0.1, 2.19, 0.22);
-        this.character.add(this.charLeftBrow);
-        this.charRightBrow = new THREE.Mesh(browGeo, browMat);
-        this.charRightBrow.position.set(0.1, 2.19, 0.22);
-        this.character.add(this.charRightBrow);
+        // ── Face: sclera + pupil + highlight eyes, brows, smile-arc mouth, nose.
+        // Groups keep the existing expression code working (scale/position/rotation). ──
+        const buildEye = (side) => {
+            const eye = new THREE.Group();
+            if (isRobo) {
+                const glow = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.07, 0.04),
+                    new THREE.MeshStandardMaterial({ color: 0x00ffaa, emissive: 0x00ffaa, emissiveIntensity: 1.1 }));
+                eye.add(glow);
+            } else {
+                const sclera = new THREE.Mesh(new THREE.BoxGeometry(0.095, 0.12, 0.035),
+                    new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.25 }));
+                eye.add(sclera);
+                const pupil = new THREE.Mesh(new THREE.BoxGeometry(0.055, 0.085, 0.02),
+                    new THREE.MeshStandardMaterial({ color: 0x201409, roughness: 0.2 }));
+                pupil.position.z = 0.022; eye.add(pupil);
+                const spark = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.02, 0.01),
+                    new THREE.MeshBasicMaterial({ color: 0xffffff }));
+                spark.position.set(0.014, 0.024, 0.036); eye.add(spark);
+            }
+            eye.position.set(side * 0.105, 2.09, 0.21);
+            return eye;
+        };
+        this.charLeftEye = U(buildEye(-1));
+        this.charRightEye = U(buildEye(1));
+        const browMat = new THREE.MeshStandardMaterial({ color: isRobo ? 0x00c46a : hairColor, roughness: 0.8 });
+        const buildBrow = (side) => {
+            const brow = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.032, 0.035), browMat);
+            brow.position.set(side * 0.105, 2.2, 0.215);
+            return brow;
+        };
+        this.charLeftBrow = U(buildBrow(-1));
+        this.charRightBrow = U(buildBrow(1));
+        const nose = new THREE.Mesh(new THREE.BoxGeometry(0.045, 0.06, 0.04),
+            new THREE.MeshStandardMaterial({ color: new THREE.Color(colors.skin).multiplyScalar(0.9), roughness: 0.55, metalness: isRobo ? 0.4 : 0 }));
+        nose.position.set(0, 2.0, 0.215); U(nose);
+        const mouth = new THREE.Group();
+        const mouthMat = new THREE.MeshStandardMaterial({ color: isRobo ? 0x00c46a : 0x8a3b3b, roughness: 0.6 });
+        const mouthCenter = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.03, 0.03), mouthMat);
+        mouth.add(mouthCenter);
+        [-1, 1].forEach(side => {
+            const corner = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.028, 0.03), mouthMat);
+            corner.position.set(side * 0.062, 0.016, 0); corner.rotation.z = side * 0.55;
+            mouth.add(corner);
+        });
+        mouth.position.set(0, 1.92, 0.215);
+        this.charMouth = U(mouth);
 
-        // ── Arms: single rigid block per arm, pivoting only at the shoulder — no elbow bend,
-        // exactly like the stock Roblox R6 rig. ──
-        const limbMat = new THREE.MeshStandardMaterial({ color: colors.skin, roughness: 0.45, metalness: isRobo ? 0.4 : 0 });
+        // ── Arms: upper arm (sleeve) + forearm + hand, elbow pivot between ──
+        const armMats = rsArmMats(colors, this.selectedChar);
         const buildArm = (side) => {
             const arm = new THREE.Group(); // shoulder pivot
-            const armGeo = new THREE.BoxGeometry(0.2, 0.58, 0.2);
-            const armMesh = new THREE.Mesh(armGeo, limbMat);
-            armMesh.position.y = -0.29;
-            armMesh.castShadow = true;
-            arm.add(armMesh);
-            arm.position.set(side * 0.37, 1.62, 0);
-            return arm;
+            const upper = new THREE.Mesh(new THREE.BoxGeometry(0.21, 0.32, 0.21), armMats.upper);
+            upper.position.y = -0.16; upper.castShadow = true;
+            arm.add(upper);
+            const fore = new THREE.Group(); // elbow pivot
+            fore.position.y = -0.32;
+            const foreMesh = new THREE.Mesh(new THREE.BoxGeometry(0.19, 0.27, 0.19), armMats.fore);
+            foreMesh.position.y = -0.135; foreMesh.castShadow = true;
+            fore.add(foreMesh);
+            const hand = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.13, 0.2), armMats.hand);
+            hand.position.y = -0.325; hand.castShadow = true;
+            fore.add(hand);
+            arm.add(fore);
+            arm.position.set(side * 0.385, 1.64, 0);
+            arm.rotation.z = side * -0.07;
+            fore.rotation.x = -0.25;
+            return { arm, fore };
         };
-        this.leftArm = buildArm(-1);
-        this.character.add(this.leftArm);
-        this.rightArm = buildArm(1);
-        this.character.add(this.rightArm);
+        const la = buildArm(-1); this.leftArm = la.arm; this.leftForearm = la.fore; U(this.leftArm);
+        const ra = buildArm(1); this.rightArm = ra.arm; this.rightForearm = ra.fore; U(this.rightArm);
 
-        // ── Legs: single rigid block per leg, pivoting only at the hip — no knee bend. The
-        // shoe is a small block riveted to the bottom of the same leg block/pivot. ──
-        const legMat = new THREE.MeshStandardMaterial({ color: colors.pants, roughness: 0.5 });
-        const shoeMat = new THREE.MeshStandardMaterial({ color: colors.shoes, roughness: 0.4 });
+        // ── Legs: thigh + shin (knee pivot) + shoe on an ankle pivot for foot roll.
+        // Total length now reaches the ground instead of floating. ──
+        const legMats = rsLegMats(colors, this.selectedChar);
+        const shoeMats = rsShoeMats(colors, this.selectedChar);
         const buildLeg = (side) => {
             const leg = new THREE.Group(); // hip pivot
-            const legGeo = new THREE.BoxGeometry(0.22, 0.62, 0.22);
-            const legMesh = new THREE.Mesh(legGeo, legMat);
-            legMesh.position.y = -0.31;
-            legMesh.castShadow = true;
-            leg.add(legMesh);
-            const shoeGeo = new THREE.BoxGeometry(0.24, 0.16, 0.3);
-            const shoe = new THREE.Mesh(shoeGeo, shoeMat);
-            shoe.position.set(0, -0.7, 0.03);
-            shoe.castShadow = true;
+            const thigh = new THREE.Mesh(new THREE.BoxGeometry(0.23, 0.44, 0.24), legMats);
+            thigh.position.y = -0.22; thigh.castShadow = true;
+            leg.add(thigh);
+            const shin = new THREE.Group(); // knee pivot
+            shin.position.y = -0.44;
+            const shinMesh = new THREE.Mesh(new THREE.BoxGeometry(0.21, 0.42, 0.22), legMats);
+            shinMesh.position.y = -0.21; shinMesh.castShadow = true;
+            shin.add(shinMesh);
+            const ankle = new THREE.Group();
+            ankle.position.y = -0.42;
+            const shoe = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.16, 0.34), shoeMats);
+            shoe.position.set(0, -0.06, 0.05); shoe.castShadow = true;
             shoe.userData.isShoeMesh = true;
-            leg.add(shoe);
-            leg.position.set(side * 0.14, 1.0, 0);
-            return leg;
+            ankle.add(shoe);
+            shin.add(ankle);
+            leg.add(shin);
+            leg.position.set(side * 0.145, 1.0, 0);
+            return { leg, shin, ankle };
         };
-        this.leftLeg = buildLeg(-1);
-        this.character.add(this.leftLeg);
-        this.rightLeg = buildLeg(1);
-        this.character.add(this.rightLeg);
+        const ll = buildLeg(-1); this.leftLeg = ll.leg; this.leftShin = ll.shin; this.leftShoe = ll.ankle; this.character.add(this.leftLeg);
+        const rl = buildLeg(1); this.rightLeg = rl.leg; this.rightShin = rl.shin; this.rightShoe = rl.ankle; this.character.add(this.rightLeg);
+        this.leftLeg.rotation.x = 0.08; this.rightLeg.rotation.x = -0.08;
 
         if (this.selectedChar === 'jake') {
-            const packGeo = new THREE.BoxGeometry(0.38, 0.48, 0.2);
-            const packMat = new THREE.MeshStandardMaterial({ color: 0x8B4513, roughness: 0.7 });
-            const pack = new THREE.Mesh(packGeo, packMat);
-            pack.position.set(0, 1.4, -0.24);
-            pack.castShadow = true;
-            this.character.add(pack);
-            // Flat flap block instead of a rounded one, to stay blocky
-            const flapGeo = new THREE.BoxGeometry(0.3, 0.16, 0.06);
-            const flap = new THREE.Mesh(flapGeo, packMat);
-            flap.position.set(0, 1.56, -0.19);
-            this.character.add(flap);
+            // Backpack with pocket/zipper texture + shoulder straps over the hoodie
+            const packTex = rsCanvasTex(192, 256, (x, w, h) => {
+                x.fillStyle = '#9a5a28'; x.fillRect(0, 0, w, h);
+                rsSpeckle(x, w, h, 420, 0.07, false);
+                x.fillStyle = '#7c451c'; x.fillRect(0, 0, w, 52);
+                rsStitch(x, 8, 56, w - 8, 56, 'rgba(255,220,170,0.7)');
+                x.fillStyle = '#8a5022'; x.fillRect(34, 130, w - 68, 92);
+                rsStitch(x, 38, 136, w - 38, 136, 'rgba(255,220,170,0.7)');
+                x.fillStyle = '#FFC400'; x.beginPath(); x.arc(w / 2, 96, 20, 0, 7); x.fill();
+                x.fillStyle = '#7c451c'; x.font = 'bold 26px Arial'; x.textAlign = 'center'; x.fillText('RS', w / 2, 105);
+                rsAO(x, w, h, 0.2);
+            });
+            const packMat = new THREE.MeshStandardMaterial({ map: packTex, roughness: 0.85 });
+            const packSide = new THREE.MeshStandardMaterial({ color: 0x8a5022, roughness: 0.85 });
+            const pack = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.52, 0.2),
+                [packSide, packSide, packSide, packSide, packSide, packMat]);
+            pack.position.set(0, 1.38, -0.27); pack.castShadow = true;
+            U(pack);
+            const strapMat = new THREE.MeshStandardMaterial({ color: 0x6e3f16, roughness: 0.85 });
+            [-1, 1].forEach(side => {
+                const strap = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.5, 0.03), strapMat);
+                strap.position.set(side * 0.16, 1.42, 0.165); U(strap);
+            });
         }
         this.character.position.set(0, 0, 0);
         this.character.rotation.y = Math.PI;
@@ -669,7 +1106,19 @@ class SubwaySurfers3D {
 
         // Body (angled slightly, head-down running pose)
         const bodyGeo = new THREE.BoxGeometry(0.55, 0.5, 1.15);
-        const bodyMat = new THREE.MeshStandardMaterial({ color: furColor });
+        const furTex = rsCanvasTex(192, 192, (x, w, h) => {
+            x.fillStyle = rsShade(furColor, 1); x.fillRect(0, 0, w, h);
+            for (let i = 0; i < 900; i++) {
+                x.strokeStyle = Math.random() > 0.5 ? 'rgba(60,35,15,0.25)' : 'rgba(230,190,140,0.22)';
+                x.lineWidth = 1.4;
+                const fx = Math.random() * w, fy = Math.random() * h;
+                x.beginPath(); x.moveTo(fx, fy); x.lineTo(fx + (Math.random() - 0.5) * 4, fy + 7 + Math.random() * 7); x.stroke();
+            }
+            x.fillStyle = 'rgba(70,42,18,0.5)';
+            x.beginPath(); x.ellipse(w * 0.72, h * 0.4, 34, 24, 0.4, 0, 7); x.fill();
+            rsAO(x, w, h, 0.14);
+        });
+        const bodyMat = new THREE.MeshStandardMaterial({ map: furTex, roughness: 0.95 });
         const body = new THREE.Mesh(bodyGeo, bodyMat);
         body.position.set(0, 0.6, 0.05); body.rotation.x = 0.08; body.castShadow = true;
         this.inspector.add(body); this.dogBody = body;
@@ -683,7 +1132,7 @@ class SubwaySurfers3D {
 
         // Head + snout
         const headGeo = new THREE.BoxGeometry(0.38, 0.36, 0.36);
-        const headMat = new THREE.MeshStandardMaterial({ color: furColor });
+        const headMat = new THREE.MeshStandardMaterial({ map: furTex, roughness: 0.95 });
         const head = new THREE.Mesh(headGeo, headMat);
         head.position.set(0, 0.85, -0.62);
         this.inspector.add(head); this.dogHead = head;
@@ -743,34 +1192,132 @@ class SubwaySurfers3D {
 
         // Tail (wags while chasing)
         const tailGeo = new THREE.BoxGeometry(0.1, 0.1, 0.45);
-        const tailMat = new THREE.MeshStandardMaterial({ color: furColor });
+        const tailMat = new THREE.MeshStandardMaterial({ map: furTex, roughness: 0.95 });
         const tail = new THREE.Mesh(tailGeo, tailMat);
         tail.position.set(0, 0.75, 0.62); tail.rotation.x = -0.5;
         this.inspector.add(tail); this.dogTail = tail;
 
+        // Collar with tag, white paws, cream tail tip
+        const collar = new THREE.Mesh(new THREE.TorusGeometry(0.24, 0.045, 8, 18),
+            new THREE.MeshStandardMaterial({ color: 0xc0392b, roughness: 0.6 }));
+        collar.position.set(0, 0.78, -0.42); collar.rotation.x = 0.35;
+        this.inspector.add(collar);
+        const tag = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, 0.02, 12),
+            new THREE.MeshStandardMaterial({ color: 0xFFD700, metalness: 0.85, roughness: 0.3 }));
+        tag.rotation.x = Math.PI / 2; tag.position.set(0, 0.56, -0.52);
+        this.inspector.add(tag);
+        const pawMat = new THREE.MeshStandardMaterial({ color: 0xf3e6d2, roughness: 0.95 });
+        [[-0.18, -0.44], [0.18, -0.44], [-0.18, 0.38], [0.18, 0.38]].forEach(p => {
+            const paw = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.1, 0.2), pawMat);
+            paw.position.set(p[0], 0.05, p[1]);
+            this.inspector.add(paw);
+        });
+        const tailTip = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.11, 0.16), pawMat);
+        tailTip.position.set(0, 0.86, 0.8); tailTip.rotation.x = -0.5;
+        this.inspector.add(tailTip);
         this.inspector.position.set(0, 0, this.inspectorDistance);
         this.scene.add(this.inspector);
     }
 
     setupWorld() {
-        const groundGeo = new THREE.PlaneGeometry(100, 1000);
-        const groundMat = new THREE.MeshStandardMaterial({ color: this.locations[0].ground, roughness: 0.8 });
-        this.ground = new THREE.Mesh(groundGeo, groundMat);
+        // Shared radial glow texture (lamp halos, contact shadow)
+        this.glowTex = rsCanvasTex(128, 128, (x, w, h) => {
+            const g = x.createRadialGradient(64, 64, 0, 64, 64, 64);
+            g.addColorStop(0, 'rgba(255,255,255,1)');
+            g.addColorStop(0.35, 'rgba(255,255,255,0.45)');
+            g.addColorStop(1, 'rgba(255,255,255,0)');
+            x.fillStyle = g; x.fillRect(0, 0, w, h);
+        });
+
+        // ── Ground: procedural asphalt/concrete (light grey so location tints multiply) ──
+        const groundTex = rsCanvasTex(512, 512, (x, w, h) => {
+            x.fillStyle = '#c4c4c4'; x.fillRect(0, 0, w, h);
+            // Large tonal patches / stains
+            for (let i = 0; i < 26; i++) {
+                const gx = Math.random() * w, gy = Math.random() * h, gr = 40 + Math.random() * 130;
+                const g = x.createRadialGradient(gx, gy, 0, gx, gy, gr);
+                const dark = Math.random() > 0.45;
+                g.addColorStop(0, dark ? 'rgba(70,70,70,0.20)' : 'rgba(255,255,255,0.14)');
+                g.addColorStop(1, 'rgba(0,0,0,0)');
+                x.fillStyle = g; x.beginPath(); x.arc(gx, gy, gr, 0, 7); x.fill();
+            }
+            rsSpeckle(x, w, h, 9000, 0.16, false);
+            rsSpeckle(x, w, h, 6000, 0.14, true);
+            // Cracks
+            x.strokeStyle = 'rgba(60,60,60,0.4)'; x.lineWidth = 1.6;
+            for (let i = 0; i < 7; i++) {
+                let cx = Math.random() * w, cy = Math.random() * h;
+                x.beginPath(); x.moveTo(cx, cy);
+                for (let j = 0; j < 6; j++) { cx += (Math.random() - 0.5) * 90; cy += (Math.random() - 0.5) * 90; x.lineTo(cx, cy); }
+                x.stroke();
+            }
+            // Expansion joints (tile edges + centre cross)
+            x.fillStyle = 'rgba(80,80,80,0.55)';
+            x.fillRect(0, 0, w, 4); x.fillRect(0, h / 2 - 2, w, 4);
+            x.fillRect(0, 0, 4, h); x.fillRect(w / 2 - 2, 0, 4, h);
+        }, 10, 100);
+        this.groundTex = groundTex;
+        const groundMat = new THREE.MeshStandardMaterial({
+            color: this.locations[0].ground, map: groundTex, bumpMap: groundTex, bumpScale: 0.6, roughness: 0.94
+        });
+        this.ground = new THREE.Mesh(new THREE.PlaneGeometry(100, 1000), groundMat);
         this.ground.rotation.x = -Math.PI / 2;
         this.ground.position.z = -400;
         this.ground.receiveShadow = true;
         this.scene.add(this.ground);
+
+        // ── Track beds: ballast + wooden sleepers under each lane ──
+        const bedTex = rsCanvasTex(256, 256, (x, w, h) => {
+            x.fillStyle = '#5d564e'; x.fillRect(0, 0, w, h);
+            // Ballast stones
+            for (let i = 0; i < 2600; i++) {
+                const v = 62 + Math.random() * 95;
+                x.fillStyle = 'rgba(' + v + ',' + (v * 0.94) + ',' + (v * 0.85) + ',0.9)';
+                x.beginPath(); x.ellipse(Math.random() * w, Math.random() * h, 2 + Math.random() * 5, 1.5 + Math.random() * 3.5, Math.random() * 3, 0, 7); x.fill();
+            }
+            // Sleepers (4 per tile)
+            for (let i = 0; i < 4; i++) {
+                const sy = i * 64 + 10;
+                x.fillStyle = '#4a3826'; x.fillRect(14, sy, w - 28, 40);
+                x.fillStyle = 'rgba(255,225,190,0.13)'; x.fillRect(14, sy, w - 28, 6);
+                x.strokeStyle = 'rgba(30,20,12,0.55)'; x.lineWidth = 1.6;
+                for (let j = 0; j < 5; j++) {
+                    const gy = sy + 6 + j * 8 + Math.random() * 3;
+                    x.beginPath(); x.moveTo(18, gy); x.bezierCurveTo(w * 0.35, gy + 2, w * 0.65, gy - 2, w - 18, gy); x.stroke();
+                }
+                x.fillStyle = 'rgba(0,0,0,0.35)'; x.fillRect(14, sy + 36, w - 28, 5);
+            }
+            // Worn centre strip + dark edges
+            const g = x.createLinearGradient(0, 0, w, 0);
+            g.addColorStop(0, 'rgba(0,0,0,0.4)'); g.addColorStop(0.18, 'rgba(0,0,0,0)');
+            g.addColorStop(0.5, 'rgba(255,240,220,0.07)'); g.addColorStop(0.82, 'rgba(0,0,0,0)');
+            g.addColorStop(1, 'rgba(0,0,0,0.4)');
+            x.fillStyle = g; x.fillRect(0, 0, w, h);
+        }, 1, 250);
+        this.bedTex = bedTex;
+        const bedMat = new THREE.MeshStandardMaterial({ map: bedTex, bumpMap: bedTex, bumpScale: 0.8, roughness: 0.97 });
+        for (let i = -1; i <= 1; i++) {
+            const bed = new THREE.Mesh(new THREE.PlaneGeometry(3.7, 1000), bedMat);
+            bed.rotation.x = -Math.PI / 2;
+            bed.position.set(i * 3.5, 0.02, -400);
+            bed.receiveShadow = true;
+            this.scene.add(bed);
+        }
+
+        // Painted lane guide lines (worn paint look, subtle emissive for readability)
         this.trackLines = [];
         for (let i = -1; i <= 1; i++) {
-            const lineGeo = new THREE.PlaneGeometry(0.3, 1000);
-            const lineMat = new THREE.MeshStandardMaterial({ color: 0xFFD700, emissive: 0xFFD700, emissiveIntensity: 0.2 });
-            const line = new THREE.Mesh(lineGeo, lineMat);
+            const lineMat = new THREE.MeshStandardMaterial({ color: 0xd8b13a, emissive: 0xFFD700, emissiveIntensity: 0.12, roughness: 0.7 });
+            const line = new THREE.Mesh(new THREE.PlaneGeometry(0.22, 1000), lineMat);
             line.rotation.x = -Math.PI / 2;
-            line.position.set(i * 3.5, 0.01, -400);
+            line.position.set(i * 3.5, 0.035, -400);
+            line.receiveShadow = true;
             this.scene.add(line); this.trackLines.push(line);
         }
+
+        // Polished steel rails
         const railGeo = new THREE.BoxGeometry(0.15, 0.3, 1000);
-        const railMat = new THREE.MeshStandardMaterial({ color: 0x888888, metalness: 0.8, roughness: 0.2 });
+        const railMat = new THREE.MeshStandardMaterial({ color: 0xc7d0d9, metalness: 0.92, roughness: 0.2 });
         for (let i = -1; i <= 1; i++) {
             const r1 = new THREE.Mesh(railGeo, railMat);
             r1.position.set(i * 3.5 - 1.75, 0.15, -400);
@@ -779,23 +1326,80 @@ class SubwaySurfers3D {
             r2.position.set(i * 3.5 + 1.75, 0.15, -400);
             this.scene.add(r2);
         }
+
+        // ── Side walls: brick/concrete panels with grime, on inner faces ──
+        const wallTexBase = rsCanvasTex(512, 512, (x, w, h) => {
+            x.fillStyle = '#b7aea4'; x.fillRect(0, 0, w, h);
+            const rowH = 32, brickW = 86;
+            for (let row = 0; row < h / rowH; row++) {
+                const off = (row % 2) * brickW / 2;
+                for (let bx = -1; bx < w / brickW + 1; bx++) {
+                    const v = 0.88 + Math.random() * 0.24;
+                    x.fillStyle = 'rgb(' + Math.round(196 * v) + ',' + Math.round(184 * v) + ',' + Math.round(170 * v) + ')';
+                    x.fillRect(bx * brickW + off + 3, row * rowH + 3, brickW - 6, rowH - 6);
+                    x.fillStyle = 'rgba(255,255,255,0.13)';
+                    x.fillRect(bx * brickW + off + 3, row * rowH + 3, brickW - 6, 4);
+                }
+            }
+            rsSpeckle(x, w, h, 2600, 0.1, false);
+            // Rain streaks + grime rising from the base
+            for (let i = 0; i < 22; i++) {
+                const sx = Math.random() * w;
+                const g = x.createLinearGradient(0, 0, 0, h);
+                g.addColorStop(0, 'rgba(60,55,48,0.16)'); g.addColorStop(1, 'rgba(60,55,48,0)');
+                x.fillStyle = g; x.fillRect(sx, 0, 3 + Math.random() * 7, h * (0.4 + Math.random() * 0.6));
+            }
+            const grime = x.createLinearGradient(0, h * 0.55, 0, h);
+            grime.addColorStop(0, 'rgba(45,40,34,0)'); grime.addColorStop(1, 'rgba(45,40,34,0.5)');
+            x.fillStyle = grime; x.fillRect(0, h * 0.55, w, h * 0.45);
+            // Concrete cap band at the top
+            x.fillStyle = 'rgba(120,116,110,0.85)'; x.fillRect(0, 0, w, 26);
+            x.fillStyle = 'rgba(255,255,255,0.2)'; x.fillRect(0, 26, w, 4);
+        }, 200, 1);
         this.walls = [];
+        this.wallFaceMats = [];
+        this.wallTexes = [];
         for (let side = -1; side <= 1; side += 2) {
-            const wallGeo = new THREE.BoxGeometry(2, 8, 1000);
-            const wallMat = new THREE.MeshStandardMaterial({ color: this.locations[0].wall, roughness: 0.9 });
-            const wall = new THREE.Mesh(wallGeo, wallMat);
+            const wallMat = new THREE.MeshStandardMaterial({ color: new THREE.Color(this.locations[0].wall).lerp(new THREE.Color(0x9a938a), 0.45), roughness: 0.95 });
+            const wall = new THREE.Mesh(new THREE.BoxGeometry(2, 8, 1000), wallMat);
             wall.position.set(side * 7, 4, -400);
             wall.receiveShadow = true;
             this.scene.add(wall); this.walls.push(wall);
+            // Textured inner face (own texture clone so each side can scroll its own way)
+            const tex = wallTexBase.clone();
+            tex.needsUpdate = true;
+            this.wallTexes.push({ tex, side });
+            const faceMat = new THREE.MeshStandardMaterial({
+                color: new THREE.Color(this.locations[0].wall).lerp(new THREE.Color(0x9a938a), 0.45), map: tex, bumpMap: tex, bumpScale: 0.7, roughness: 0.95
+            });
+            this.wallFaceMats.push(faceMat);
+            const face = new THREE.Mesh(new THREE.PlaneGeometry(1000, 8), faceMat);
+            face.rotation.y = side < 0 ? Math.PI / 2 : -Math.PI / 2;
+            face.position.set(side * 5.97, 4, -400);
+            face.receiveShadow = true;
+            this.scene.add(face);
         }
+
+        // Overhead light bars
         this.lights = [];
+        const lightGeo = new THREE.BoxGeometry(0.5, 0.2, 2);
+        const lightMat = new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xfff3d6, emissiveIntensity: 0.85, roughness: 0.4 });
         for (let z = 0; z > -1000; z -= 20) {
-            const lightGeo = new THREE.BoxGeometry(0.5, 0.2, 2);
-            const lightMat = new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xffffff, emissiveIntensity: 0.5 });
             const light = new THREE.Mesh(lightGeo, lightMat);
             light.position.set(0, 7.5, z);
             this.scene.add(light); this.lights.push(light);
         }
+
+        // Soft contact shadow blob under the character (grounds jumps/landings)
+        const blobMat = new THREE.MeshBasicMaterial({
+            map: this.glowTex, color: 0x000000, transparent: true, opacity: 0.4, depthWrite: false
+        });
+        this.contactShadow = new THREE.Mesh(new THREE.PlaneGeometry(1.15, 1.15), blobMat);
+        this.contactShadow.rotation.x = -Math.PI / 2;
+        this.contactShadow.position.set(0, 0.045, 0);
+        this.contactShadow.renderOrder = 2;
+        this.scene.add(this.contactShadow);
+
         this.createGraffiti();
         this.createLampPosts();
         this.createSkyline();
@@ -820,6 +1424,13 @@ class SubwaySurfers3D {
                 const lamp = new THREE.Mesh(new THREE.SphereGeometry(0.16, 8, 8), glowMat);
                 lamp.position.set(-side * 0.8, 3.4, 0);
                 post.add(lamp);
+                const halo = new THREE.Sprite(new THREE.SpriteMaterial({
+                    map: this.glowTex, color: 0xffd9a0, transparent: true, opacity: 0.32,
+                    depthWrite: false, blending: THREE.AdditiveBlending
+                }));
+                halo.scale.set(1.7, 1.7, 1);
+                halo.position.copy(lamp.position);
+                post.add(halo);
                 this.lampGlows.push(lamp);
                 post.position.set(side * 8.1, 0, z);
                 this.scene.add(post);
@@ -831,22 +1442,49 @@ class SubwaySurfers3D {
     // silhouette swapped per location for a real sense of place.
     createSkyline() {
         // A handful of shared window-texture materials (not one clone per building) to keep this light on mobile GPUs.
-        const buildMat = () => {
-            const c = document.createElement('canvas');
-            c.width = 64; c.height = 128;
-            const cx = c.getContext('2d');
-            cx.fillStyle = '#1c2030'; cx.fillRect(0, 0, 64, 128);
-            for (let y = 6; y < 128; y += 12) {
-                for (let x = 6; x < 64; x += 12) {
-                    if (Math.random() > 0.35) { cx.fillStyle = Math.random() > 0.5 ? '#FFD27A' : '#8fd8ff'; cx.fillRect(x, y, 6, 7); }
+        const buildMat = (tint) => {
+            const litWindows = [];
+            const map = rsCanvasTex(160, 320, (x, w, h) => {
+                const g = x.createLinearGradient(0, 0, 0, h);
+                g.addColorStop(0, '#aeb8c6'); g.addColorStop(1, '#77839a');
+                x.fillStyle = g; x.fillRect(0, 0, w, h);
+                rsSpeckle(x, w, h, 700, 0.08, false);
+                const cols = 6, rows = 14, cw = w / cols, ch = h / rows;
+                for (let r = 0; r < rows; r++) {
+                    for (let c = 0; c < cols; c++) {
+                        const wx = c * cw + 4, wy = r * ch + 4, ww = cw - 8, wh = ch - 8;
+                        x.fillStyle = '#2c3444'; x.fillRect(wx - 1.5, wy - 1.5, ww + 3, wh + 3);
+                        const roll = Math.random();
+                        if (roll > 0.72) {
+                            x.fillStyle = Math.random() > 0.4 ? '#ffd9a0' : '#cfe8ff';
+                            x.fillRect(wx, wy, ww, wh);
+                            litWindows.push([wx, wy, ww, wh]);
+                        } else {
+                            const wg = x.createLinearGradient(wx, wy, wx + ww, wy + wh);
+                            wg.addColorStop(0, roll > 0.4 ? '#5d748e' : '#3d4c63');
+                            wg.addColorStop(0.5, '#8fb2cc'); wg.addColorStop(1, '#42536b');
+                            x.fillStyle = wg; x.fillRect(wx, wy, ww, wh);
+                            x.fillStyle = 'rgba(255,255,255,0.35)';
+                            x.beginPath(); x.moveTo(wx, wy + wh); x.lineTo(wx + ww * 0.55, wy); x.lineTo(wx + ww * 0.8, wy); x.lineTo(wx + ww * 0.25, wy + wh); x.fill();
+                        }
+                        x.fillStyle = 'rgba(20,26,38,0.65)';
+                        x.fillRect(wx + ww / 2 - 1, wy, 2, wh);
+                    }
                 }
-            }
-            const tex = new THREE.CanvasTexture(c);
-            tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
-            tex.repeat.set(1, 3);
-            return new THREE.MeshStandardMaterial({ color: 0x9aa4b8, map: tex, roughness: 0.85 });
+                rsAO(x, w, h, 0.22);
+            }, 1, 2);
+            const emissiveMap = rsCanvasTex(160, 320, (x, w, h) => {
+                x.fillStyle = '#000'; x.fillRect(0, 0, w, h);
+                x.fillStyle = '#ffca7a';
+                litWindows.forEach(win => x.fillRect(win[0], win[1], win[2], win[3]));
+            }, 1, 2);
+            const mat = new THREE.MeshStandardMaterial({
+                color: tint, map, emissiveMap, emissive: 0xffbe78, emissiveIntensity: 0.5, roughness: 0.72, metalness: 0.12
+            });
+            mat.userData.baseTint = new THREE.Color(tint);
+            return mat;
         };
-        this.skylineMats = [buildMat(), buildMat(), buildMat(), buildMat()];
+        this.skylineMats = [buildMat(0xc3ccd8), buildMat(0xb4c2d4), buildMat(0xd2c6b4), buildMat(0xaebfd2)];
 
         this.skylineBuildings = [];
         for (let side = -1; side <= 1; side += 2) {
@@ -921,7 +1559,7 @@ class SubwaySurfers3D {
     updateSkylineForLocation(loc) {
         const key = { 'NEW YORK': 'ny', 'RIO': 'rio', 'TOKYO': 'tokyo', 'PARIS': 'paris', 'CAIRO': 'cairo', 'SEOUL': 'seoul' }[loc.name];
         if (this.landmarks) { Object.values(this.landmarks).forEach(lm => lm.visible = false); if (key && this.landmarks[key]) this.landmarks[key].visible = true; }
-        if (this.skylineMats) { this.skylineMats.forEach(m => { m.color = new THREE.Color(loc.accent).lerp(new THREE.Color(0x9aa4b8), 0.6); }); }
+        if (this.skylineMats) { this.skylineMats.forEach(m => { m.color = m.userData.baseTint.clone().lerp(new THREE.Color(loc.accent), 0.22); }); }
     }
 
     // Subtle floating dust/firefly motes drifting around the track for atmosphere.
@@ -935,7 +1573,7 @@ class SubwaySurfers3D {
             positions[i * 3 + 2] = -Math.random() * 400;
         }
         geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
-        this.ambientParticleMat = new THREE.PointsMaterial({ color: 0xFF6B6B, size: 0.12, transparent: true, opacity: 0.65, depthWrite: false });
+        this.ambientParticleMat = new THREE.PointsMaterial({ color: 0xffe2b0, size: 0.09, transparent: true, opacity: 0.38, depthWrite: false });
         this.ambientPoints = new THREE.Points(geo, this.ambientParticleMat);
         this.scene.add(this.ambientPoints);
     }
@@ -1092,7 +1730,7 @@ class SubwaySurfers3D {
         const totalH = floorH + busH;
 
         // ── Main body ──
-        const bodyMat = new THREE.MeshStandardMaterial({ color: busColor, roughness: 0.35, metalness: 0.25 });
+        const bodyMat = new THREE.MeshStandardMaterial({ color: busColor, roughness: 0.22, metalness: 0.35 });
         const bodyGeo = new THREE.BoxGeometry(busW, busH, busL);
         const body = new THREE.Mesh(bodyGeo, bodyMat);
         body.position.y = floorH + busH / 2;
@@ -1129,7 +1767,7 @@ class SubwaySurfers3D {
         busGroup.add(skirt);
 
         // ── Window strip (long side windows) ──
-        const winMat = new THREE.MeshStandardMaterial({ color: 0x9ecfea, transparent: true, opacity: 0.55, roughness: 0.05, metalness: 0.1, emissive: 0x6ab0d0, emissiveIntensity: 0.15 });
+        const winMat = new THREE.MeshStandardMaterial({ color: 0x7fb6d9, transparent: true, opacity: 0.62, roughness: 0.06, metalness: 0.55, emissive: 0x3d6a8a, emissiveIntensity: 0.18 });
 
         // Side window strip - left and right
         const sideWinH = 1.05;
@@ -1159,7 +1797,7 @@ class SubwaySurfers3D {
 
         // Windshield (large front glass)
         const windshieldGeo = new THREE.BoxGeometry(busW - 0.5, 1.3, 0.1);
-        const windshieldMat = new THREE.MeshStandardMaterial({ color: 0xaaddff, transparent: true, opacity: 0.6, roughness: 0.0, metalness: 0.1, emissive: 0x88bbdd, emissiveIntensity: 0.1 });
+        const windshieldMat = new THREE.MeshStandardMaterial({ color: 0x8fc3e2, transparent: true, opacity: 0.58, roughness: 0.05, metalness: 0.55, emissive: 0x4a7a9c, emissiveIntensity: 0.14 });
         const windshield = new THREE.Mesh(windshieldGeo, windshieldMat);
         windshield.position.set(0, floorH + busH * 0.7, frontZ - 0.05);
         busGroup.add(windshield);
@@ -1538,8 +2176,8 @@ class SubwaySurfers3D {
     // Each variant: base color, emissive glow color/intensity, and a rim-light accent.
     static get COIN_VARIANTS() {
         return [
-            { name: 'gold',   weight: 40, color: 0xFFD700, emissive: 0xFFB300, emissiveIntensity: 0.35, metalness: 1.0, roughness: 0.15, rim: 0xFFF2B0 },
-            { name: 'silver', weight: 20, color: 0xE8EDF2, emissive: 0xC9D6E0, emissiveIntensity: 0.22, metalness: 1.0, roughness: 0.12, rim: 0xFFFFFF },
+            { name: 'gold',   weight: 40, color: 0xFFC61A, emissive: 0xFFB300, emissiveIntensity: 0.28, metalness: 0.9, roughness: 0.22, rim: 0xFFF2B0 },
+            { name: 'silver', weight: 20, color: 0xE8EDF2, emissive: 0xC9D6E0, emissiveIntensity: 0.18, metalness: 0.9, roughness: 0.2, rim: 0xFFFFFF },
             { name: 'blue',   weight: 14, color: 0x33C5FF, emissive: 0x1E90FF, emissiveIntensity: 0.55, metalness: 0.6, roughness: 0.1,  rim: 0xAEEBFF },
             { name: 'purple', weight: 12, color: 0xB14CFF, emissive: 0x9B30FF, emissiveIntensity: 0.6,  metalness: 0.5, roughness: 0.1,  rim: 0xE6B8FF },
             { name: 'green',  weight: 11, color: 0x2ECC71, emissive: 0x16A85B, emissiveIntensity: 0.45, metalness: 0.7, roughness: 0.12, rim: 0xA8F5C8 },
@@ -1665,7 +2303,7 @@ class SubwaySurfers3D {
     createDust(position) {
         for (let i = 0; i < 8; i++) {
             const dustGeo = new THREE.BoxGeometry(0.1, 0.1, 0.1);
-            const dustMat = new THREE.MeshStandardMaterial({ color: 0xaaaaaa, transparent: true, opacity: 0.6 });
+            const dustMat = new THREE.MeshStandardMaterial({ color: 0xcbbfa8, transparent: true, opacity: 0.45, roughness: 1 });
             const dust = new THREE.Mesh(dustGeo, dustMat);
             dust.position.copy(position); dust.position.x += (Math.random() - 0.5) * 0.5; dust.position.y += 0.1; dust.position.z += (Math.random() - 0.5) * 0.5;
             dust.userData = { velocity: new THREE.Vector3((Math.random() - 0.5) * 0.1, Math.random() * 0.1, (Math.random() - 0.5) * 0.1), life: 1.0 };
@@ -1752,13 +2390,18 @@ class SubwaySurfers3D {
         this.scene.background = new THREE.Color(loc.sky);
         this.scene.fog.color = new THREE.Color(loc.fog);
         this.ground.material.color = new THREE.Color(loc.ground);
-        this.walls.forEach(w => { w.material.color = new THREE.Color(loc.wall); });
+        this.walls.forEach(w => { w.material.color = new THREE.Color(loc.wall).lerp(new THREE.Color(0x9a938a), 0.45); });
+        if (this.wallFaceMats) this.wallFaceMats.forEach(m => { m.color = new THREE.Color(loc.wall).lerp(new THREE.Color(0x9a938a), 0.45); });
+        if (this.hemiLight) {
+            this.hemiLight.color = new THREE.Color(loc.sky).lerp(new THREE.Color(0xffffff), 0.35);
+            this.hemiLight.groundColor = new THREE.Color(loc.ground).lerp(new THREE.Color(0x6b5a48), 0.5);
+        }
         if (this.skyMat) {
             this.skyMat.uniforms.bottomColor.value = new THREE.Color(loc.sky);
             this.skyMat.uniforms.topColor.value = new THREE.Color(loc.skyTop || loc.sky).lerp(new THREE.Color(0x0a0a20), 0.35);
         }
         if (typeof this.updateSkylineForLocation === 'function') this.updateSkylineForLocation(loc);
-        if (this.ambientParticleMat) this.ambientParticleMat.color = new THREE.Color(loc.accent);
+        if (this.ambientParticleMat) this.ambientParticleMat.color = new THREE.Color(0xffe2b0).lerp(new THREE.Color(loc.accent), 0.3);
         const indicator = document.getElementById('location-indicator');
         indicator.textContent = loc.name; indicator.style.opacity = '1';
         setTimeout(() => { indicator.style.opacity = '0'; }, 2000);
@@ -1769,6 +2412,22 @@ class SubwaySurfers3D {
         this.time += dt;
         this.speed = Math.min(this.baseSpeed + this.distance * 0.01, this.maxSpeed);
         const moveDistance = this.speed * dt;
+        // Scroll ground/track/wall textures so surfaces move with the world.
+        // Ground & beds: v increases toward -z (ahead), so offset.y grows.
+        // Left wall face: u increases toward -z; right wall face: u toward +z.
+        if (this.groundTex) this.groundTex.offset.y = (this.groundTex.offset.y + moveDistance * 0.1) % 1;
+        if (this.bedTex) this.bedTex.offset.y = (this.bedTex.offset.y + moveDistance * 0.25) % 1;
+        if (this.wallTexes) this.wallTexes.forEach(w => {
+            w.tex.offset.x = (w.tex.offset.x + (w.side < 0 ? 1 : -1) * moveDistance * 0.2) % 1;
+        });
+        if (this.contactShadow) {
+            const ch = Math.max(0, this.character.position.y);
+            this.contactShadow.position.x = this.character.position.x;
+            this.contactShadow.position.z = this.character.position.z;
+            const cs = 1 + Math.min(ch, 6) * 0.13;
+            this.contactShadow.scale.set(cs, cs, 1);
+            this.contactShadow.material.opacity = 0.4 / (1 + ch * 0.5);
+        }
         this.worldZ -= moveDistance; this.distance += moveDistance; this.score += moveDistance * this.multiplier;
         this.missions.distance.current = Math.floor(this.distance); this.updateMissions();
         if (this.distance - this.locationDistance > this.locationChangeInterval) { this.locationDistance = this.distance; this.currentLocation = (this.currentLocation + 1) % this.locations.length; this.changeLocation(); }
@@ -1825,80 +2484,100 @@ class SubwaySurfers3D {
                 if (!this.isSliding) this.character.scale.set(1, 1, 1);
             }
         }
-        // ── Running animation ──
+        // ── Running gait ──
+        // Phase-driven cycle: thigh swing from the hip, knee flexing through the
+        // swing-through and straightening for the plant, foot roll at the ankle,
+        // arms counter-swinging with dynamic elbow bend, shoulders counter-rotating
+        // against the hips, two body bobs per cycle, head stabilised against the bob.
+        // All limb angles are exponentially smoothed toward their targets so
+        // run↔jump↔slide transitions blend instead of snapping.
+        const poseLerp = (obj, axis, target, rate) => {
+            if (!obj) return;
+            obj.rotation[axis] += (target - obj.rotation[axis]) * (1 - Math.exp(-dt * rate));
+        };
+        const speedFactorGait = Math.min(1, Math.max(0, (this.speed - this.baseSpeed) / (this.maxSpeed - this.baseSpeed)));
         if (!this.isJumping && !this.isSliding && !this.hasJetpack) {
-            const runFreq = this.speed * 0.055;
-            const phase = this.runCycle * runFreq;
-            const legSwing = Math.sin(phase) * 0.9;
-            const armSwing = Math.sin(phase) * 0.85;
-            // Legs alternate opposite phase (thigh swing from the hip)
-            this.leftLeg.rotation.x = -legSwing;
-            this.rightLeg.rotation.x = legSwing;
-            // Knees bend as each leg passes through mid-swing, straighten on the push-off/plant —
-            // this is what makes the legs read as actual limbs instead of rigid swinging poles.
-            if (this.leftShin && this.rightShin) {
-                this.leftShin.rotation.x = Math.max(0, -Math.cos(phase)) * 1.15;
-                this.rightShin.rotation.x = Math.max(0, Math.cos(phase)) * 1.15;
+            this.runPhase = (this.runPhase || 0) + dt * (6.2 + this.speed * 0.34);
+            const p = this.runPhase;
+            const amp = 0.82 + speedFactorGait * 0.3;           // stride length grows with speed
+            const legL = -Math.sin(p) * amp;                    // thigh: negative rotX = leg forward
+            const legR = -Math.sin(p + Math.PI) * amp;
+            // Knee: flexes hard while the leg swings through, near-straight at plant/push-off
+            const kneeL = 0.14 + 1.25 * Math.pow(Math.max(0, Math.cos(p + 0.35)), 1.4);
+            const kneeR = 0.14 + 1.25 * Math.pow(Math.max(0, Math.cos(p + Math.PI + 0.35)), 1.4);
+            poseLerp(this.leftLeg, 'x', legL, 30);
+            poseLerp(this.rightLeg, 'x', legR, 30);
+            poseLerp(this.leftShin, 'x', kneeL, 30);
+            poseLerp(this.rightShin, 'x', kneeR, 30);
+            // Foot roll: keep the shoe flatter than the shin, toe-off flick at push-off
+            poseLerp(this.leftShoe, 'x', -(legL + kneeL) * 0.55 + 0.35 * Math.max(0, -Math.sin(p - 0.5)), 30);
+            poseLerp(this.rightShoe, 'x', -(legR + kneeR) * 0.55 + 0.35 * Math.max(0, -Math.sin(p + Math.PI - 0.5)), 30);
+            // Arms counter-swing against the same-side leg; elbows pump tighter when forward
+            poseLerp(this.leftArm, 'x', Math.sin(p) * 0.78, 26);
+            poseLerp(this.rightArm, 'x', Math.sin(p + Math.PI) * 0.78, 26);
+            poseLerp(this.leftArm, 'z', 0.13 + Math.abs(Math.sin(p)) * 0.05, 20);
+            poseLerp(this.rightArm, 'z', -0.13 - Math.abs(Math.sin(p)) * 0.05, 20);
+            poseLerp(this.leftForearm, 'x', -(0.72 + 0.55 * Math.max(0, -Math.sin(p))), 26);
+            poseLerp(this.rightForearm, 'x', -(0.72 + 0.55 * Math.max(0, Math.sin(p))), 26);
+            // Shoulder vs hip counter-rotation + hip sway
+            if (this.upperBody) {
+                poseLerp(this.upperBody, 'y', Math.sin(p) * 0.1, 22);
+                poseLerp(this.upperBody, 'z', Math.sin(p) * 0.045, 22);
+                this.upperBody.position.x = Math.sin(p) * 0.028;
             }
-            // Arms swing opposite to legs (natural cross-body gait)
-            this.leftArm.rotation.x = armSwing;
-            this.rightArm.rotation.x = -armSwing;
-            // Arms tuck inward while running
-            this.leftArm.rotation.z = 0.15 + Math.abs(Math.sin(phase)) * 0.05;
-            this.rightArm.rotation.z = -0.15 - Math.abs(Math.sin(phase)) * 0.05;
-            // Elbows stay bent throughout the stride, flexing a bit more on the forward swing
-            if (this.leftForearm && this.rightForearm) {
-                this.leftForearm.rotation.x = -(0.85 + Math.max(0, Math.sin(phase)) * 0.55);
-                this.rightForearm.rotation.x = -(0.85 + Math.max(0, -Math.sin(phase)) * 0.55);
+            poseLerp(this.leftLeg, 'y', -Math.sin(p) * 0.05, 22);
+            poseLerp(this.rightLeg, 'y', -Math.sin(p) * 0.05, 22);
+            // Two bobs per cycle + forward lean that deepens with speed
+            const bob = (1 - Math.cos(2 * p)) * 0.5;
+            this.bodyBob = bob * 0.055;
+            if (!this.isOnTrain) this.character.position.y = 0.012 + bob * 0.052;
+            const lean = 0.1 + speedFactorGait * 0.17;
+            this.character.rotation.x += (lean - this.character.rotation.x) * (1 - Math.exp(-dt * 10));
+            this.character.rotation.y = Math.PI + Math.sin(p) * 0.028;
+            // Head stays level: counter the lean and the bob
+            if (this.charHead) {
+                poseLerp(this.charHead, 'x', -lean * 0.65 + Math.sin(2 * p) * 0.035, 20);
+                poseLerp(this.charHead, 'y', -Math.sin(p) * 0.06, 20);
+                this.charHead.position.y = this.charHeadBaseY - bob * 0.012;
             }
-            // Body bob and forward tilt
-            this.bodyBob = Math.abs(Math.sin(phase)) * 0.06;
-            this.character.rotation.x = 0.12 + this.bodyBob * 0.5;
-            // Vertical bounce in step with the stride, plus a subtle shoulder/hip counter-twist
-            // (skipped while riding on top of a bus/train, which locks position.y itself)
-            if (!this.isOnTrain) this.character.position.y = Math.abs(Math.sin(phase)) * 0.045;
-            this.character.rotation.y = Math.PI + Math.sin(phase) * 0.05;
-            // Head counter-bobs slightly
-            if (this.charHead) this.charHead.rotation.x = -0.08 - this.bodyBob * 0.3;
         } else if (this.isJumping) {
-            // Jump pose: arms up, knees tucked toward the chest
-            const jumpT = Math.max(0, this.jumpVelocity / 0.4);
-            this.leftArm.rotation.x = -1.2 - jumpT * 0.3;
-            this.rightArm.rotation.x = -1.2 - jumpT * 0.3;
-            this.leftArm.rotation.z = 0.4;
-            this.rightArm.rotation.z = -0.4;
-            if (this.leftForearm && this.rightForearm) {
-                this.leftForearm.rotation.x = -0.9 - jumpT * 0.4;
-                this.rightForearm.rotation.x = -0.9 - jumpT * 0.4;
-            }
-            this.leftLeg.rotation.x = 0.6;
-            this.rightLeg.rotation.x = 0.4;
-            if (this.leftShin && this.rightShin) {
-                this.leftShin.rotation.x = 1.1 + jumpT * 0.3;
-                this.rightShin.rotation.x = 0.9 + jumpT * 0.3;
-            }
-            this.character.rotation.x = 0.05;
+            // Jump pose: arms thrown up/back, knees tucked, toes pointed
+            const jumpT = Math.max(0, Math.min(1, this.jumpVelocity / 0.4));
+            poseLerp(this.leftArm, 'x', -1.5 - jumpT * 0.4, 14);
+            poseLerp(this.rightArm, 'x', -1.5 - jumpT * 0.4, 14);
+            poseLerp(this.leftArm, 'z', 0.45, 14);
+            poseLerp(this.rightArm, 'z', -0.45, 14);
+            poseLerp(this.leftForearm, 'x', -0.55 - jumpT * 0.3, 14);
+            poseLerp(this.rightForearm, 'x', -0.55 - jumpT * 0.3, 14);
+            poseLerp(this.leftLeg, 'x', -0.55, 14);
+            poseLerp(this.rightLeg, 'x', -0.25, 14);
+            poseLerp(this.leftShin, 'x', 1.25 + jumpT * 0.25, 14);
+            poseLerp(this.rightShin, 'x', 1.0 + jumpT * 0.25, 14);
+            poseLerp(this.leftShoe, 'x', 0.5, 14);
+            poseLerp(this.rightShoe, 'x', 0.5, 14);
+            if (this.upperBody) { poseLerp(this.upperBody, 'y', 0, 12); poseLerp(this.upperBody, 'z', 0, 12); }
+            this.character.rotation.x += (0.04 - this.character.rotation.x) * (1 - Math.exp(-dt * 10));
             this.character.rotation.y = Math.PI;
-            if (this.charHead) this.charHead.rotation.x = 0;
+            if (this.charHead) { poseLerp(this.charHead, 'x', -0.12, 14); poseLerp(this.charHead, 'y', 0, 14); }
         } else if (this.isSliding) {
-            // Roll animation: character rotates forward as they slide
+            // Slide: legs kicked forward, arms trailing, body leaned back
             this.rollAngle += dt * 8;
-            this.leftArm.rotation.x = 1.2;
-            this.rightArm.rotation.x = 1.2;
-            this.leftArm.rotation.z = 0.3;
-            this.rightArm.rotation.z = -0.3;
-            if (this.leftForearm && this.rightForearm) {
-                this.leftForearm.rotation.x = -0.6;
-                this.rightForearm.rotation.x = -0.6;
-            }
-            this.leftLeg.rotation.x = -0.4;
-            this.rightLeg.rotation.x = 0.6;
-            if (this.leftShin && this.rightShin) {
-                this.leftShin.rotation.x = 0.3;
-                this.rightShin.rotation.x = 0.5;
-            }
-            this.character.rotation.x = -(Math.sin(this.rollAngle) * 0.15 + 0.2);
+            poseLerp(this.leftArm, 'x', 0.9, 16);
+            poseLerp(this.rightArm, 'x', 0.9, 16);
+            poseLerp(this.leftArm, 'z', 0.35, 16);
+            poseLerp(this.rightArm, 'z', -0.35, 16);
+            poseLerp(this.leftForearm, 'x', -0.35, 16);
+            poseLerp(this.rightForearm, 'x', -0.35, 16);
+            poseLerp(this.leftLeg, 'x', -1.15, 16);
+            poseLerp(this.rightLeg, 'x', -0.95, 16);
+            poseLerp(this.leftShin, 'x', 0.22, 16);
+            poseLerp(this.rightShin, 'x', 0.4, 16);
+            poseLerp(this.leftShoe, 'x', -0.3, 16);
+            poseLerp(this.rightShoe, 'x', -0.3, 16);
+            if (this.upperBody) { poseLerp(this.upperBody, 'y', 0, 12); poseLerp(this.upperBody, 'z', 0, 12); }
+            this.character.rotation.x = -(Math.sin(this.rollAngle) * 0.12 + 0.18);
             this.character.rotation.y = Math.PI;
+            if (this.charHead) poseLerp(this.charHead, 'x', 0.15, 14);
         }
         // ── Facial expressions ──
         if (this.charLeftEye && this.charRightEye && this.charMouth && this.charLeftBrow && this.charRightBrow) {
@@ -1908,30 +2587,30 @@ class SubwaySurfers3D {
                 this.charRightEye.scale.y = 0.5;
                 this.charLeftBrow.rotation.z = 0.3;
                 this.charRightBrow.rotation.z = -0.3;
-                this.charLeftBrow.position.y = 2.14;
-                this.charRightBrow.position.y = 2.14;
+                this.charLeftBrow.position.y = 1.14;
+                this.charRightBrow.position.y = 1.14;
                 this.charMouth.scale.x = 0.8;
-                this.charMouth.position.y = 1.91;
+                this.charMouth.position.y = 0.91;
             } else if (this.isJumping) {
                 // Wide eyes + open mouth (excited) while jumping
                 this.charLeftEye.scale.y = 1.4;
                 this.charRightEye.scale.y = 1.4;
                 this.charLeftBrow.rotation.z = -0.2;
                 this.charRightBrow.rotation.z = 0.2;
-                this.charLeftBrow.position.y = 2.18;
-                this.charRightBrow.position.y = 2.18;
+                this.charLeftBrow.position.y = 1.18;
+                this.charRightBrow.position.y = 1.18;
                 this.charMouth.scale.x = 1.3;
-                this.charMouth.position.y = 1.92;
+                this.charMouth.position.y = 0.92;
             } else if (this.isLanding) {
                 // Winced / shock face on landing
                 this.charLeftEye.scale.y = 0.4;
                 this.charRightEye.scale.y = 0.4;
                 this.charLeftBrow.rotation.z = 0.4;
                 this.charRightBrow.rotation.z = -0.4;
-                this.charLeftBrow.position.y = 2.12;
-                this.charRightBrow.position.y = 2.12;
+                this.charLeftBrow.position.y = 1.12;
+                this.charRightBrow.position.y = 1.12;
                 this.charMouth.scale.x = 1.1;
-                this.charMouth.position.y = 1.90;
+                this.charMouth.position.y = 0.90;
             } else {
                 // Normal running face — eyes blink occasionally
                 const blinkPhase = Math.sin(this.time * 0.7 + 1.5);
@@ -1942,10 +2621,10 @@ class SubwaySurfers3D {
                 const speedFactor = (this.speed - this.baseSpeed) / (this.maxSpeed - this.baseSpeed);
                 this.charLeftBrow.rotation.z = 0.1 + speedFactor * 0.2;
                 this.charRightBrow.rotation.z = -0.1 - speedFactor * 0.2;
-                this.charLeftBrow.position.y = 2.15 + speedFactor * 0.01;
-                this.charRightBrow.position.y = 2.15 + speedFactor * 0.01;
+                this.charLeftBrow.position.y = 1.20 + speedFactor * 0.01;
+                this.charRightBrow.position.y = 1.20 + speedFactor * 0.01;
                 this.charMouth.scale.x = 1.0;
-                this.charMouth.position.y = 1.92;
+                this.charMouth.position.y = 0.92;
                 this.charLeftEye.rotation.z = 0;
                 this.charRightEye.rotation.z = 0;
             }
@@ -2123,6 +2802,14 @@ class SubwaySurfers3D {
         if (this.lampGlows) {
             const pulse = 0.85 + Math.sin(this.ambTime * 2) * 0.15;
             this.lampGlows.forEach((l, i) => { l.material.emissiveIntensity = pulse + Math.sin(this.ambTime * 2 + i) * 0.1; });
+        }
+        if (!this.isPlaying && !this.gameOver && this.upperBody) {
+            const breathe = Math.sin(this.ambTime * 1.9);
+            this.upperBody.position.y = 1.0 + breathe * 0.012;
+            this.upperBody.rotation.y = Math.sin(this.ambTime * 0.55) * 0.06;
+            if (this.leftArm) this.leftArm.rotation.x = breathe * 0.045;
+            if (this.rightArm) this.rightArm.rotation.x = -breathe * 0.045;
+            if (this.charHead) this.charHead.rotation.y = Math.sin(this.ambTime * 0.55 + 0.6) * 0.14;
         }
         if (this.ambientPoints) {
             const pos = this.ambientPoints.geometry.attributes.position;
@@ -2753,6 +3440,9 @@ const game = new SubwaySurfers3D();
         previewRenderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
         previewRenderer.setSize(wrap.clientWidth || 260, wrap.clientHeight || 260);
         previewRenderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+        previewRenderer.outputEncoding = THREE.sRGBEncoding;
+        previewRenderer.toneMapping = THREE.ACESFilmicToneMapping;
+        previewRenderer.toneMappingExposure = 1.12;
         wrap.innerHTML = '';
         wrap.appendChild(previewRenderer.domElement);
         const amb = new THREE.AmbientLight(0xffffff, 0.8);
@@ -2788,26 +3478,64 @@ const game = new SubwaySurfers3D();
         const glovesItem = equippedItem('gloves');
         const neckItem = equippedItem('necklace');
 
-        // Body
-        const bodyMat = new THREE.MeshStandardMaterial({ color: shirtItem ? shirtItem.color : colors.shirt });
-        const body = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.7, 0.3), bodyMat);
+        // Body (same procedural hoodie texture as in-game)
+        const body = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.7, 0.3), rsTorsoMats(colors, charId, shirtItem ? shirtItem.color : null));
         body.position.y = 1.35;
         group.add(body);
 
-        // Head
-        const head = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.45, 0.4), new THREE.MeshStandardMaterial({ color: colors.skin }));
+        // Head (painted face/hair textures, same as in-game)
+        const head = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.43, 0.41), rsHeadMats(colors, charId));
         head.position.y = 2.0;
         group.add(head);
 
-        // Eyes
-        const eyeMat = new THREE.MeshStandardMaterial({ color: 0x000000 });
-        const lEye = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.08, 0.05), eyeMat); lEye.position.set(-0.1, 2.05, 0.2); group.add(lEye);
-        const rEye = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.08, 0.05), eyeMat); rEye.position.set(0.1, 2.05, 0.2); group.add(rEye);
+        // Eyes with pupils + highlights, brows, smile
+        [-1, 1].forEach(side => {
+            const sclera = new THREE.Mesh(new THREE.BoxGeometry(0.095, 0.12, 0.035), new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.25 }));
+            sclera.position.set(side * 0.105, 2.04, 0.21); group.add(sclera);
+            const pupil = new THREE.Mesh(new THREE.BoxGeometry(0.055, 0.085, 0.02), new THREE.MeshStandardMaterial({ color: 0x201409, roughness: 0.2 }));
+            pupil.position.set(side * 0.105, 2.04, 0.235); group.add(pupil);
+            const spark = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.02, 0.01), new THREE.MeshBasicMaterial({ color: 0xffffff }));
+            spark.position.set(side * 0.105 + 0.014, 2.065, 0.25); group.add(spark);
+            const brow = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.032, 0.035), new THREE.MeshStandardMaterial({ color: charId === 'tricky' ? 0x3a2a1e : 0x4a2f1d, roughness: 0.8 }));
+            brow.position.set(side * 0.105, 2.15, 0.215); group.add(brow);
+        });
+        const mouthMat = new THREE.MeshStandardMaterial({ color: 0x8a3b3b, roughness: 0.6 });
+        const mouthC = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.03, 0.03), mouthMat);
+        mouthC.position.set(0, 1.87, 0.215); group.add(mouthC);
+        [-1, 1].forEach(side => {
+            const corner = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.028, 0.03), mouthMat);
+            corner.position.set(side * 0.062, 1.886, 0.215); corner.rotation.z = side * 0.55; group.add(corner);
+        });
+        // Default hair/cap when no hat item is equipped (matches in-game look)
+        if (!hatItem) {
+            const hairMatP = new THREE.MeshStandardMaterial({ color: charId === 'tricky' ? 0x3a2a1e : charId === 'fresh' ? 0x171310 : 0x4a2f1d, roughness: 0.85 });
+            if (charId === 'jake' || charId === 'fresh') {
+                const capMatP = new THREE.MeshStandardMaterial({ color: colors.hat, roughness: 0.75 });
+                const crown = new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.15, 0.48), capMatP);
+                crown.position.y = 2.27; group.add(crown);
+                const crown2 = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.11, 0.4), capMatP);
+                crown2.position.y = 2.38; group.add(crown2);
+                const brim = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.045, 0.24), capMatP);
+                brim.position.set(0, 2.21, 0.32); brim.rotation.x = 0.1; group.add(brim);
+            } else if (charId === 'tricky') {
+                const hairTop = new THREE.Mesh(new THREE.BoxGeometry(0.49, 0.16, 0.45), hairMatP);
+                hairTop.position.y = 2.27; group.add(hairTop);
+                [-1, 1].forEach(side => {
+                    const lock = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.52, 0.3), hairMatP);
+                    lock.position.set(side * 0.26, 1.97, -0.04); group.add(lock);
+                });
+                const bun = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.2, 0.24), hairMatP);
+                bun.position.set(0, 2.41, -0.08); group.add(bun);
+            }
+        }
 
-        // Arms
-        const armMat = new THREE.MeshStandardMaterial({ color: glovesItem ? glovesItem.color : colors.skin });
-        const lArm = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.5, 0.15), armMat); lArm.position.set(-0.45, 1.5, 0); group.add(lArm);
-        const rArm = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.5, 0.15), armMat); rArm.position.set(0.45, 1.5, 0); group.add(rArm);
+        // Arms (sleeve + skin texture; glove color overrides when equipped)
+        const armMatsP = rsArmMats(colors, charId);
+        const gloveMatP = glovesItem ? new THREE.MeshStandardMaterial({ color: glovesItem.color, roughness: 0.7 }) : null;
+        const lArm = new THREE.Mesh(new THREE.BoxGeometry(0.19, 0.56, 0.19), gloveMatP || armMatsP.upper); lArm.position.set(-0.43, 1.42, 0); lArm.rotation.z = 0.07; group.add(lArm);
+        const rArm = new THREE.Mesh(new THREE.BoxGeometry(0.19, 0.56, 0.19), gloveMatP || armMatsP.upper); rArm.position.set(0.43, 1.42, 0); rArm.rotation.z = -0.07; group.add(rArm);
+        const lHand = new THREE.Mesh(new THREE.BoxGeometry(0.19, 0.13, 0.19), gloveMatP || armMatsP.hand); lHand.position.set(-0.45, 1.1, 0); group.add(lHand);
+        const rHand = new THREE.Mesh(new THREE.BoxGeometry(0.19, 0.13, 0.19), gloveMatP || armMatsP.hand); rHand.position.set(0.45, 1.1, 0); group.add(rHand);
 
         // Gloves (hands) — small cuff mesh layered at wrist if equipped
         if (glovesItem) {
@@ -2816,16 +3544,13 @@ const game = new SubwaySurfers3D();
             const rGlove = new THREE.Mesh(new THREE.BoxGeometry(0.17, 0.16, 0.17), gloveMat); rGlove.position.set(0.45, 1.22, 0); group.add(rGlove);
         }
 
-        // Legs
-        const legMat = new THREE.MeshStandardMaterial({ color: colors.pants });
-        const lLeg = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.6, 0.2), legMat); lLeg.position.set(-0.15, 0.7, 0); group.add(lLeg);
-        const rLeg = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.6, 0.2), legMat); rLeg.position.set(0.15, 0.7, 0); group.add(rLeg);
-
-        // Shoes
-        const shoeColor = shoesItem ? shoesItem.color : colors.shoes;
-        const shoeMat = new THREE.MeshStandardMaterial({ color: shoeColor });
-        const lShoe = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.15, 0.3), shoeMat); lShoe.position.set(-0.15, 0.075, 0.05); group.add(lShoe);
-        const rShoe = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.15, 0.3), shoeMat); rShoe.position.set(0.15, 0.075, 0.05); group.add(rShoe);
+        // Legs (pants texture) + shoes (sole/laces texture)
+        const legMatsP = rsLegMats(colors, charId);
+        const lLeg = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.82, 0.23), legMatsP); lLeg.position.set(-0.145, 0.57, 0); group.add(lLeg);
+        const rLeg = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.82, 0.23), legMatsP); rLeg.position.set(0.145, 0.57, 0); group.add(rLeg);
+        const shoeMatsP = rsShoeMats(colors, charId, shoesItem ? shoesItem.color : null);
+        const lShoe = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.16, 0.34), shoeMatsP); lShoe.position.set(-0.145, 0.08, 0.05); group.add(lShoe);
+        const rShoe = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.16, 0.34), shoeMatsP); rShoe.position.set(0.145, 0.08, 0.05); group.add(rShoe);
 
         // Necklace
         if (neckItem) {
