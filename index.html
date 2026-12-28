@@ -330,6 +330,128 @@
             .shop-item-icon { width: 62px; height: 62px; } .shop-item-icon svg { width: 46px; height: 46px; }
         }
         @media (max-width: 600px) { .logo-start { width: min(94vw, 400px); } .logo-username { width: min(96vw, 430px); } }
+
+        /* ════════════ INK SHOP — MOBILE GAME POLISH PASS ════════════ */
+        #shop-screen {
+            background:
+                radial-gradient(ellipse 90% 42% at 50% -8%, rgba(157,107,255,0.65), transparent 62%),
+                radial-gradient(ellipse 60% 34% at 88% 108%, rgba(113,50,245,0.5), transparent 65%),
+                radial-gradient(ellipse 55% 30% at 4% 96%, rgba(25,211,255,0.16), transparent 65%),
+                url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='92' height='92' viewBox='0 0 92 92'%3E%3Cpath d='M20 8 C25 18 30 23 30 30 a10 10 0 1 1 -20 0 C10 23 15 18 20 8z' fill='%239d6bff' fill-opacity='0.07'/%3E%3Cpath d='M68 52 C72 60 76 64 76 69 a8 8 0 1 1 -16 0 C60 64 64 60 68 52z' fill='%23c9a8ff' fill-opacity='0.05'/%3E%3Ccircle cx='78' cy='18' r='2.4' fill='%23e6dcff' fill-opacity='0.14'/%3E%3Ccircle cx='40' cy='76' r='1.8' fill='%23e6dcff' fill-opacity='0.1'/%3E%3C/svg%3E"),
+                linear-gradient(180deg, #2c1466 0%, #1c0f42 46%, #0d0524 100%);
+        }
+        #shop-screen::after { content:''; position:absolute; inset:0; pointer-events:none; background:radial-gradient(ellipse at center, transparent 55%, rgba(5,2,18,0.55) 100%); z-index:5; }
+        #shop-header, #shop-body { position:relative; z-index:2; }
+        /* Header */
+        #shop-header { padding:10px 16px; background:linear-gradient(180deg, rgba(58,26,126,0.92), rgba(22,9,56,0.88)); border-bottom:3px solid rgba(157,107,255,0.55); box-shadow:0 10px 28px rgba(0,0,0,0.55), inset 0 2px 0 rgba(255,255,255,0.18); }
+        #shop-title { font-size:40px; letter-spacing:2px; transform:rotate(-2.5deg); gap:10px; filter:drop-shadow(0 3px 0 #2a1a5e) drop-shadow(0 7px 12px rgba(0,0,0,0.55)); }
+        #shop-title span { background:linear-gradient(180deg,#ffffff 0%,#f3ebff 34%,#c9a8ff 62%,#8a5cff 100%); -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent; }
+        .shop-drop-ico { width:38px; height:38px; animation:shopDropBob 2.2s ease-in-out infinite; }
+        @keyframes shopDropBob { 0%,100%{transform:translateY(0) rotate(-4deg)} 50%{transform:translateY(-4px) rotate(4deg)} }
+        #shop-balance { background:linear-gradient(180deg,#ffe9a8,#ffc21f 55%,#e08a00); border:3px solid #fff3cf; border-radius:999px; padding:5px 18px 5px 10px; box-shadow:0 5px 0 #8a5200, 0 10px 22px rgba(255,183,0,0.4), inset 0 2px 0 rgba(255,255,255,0.8); }
+        #shop-balance .coin-ico { display:flex; } #shop-balance .coin-ico svg { width:26px; height:26px; filter:drop-shadow(0 2px 3px rgba(90,50,0,0.5)); }
+        #shop-balance .coin-amt { font-size:26px; color:#4a2c00; text-shadow:0 1px 0 rgba(255,255,255,0.65); }
+        #shop-balance .coin-lbl { color:#7a4d00; font-size:10px; }
+        #shop-close { width:44px; height:44px; font-size:19px; font-weight:900; background:linear-gradient(180deg,#ff9a9a,#f43f4e 55%,#c2182e); border:3px solid #ffd7da; box-shadow:0 5px 0 #7a0d1c, 0 10px 20px rgba(244,63,78,0.45), inset 0 2px 0 rgba(255,255,255,0.65); }
+        #shop-close:active { transform:translateY(3px); box-shadow:0 2px 0 #7a0d1c; }
+        /* Preview stage */
+        #shop-preview { width:372px; padding:18px 16px; background:radial-gradient(ellipse 90% 55% at 50% 30%, rgba(113,50,245,0.34), transparent 70%), linear-gradient(180deg, rgba(42,20,96,0.4), rgba(10,3,30,0.55)); border-right:2px solid rgba(157,107,255,0.35); }
+        #shop-preview-stage { gap:10px; }
+        #shop-preview-canvas-wrap { width:272px; height:356px; border-radius:26px; border:3px solid rgba(220,200,255,0.85);
+            background:
+                radial-gradient(ellipse 72% 20% at 50% 90%, rgba(196,168,255,0.75), rgba(113,50,245,0.35) 55%, transparent 78%),
+                radial-gradient(circle at 50% 20%, rgba(230,220,255,0.6), rgba(138,92,255,0.45) 42%, rgba(42,20,96,0.75) 74%, rgba(13,5,36,0.92) 100%);
+            box-shadow:inset 0 0 54px rgba(113,50,245,0.55), inset 0 -34px 44px rgba(157,107,255,0.4), 0 0 0 5px rgba(113,50,245,0.22), 0 22px 44px rgba(0,0,0,0.6), 0 0 46px rgba(138,92,255,0.55); }
+        #shop-preview-canvas-wrap::before { content:''; position:absolute; left:50%; bottom:4.5%; width:74%; aspect-ratio:3.4; transform:translateX(-50%); border-radius:50%;
+            background:conic-gradient(from 0deg, transparent 0 12%, rgba(220,200,255,0.95) 18%, transparent 26% 52%, rgba(157,107,255,0.95) 60%, transparent 68% 100%);
+            -webkit-mask:radial-gradient(closest-side, transparent 68%, #000 72%, #000 92%, transparent 97%); mask:radial-gradient(closest-side, transparent 68%, #000 72%, #000 92%, transparent 97%);
+            animation:shopRingSpin 5s linear infinite; pointer-events:none; z-index:2; }
+        @keyframes shopRingSpin { to { transform:translateX(-50%) rotate(360deg); } }
+        #shop-preview-canvas-wrap::after { left:16%; right:16%; bottom:5%; height:34px; background:radial-gradient(ellipse at center, rgba(240,230,255,0.75), rgba(157,107,255,0.4) 52%, transparent 76%); z-index:1; }
+        #shop-preview-canvas-wrap canvas { position:relative; z-index:3; }
+        .shop-char-arrow { width:52px; height:52px; border-radius:50%; font-size:24px; font-weight:900; color:#fff;
+            background:linear-gradient(180deg,#c9a8ff,#8a5cff 48%,#5b21d6); border:3px solid #e6dcff;
+            box-shadow:0 6px 0 #2c0f66, 0 12px 24px rgba(113,50,245,0.55), inset 0 2px 0 rgba(255,255,255,0.65); }
+        .shop-char-arrow:active { transform:translateY(4px) scale(0.96); box-shadow:0 2px 0 #2c0f66; }
+        #shop-preview-name { font-size:44px; letter-spacing:3px; margin-top:12px; transform:rotate(-2deg);
+            background:linear-gradient(180deg,#ffffff 0%,#efe6ff 40%,#c9a8ff 70%,#8a5cff 100%); -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent;
+            filter:drop-shadow(0 3px 0 #2a1a5e) drop-shadow(0 8px 14px rgba(0,0,0,0.6)); }
+        #shop-preview-hint { font-size:12.5px; font-weight:700; color:rgba(230,220,255,0.85); }
+        .shop-particles { position:absolute; inset:0; overflow:hidden; pointer-events:none; z-index:4; }
+        .shop-particles i { position:absolute; bottom:-8%; border-radius:60% 60% 60% 60% / 80% 80% 45% 45%; background:radial-gradient(circle at 35% 30%, #fff, #c9a8ff 45%, #7132F5); opacity:0; animation:shopFloatUp linear infinite; }
+        @keyframes shopFloatUp { 0%{transform:translateY(0) rotate(-6deg);opacity:0} 12%{opacity:0.9} 82%{opacity:0.75} 100%{transform:translateY(-380px) rotate(10deg);opacity:0} }
+        #shop-tryon-bar { max-width:308px; border-radius:18px; border:3px dashed rgba(255,209,102,0.85); background:linear-gradient(165deg, rgba(255,183,0,0.28), rgba(75,31,168,0.6)); box-shadow:0 0 26px rgba(255,183,0,0.35), inset 0 2px 0 rgba(255,255,255,0.25); }
+        /* Tabs */
+        #shop-main { padding:16px 18px 12px; }
+        #shop-tabs { gap:10px; margin-bottom:14px; }
+        .shop-tab { display:flex; align-items:center; gap:7px; font-size:19px; letter-spacing:1px; padding:9px 20px; border-radius:999px; border:3px solid rgba(157,107,255,0.5);
+            background:linear-gradient(180deg, rgba(75,31,168,0.75), rgba(28,13,66,0.85)); color:rgba(230,220,255,0.85);
+            box-shadow:0 5px 0 rgba(16,6,40,0.85), inset 0 2px 0 rgba(255,255,255,0.22); transition:transform .15s, box-shadow .15s, background .15s; }
+        .shop-tab .tab-ico { font-size:17px; filter:drop-shadow(0 2px 3px rgba(0,0,0,0.5)); }
+        .shop-tab.active { transform:scale(1.09) rotate(-1.5deg); color:#fff; border-color:#efe6ff;
+            background:linear-gradient(180deg,#e0ccff,#9d6bff 42%,#7132F5 72%,#4b1fa8);
+            box-shadow:0 6px 0 #2c0f66, 0 0 26px rgba(157,107,255,0.9), inset 0 2px 0 rgba(255,255,255,0.7); }
+        /* Item cards — big 3D render, rarity frame */
+        #shop-grid { grid-template-columns:repeat(auto-fill, minmax(168px, 1fr)); gap:14px; }
+        .shop-item-card { border-radius:22px; padding:14px 10px 12px; border:3px solid; overflow:hidden; isolation:isolate;
+            box-shadow:inset 0 2px 0 rgba(255,255,255,0.28), inset 0 -18px 28px rgba(5,2,18,0.45), 0 14px 26px rgba(0,0,0,0.5); }
+        .shop-item-card::before { height:52%; background:linear-gradient(180deg, rgba(255,255,255,0.2), transparent); z-index:3; }
+        .shop-item-card::after { content:''; position:absolute; top:-30%; bottom:-30%; left:-70%; width:45%; z-index:4; pointer-events:none;
+            background:linear-gradient(100deg, transparent, rgba(255,255,255,0.4), transparent); transform:skewX(-18deg); transition:left .55s ease; }
+        .shop-item-card:hover::after, .shop-item-card:active::after { left:130%; }
+        .shop-item-card:hover { transform:translateY(-4px) scale(1.02); }
+        .rarity-card-common { border-color:#cfd6e4; background:radial-gradient(circle at 50% 34%, rgba(230,236,248,0.5), rgba(120,128,152,0.32) 52%, rgba(24,20,44,0.92) 88%), linear-gradient(165deg,#4a4560,#17122e); box-shadow:inset 0 2px 0 rgba(255,255,255,0.4), 0 0 16px rgba(207,214,228,0.35), 0 14px 26px rgba(0,0,0,0.5); }
+        .rarity-card-rare { border-color:#4dd8ff; background:radial-gradient(circle at 50% 34%, rgba(120,220,255,0.62), rgba(25,140,255,0.4) 52%, rgba(10,16,54,0.94) 88%), linear-gradient(165deg,#123a7e,#0a1036); box-shadow:inset 0 2px 0 rgba(255,255,255,0.45), 0 0 24px rgba(64,200,255,0.65), 0 14px 26px rgba(0,0,0,0.5); }
+        .rarity-card-epic { border-color:#ffd94d; background:radial-gradient(circle at 50% 32%, rgba(255,230,150,0.72), rgba(255,150,0,0.42) 46%, rgba(113,50,245,0.5) 72%, rgba(26,8,54,0.95) 92%), linear-gradient(165deg,#6e4400,#1c0f42); animation:shopEpicGlow 1.8s ease-in-out infinite; }
+        @keyframes shopEpicGlow { 0%,100%{box-shadow:inset 0 2px 0 rgba(255,255,255,0.5), 0 0 22px rgba(255,194,31,0.65), 0 0 40px rgba(113,50,245,0.45), 0 14px 26px rgba(0,0,0,0.5)} 50%{box-shadow:inset 0 2px 0 rgba(255,255,255,0.65), 0 0 36px rgba(255,194,31,0.95), 0 0 58px rgba(157,107,255,0.7), 0 14px 26px rgba(0,0,0,0.5)} }
+        .shop-item-card.trying { border-color:#fff; animation:shopTryingPulse .8s ease-in-out infinite; }
+        @keyframes shopTryingPulse { 0%,100%{transform:scale(1.03); box-shadow:0 0 0 3px rgba(255,209,102,0.9), 0 0 34px rgba(255,209,102,0.85)} 50%{transform:scale(1.065); box-shadow:0 0 0 5px rgba(255,209,102,0.55), 0 0 52px rgba(255,209,102,1)} }
+        .shop-item-card.equipped { border-color:#5fe3b3; box-shadow:inset 0 2px 0 rgba(255,255,255,0.4), 0 0 26px rgba(47,191,143,0.75), 0 14px 26px rgba(0,0,0,0.5); }
+        .rarity-badge { top:9px; left:-4px; z-index:6; font-size:10.5px; padding:3px 10px 3px 12px; border-radius:4px 999px 999px 4px; transform:rotate(-7deg); border:2px solid rgba(255,255,255,0.75); box-shadow:0 4px 10px rgba(0,0,0,0.45); }
+        .equipped-tag, .trying-tag { top:9px; right:8px; z-index:6; font-size:10px; padding:3px 9px; border-radius:999px; border:2px solid rgba(255,255,255,0.8); box-shadow:0 4px 10px rgba(0,0,0,0.45); }
+        .equipped-tag { background:linear-gradient(180deg,#5fe3b3,#1d9e74); }
+        .trying-tag { background:linear-gradient(180deg,#ffe9a8,#ffc21f); }
+        .shop-item-icon { width:100%; height:auto; aspect-ratio:1/0.92; margin:8px 0 2px; background:none; border:none; box-shadow:none; border-radius:0; position:relative; z-index:2; }
+        .shop-item-3d { width:100%; height:100%; display:block; filter:drop-shadow(0 14px 14px rgba(5,2,18,0.55)); animation:shopItemBob 2.6s ease-in-out infinite; }
+        @keyframes shopItemBob { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-5px)} }
+        .shop-item-name { position:relative; z-index:5; font-size:20px; letter-spacing:0.8px; min-height:23px; margin-bottom:2px;
+            text-shadow:-2px 0 0 #1c0b45, 2px 0 0 #1c0b45, 0 -2px 0 #1c0b45, 0 2px 0 #1c0b45, 0 5px 8px rgba(0,0,0,0.65); }
+        .shop-item-desc { position:relative; z-index:5; font-size:11px; color:rgba(240,234,255,0.88); min-height:27px; text-shadow:0 1px 3px rgba(0,0,0,0.7); }
+        .shop-item-price { position:relative; z-index:5; font-family:'Bangers',cursive; font-size:19px; letter-spacing:1px; gap:5px; margin-bottom:9px; padding:3px 16px;
+            background:linear-gradient(180deg,#ffe9a8,#ffc21f 58%,#e08a00); border:2.5px solid #fff3cf; color:#4a2c00;
+            box-shadow:0 4px 0 #8a5200, inset 0 2px 0 rgba(255,255,255,0.8); }
+        .shop-item-price svg { width:16px; height:16px; }
+        .shop-item-price.cant-afford { background:linear-gradient(180deg, rgba(90,84,112,0.9), rgba(52,46,74,0.95)); border-color:rgba(255,154,154,0.8); color:#ff9a9a; box-shadow:0 4px 0 rgba(16,6,40,0.9); }
+        .shop-item-price .free-tag { color:#0b6e4d; }
+        .shop-item-btn { position:relative; z-index:5; border-radius:14px; padding:10px 0; font-size:18px; letter-spacing:1.5px; border:2.5px solid rgba(255,255,255,0.55); }
+        .shop-item-btn.buy { background:linear-gradient(180deg,#d3baff,#8a5cff 42%,#7132F5 70%,#4b1fa8); box-shadow:0 5px 0 #2c0f66, 0 10px 20px rgba(113,50,245,0.55), inset 0 2px 0 rgba(255,255,255,0.65); }
+        .shop-item-btn.buy:disabled { background:linear-gradient(180deg,#6b6484,#45405c); color:rgba(255,255,255,0.75); box-shadow:0 5px 0 #241d3a; }
+        .shop-item-btn.equip { background:linear-gradient(180deg,#8ff0c8,#2fbf8f 55%,#14755a); box-shadow:0 5px 0 #0b4a38, 0 10px 20px rgba(47,191,143,0.5), inset 0 2px 0 rgba(255,255,255,0.6); }
+        .shop-item-btn.unequip { background:linear-gradient(180deg, rgba(255,154,154,0.85), rgba(196,30,50,0.85)); box-shadow:0 5px 0 #6e0d1e, inset 0 2px 0 rgba(255,255,255,0.5); }
+        @media (max-width: 760px) {
+            #shop-header { padding:8px 10px; }
+            #shop-title { font-size:27px; } .shop-drop-ico { width:27px; height:27px; }
+            #shop-balance { padding:3px 12px 3px 7px; } #shop-balance .coin-amt { font-size:20px; } #shop-balance .coin-ico svg { width:20px; height:20px; }
+            #shop-close { width:38px; height:38px; }
+            #shop-preview { width:100%; padding:10px 8px 6px; border-right:none; border-bottom:2px solid rgba(157,107,255,0.35); }
+            #shop-preview-canvas-wrap { width:min(58vw, 228px); height:min(35vh, 292px); }
+            .shop-char-arrow { width:46px; height:46px; }
+            #shop-preview-name { font-size:34px; margin-top:7px; }
+            #shop-preview-hint { display:none; }
+            #shop-tryon-bar { max-width:340px; margin-top:7px; padding:8px 10px; }
+            #shop-main { padding:10px 10px 8px; }
+            #shop-tabs { gap:7px; margin-bottom:10px; padding:2px 2px 6px; }
+            .shop-tab { font-size:16px; padding:7px 15px; } .shop-tab .tab-ico { font-size:14px; }
+            #shop-grid { grid-template-columns:repeat(3, 1fr); gap:9px; }
+            .shop-item-card { border-radius:17px; padding:10px 6px 9px; border-width:2.5px; }
+            .shop-item-icon { margin-top:6px; }
+            .shop-item-name { font-size:14.5px; min-height:17px; letter-spacing:0.4px; }
+            .shop-item-desc { display:none; }
+            .shop-item-price { font-size:15px; padding:2px 11px; margin-bottom:7px; } .shop-item-price svg { width:13px; height:13px; }
+            .shop-item-btn { font-size:14.5px; padding:8px 0; border-radius:11px; letter-spacing:0.8px; }
+            .rarity-badge { font-size:8.5px; padding:2px 8px 2px 10px; top:7px; }
+            .equipped-tag, .trying-tag { font-size:8.5px; top:7px; right:6px; padding:2px 7px; }
+        }
     </style>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 </head>
@@ -473,14 +595,14 @@
 <div id="shop-screen">
     <div id="shop-header">
         <div id="shop-title"><svg class="shop-drop-ico" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="shopdrop" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c9a8ff"/><stop offset=".55" stop-color="#7132F5"/><stop offset="1" stop-color="#3b1478"/></linearGradient></defs><path d="M32 3 C40 19 49 28 49 40 a17 17 0 1 1 -34 0 C15 28 24 19 32 3z" fill="url(#shopdrop)" stroke="#e6dcff" stroke-width="2.5"/><ellipse cx="24" cy="41" rx="4" ry="7.5" fill="#fff" opacity=".8" transform="rotate(-18 24 41)"/></svg><span>INK SHOP</span></div>
-        <div id="shop-balance"><span class="coin-ico">&#x1F4A7;</span><span class="coin-amt" id="shop-coin-amt">0</span><span class="coin-lbl">DROPS</span></div>
+        <div id="shop-balance"><span class="coin-ico"><svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="balDrop" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c9a8ff"/><stop offset=".55" stop-color="#7132F5"/><stop offset="1" stop-color="#3b1478"/></linearGradient></defs><path d="M32 3 C40 19 49 28 49 40 a17 17 0 1 1 -34 0 C15 28 24 19 32 3z" fill="url(#balDrop)" stroke="#e6dcff" stroke-width="3"/><ellipse cx="24" cy="41" rx="4" ry="7.5" fill="#fff" opacity=".85" transform="rotate(-18 24 41)"/></svg></span><span class="coin-amt" id="shop-coin-amt">0</span><span class="coin-lbl">DROPS</span></div>
         <button id="shop-close" aria-label="Close shop">&#x2715;</button>
     </div>
     <div id="shop-body">
         <div id="shop-preview">
             <div id="shop-preview-stage">
                 <button class="shop-char-arrow" id="shop-char-prev" aria-label="Previous character">&#x276E;</button>
-                <div id="shop-preview-canvas-wrap"></div>
+                <div id="shop-preview-canvas-wrap"><div class="shop-particles" aria-hidden="true"><i style="left:8%;width:9px;height:12px;animation-duration:5.2s;animation-delay:0s"></i><i style="left:18%;width:6px;height:8px;animation-duration:4.4s;animation-delay:1.3s"></i><i style="left:82%;width:8px;height:10px;animation-duration:5.8s;animation-delay:0.6s"></i><i style="left:90%;width:5px;height:6px;animation-duration:4.1s;animation-delay:2.0s"></i><i style="left:70%;width:6px;height:8px;animation-duration:4.9s;animation-delay:2.8s"></i><i style="left:28%;width:5px;height:6px;animation-duration:5.5s;animation-delay:3.4s"></i><i style="left:55%;width:7px;height:9px;animation-duration:4.6s;animation-delay:1.8s"></i></div></div>
                 <button class="shop-char-arrow" id="shop-char-next" aria-label="Next character">&#x276F;</button>
             </div>
             <div id="shop-preview-name">Jake</div>
@@ -3935,11 +4057,11 @@ const game = new SubwaySurfers3D();
     if (typeof THREE === 'undefined') return;
 
     const CATEGORIES = [
-        { id: 'hats',      label: 'Hats',     slot: 'hat' },
-        { id: 'shirts',    label: 'Shirts',   slot: 'shirt' },
-        { id: 'shoes',     label: 'Shoes',    slot: 'shoes' },
-        { id: 'gloves',    label: 'Gloves',   slot: 'gloves' },
-        { id: 'necklaces', label: 'Necklace', slot: 'necklace' }
+        { id: 'hats',      label: 'Hats',     slot: 'hat',      icon: '🧢' },
+        { id: 'shirts',    label: 'Shirts',   slot: 'shirt',    icon: '👕' },
+        { id: 'shoes',     label: 'Shoes',    slot: 'shoes',    icon: '👟' },
+        { id: 'gloves',    label: 'Gloves',   slot: 'gloves',   icon: '🧤' },
+        { id: 'necklaces', label: 'Necklace', slot: 'necklace', icon: '📿' }
     ];
     const SLOT_LABEL = { hat: 'Hat', shirt: 'Shirt', shoes: 'Shoes', gloves: 'Gloves', necklace: 'Necklace' };
     const CHAR_LIST = [
@@ -4106,7 +4228,14 @@ const game = new SubwaySurfers3D();
     //  hands x≈±0.45 y≈1.10, shoes x≈±0.145 y≈0.08, front = +z.
     //  Preview uses them as-is; gameplay re-anchors per body part.
     // ──────────────────────────────────────────────────────────
-    const mat = (color, opts) => new THREE.MeshStandardMaterial(Object.assign({ color: color, roughness: 0.55, metalness: 0.08 }, opts || {}));
+    // Hex colors are authored in sRGB; renderer outputs sRGB, so convert
+    // solid colors to linear or they wash out pale (textures already sRGB).
+    const mat = (color, opts) => {
+        const o = Object.assign({ roughness: 0.55, metalness: 0.08 }, opts || {});
+        o.color = new THREE.Color(color).convertSRGBToLinear();
+        if (o.emissive !== undefined) o.emissive = new THREE.Color(o.emissive).convertSRGBToLinear();
+        return new THREE.MeshStandardMaterial(o);
+    };
     const box = (w, h, d, m, x, y, z) => {
         const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m);
         mesh.position.set(x || 0, y || 0, z || 0);
@@ -4140,7 +4269,7 @@ const game = new SubwaySurfers3D();
             const d = dropletMesh(0.07, item.accent, true); d.position.set(0, 2.46, 0.28); d.scale.z = 0.35; grp.add(d);
         } else if (item.style === 'visor') {
             grp.add(box(0.52, 0.09, 0.52, mat(item.accent), 0, 2.3, 0));
-            const shield = box(0.46, 0.2, 0.035, new THREE.MeshStandardMaterial({ color: item.color, transparent: true, opacity: 0.72, emissive: item.color, emissiveIntensity: 0.5, roughness: 0.15, metalness: 0.3 }), 0, 2.12, 0.25);
+            const shield = box(0.46, 0.2, 0.035, new THREE.MeshStandardMaterial({ color: new THREE.Color(item.color).convertSRGBToLinear(), transparent: true, opacity: 0.72, emissive: new THREE.Color(item.color).convertSRGBToLinear(), emissiveIntensity: 0.5, roughness: 0.15, metalness: 0.3 }), 0, 2.12, 0.25);
             shield.rotation.x = 0.08; grp.add(shield);
             [-1, 1].forEach(s => grp.add(box(0.04, 0.16, 0.3, mat(item.accent), s * 0.25, 2.18, 0.08)));
         } else if (item.style === 'crown') {
@@ -4445,14 +4574,15 @@ const game = new SubwaySurfers3D();
         previewCamera.position.set(0, 1.52, 4.15);
         previewCamera.lookAt(0, 1.28, 0);
         previewRenderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+        previewRenderer.setClearColor(0x000000, 0);
         previewRenderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
         previewRenderer.outputEncoding = THREE.sRGBEncoding;
         previewRenderer.toneMapping = THREE.ACESFilmicToneMapping;
         previewRenderer.toneMappingExposure = 1.15;
-        wrap.innerHTML = '';
+        const oldCv = wrap.querySelector('canvas'); if (oldCv) oldCv.remove();
         wrap.appendChild(previewRenderer.domElement);
-        previewScene.add(new THREE.AmbientLight(0xffffff, 0.85));
-        const dir = new THREE.DirectionalLight(0xffffff, 1.05);
+        previewScene.add(new THREE.AmbientLight(0xffffff, 0.6));
+        const dir = new THREE.DirectionalLight(0xffffff, 0.88);
         dir.position.set(3, 5, 5); previewScene.add(dir);
         const rim = new THREE.DirectionalLight(0x9d6bff, 0.65);
         rim.position.set(-3, 2.5, -3); previewScene.add(rim);
@@ -4487,6 +4617,87 @@ const game = new SubwaySurfers3D();
         if (previewRenderer) previewRenderer.render(previewScene, previewCamera);
     }
 
+
+    // ──────────────────────────────────────────────────────────
+    //  ITEM CARD RENDERS — real 3D snapshot of each item model,
+    //  shot with the SAME preview renderer (no extra WebGL
+    //  context), cached as an offscreen 2D canvas per item.
+    // ──────────────────────────────────────────────────────────
+    const itemShotCache = {};
+    let shotScene = null, shotCamera = null;
+    function buildItemModel(item) {
+        const grp = new THREE.Group();
+        const slot = slotOf(item);
+        if (slot === 'hat') grp.add(buildHat(item));
+        else if (slot === 'shirt') grp.add(buildShirt(item));
+        else if (slot === 'necklace') grp.add(buildNecklace(item));
+        else if (slot === 'shoes') [-1, 1].forEach(sd => { const sh = buildShoe(item, sd); sh.position.set(sd * 0.2, 0.12, sd * 0.05); sh.rotation.y = sd * 0.16; grp.add(sh); });
+        else if (slot === 'gloves') [-1, 1].forEach(sd => { const gl = buildGlove(item); gl.position.set(sd * 0.22, 1.1, 0); gl.rotation.z = sd * -0.22; gl.rotation.y = sd * 0.3; grp.add(gl); });
+        // Center + normalize to a consistent hero size.
+        const bb = new THREE.Box3().setFromObject(grp);
+        const center = bb.getCenter(new THREE.Vector3());
+        const size = bb.getSize(new THREE.Vector3());
+        const inner = new THREE.Group();
+        grp.position.set(-center.x, -center.y, -center.z);
+        inner.add(grp);
+        const scale = 1.98 / Math.max(size.x, size.y, size.z, 0.001);
+        inner.scale.setScalar(scale);
+        inner.rotation.y = 0.52;
+        inner.rotation.x = 0.1;
+        const outer = new THREE.Group();
+        outer.add(inner);
+        // Soft contact shadow + rarity glow disc under the item.
+        const glowCol = item.rarity === 'epic' ? 0xffc21f : item.rarity === 'rare' ? 0x40c8ff : 0xc9a8ff;
+        const disc = new THREE.Mesh(new THREE.CircleGeometry(0.92, 30),
+            new THREE.MeshBasicMaterial({ color: new THREE.Color(glowCol).convertSRGBToLinear(), transparent: true, opacity: 0.3 }));
+        disc.rotation.x = -Math.PI / 2; disc.position.y = -0.9; disc.scale.y = 0.42;
+        outer.add(disc);
+        const shadow = new THREE.Mesh(new THREE.CircleGeometry(0.68, 30),
+            new THREE.MeshBasicMaterial({ color: 0x05020f, transparent: true, opacity: 0.42 }));
+        shadow.rotation.x = -Math.PI / 2; shadow.position.y = -0.89; shadow.scale.y = 0.4;
+        outer.add(shadow);
+        return outer;
+    }
+    function setupShotScene() {
+        shotScene = new THREE.Scene();
+        shotCamera = new THREE.PerspectiveCamera(34, 300 / 276, 0.1, 50);
+        shotCamera.position.set(0, 0.5, 3.85);
+        shotCamera.lookAt(0, -0.05, 0);
+        shotScene.add(new THREE.AmbientLight(0xffffff, 0.5));
+        const key = new THREE.DirectionalLight(0xffffff, 0.82); key.position.set(2.5, 4, 4); shotScene.add(key);
+        const rim = new THREE.DirectionalLight(0x9d6bff, 0.55); rim.position.set(-3, 2, -2.5); shotScene.add(rim);
+        const fill = new THREE.PointLight(0xc9a8ff, 0.28, 12); fill.position.set(0, -1.2, 3); shotScene.add(fill);
+    }
+    function itemSnapshot(item) {
+        if (itemShotCache[item.id]) return itemShotCache[item.id];
+        if (!previewRenderer) return null;
+        if (!shotScene) setupShotScene();
+        const model = buildItemModel(item);
+        shotScene.add(model);
+        const prevRatio = previewRenderer.getPixelRatio();
+        previewRenderer.setPixelRatio(1);
+        previewRenderer.setSize(300, 276, false);
+        previewRenderer.render(shotScene, shotCamera);
+        const cv = document.createElement('canvas');
+        cv.width = 300; cv.height = 276;
+        cv.getContext('2d').drawImage(previewRenderer.domElement, 0, 0, 300, 276);
+        shotScene.remove(model);
+        previewRenderer.setPixelRatio(prevRatio);
+        fitPreview();
+        itemShotCache[item.id] = cv;
+        return cv;
+    }
+    function paintItemSnapshots() {
+        shopGrid.querySelectorAll('canvas.shop-item-3d').forEach(cv => {
+            const item = itemById(cv.getAttribute('data-item'));
+            if (!item) return;
+            const shot = itemSnapshot(item);
+            const ctx = cv.getContext('2d');
+            ctx.clearRect(0, 0, cv.width, cv.height);
+            if (shot) ctx.drawImage(shot, 0, 0);
+        });
+    }
+
     // ──────────────────────────────────────────────────────────
     //  SHOP UI
     // ──────────────────────────────────────────────────────────
@@ -4514,7 +4725,7 @@ const game = new SubwaySurfers3D();
         CATEGORIES.forEach(cat => {
             const tab = document.createElement('div');
             tab.className = 'shop-tab' + (activeCat === cat.id ? ' active' : '');
-            tab.textContent = cat.label;
+            tab.innerHTML = '<span class="tab-ico">' + cat.icon + '</span>' + cat.label;
             tab.addEventListener('click', () => { activeCat = cat.id; buildCatTabs(); renderGrid(); });
             shopTabsEl.appendChild(tab);
         });
@@ -4542,11 +4753,11 @@ const game = new SubwaySurfers3D();
             card.innerHTML =
                 '<div class="rarity-badge rarity-' + item.rarity + '">' + RARITY_LABEL[item.rarity] + '</div>' +
                 (isTrying ? '<div class="trying-tag">TRYING</div>' : isEquipped ? '<div class="equipped-tag">WORN</div>' : '') +
-                '<div class="shop-item-icon">' + iconSVG(item) + '</div>' +
+                '<div class="shop-item-icon"><canvas class="shop-item-3d" width="300" height="276" data-item="' + item.id + '"></canvas></div>' +
                 '<div class="shop-item-name">' + item.name + '</div>' +
                 '<div class="shop-item-desc">' + item.desc + '</div>' +
                 '<div class="shop-item-price' + (!own && !afford ? ' cant-afford' : '') + '">' +
-                    (own ? '<span class="free-tag">OWNED</span>' : '💧 ' + item.price) + '</div>';
+                    (own ? '<span class="free-tag">OWNED</span>' : '<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 3 C40 19 49 28 49 40 a17 17 0 1 1 -34 0 C15 28 24 19 32 3z" fill="#7132F5" stroke="#e6dcff" stroke-width="4"/><ellipse cx="24" cy="41" rx="4" ry="7.5" fill="#fff" opacity=".85" transform="rotate(-18 24 41)"/></svg>' + item.price) + '</div>';
             const btn = document.createElement('button');
             if (!own) {
                 btn.className = 'shop-item-btn buy';
@@ -4566,6 +4777,7 @@ const game = new SubwaySurfers3D();
             card.addEventListener('click', () => toggleTryOn(item));
             shopGrid.appendChild(card);
         });
+        paintItemSnapshots();
         renderTryOnBar();
     }
 
