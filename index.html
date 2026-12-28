@@ -48,7 +48,7 @@
         .btn-play { background: linear-gradient(180deg, #b79cff 0%, #7132F5 48%, #4b1fa8 100%); --btn-shade: #2a1a5e; } .btn-play:hover { filter: brightness(1.06); }
         .btn-characters { background: linear-gradient(180deg, #5e3fa8 0%, #3d2a7a 55%, #2a1a5e 100%); --btn-shade: #140a33; } .btn-characters:hover { filter: brightness(1.06); }
         .btn-shop { background: linear-gradient(180deg, #FFE28A 0%, #FFC233 45%, #F5A300 100%); color: #4a2f00; text-shadow: 0 1px 0 rgba(255,255,255,0.4); --btn-shade: #A66B00; } .btn-shop:hover { filter: brightness(1.06); }
-        .character-select { display: flex; gap: 16px; margin: 22px 0; }
+        .character-select { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin: 16px 0; max-width: 560px; padding: 0 10px; }
         .char-card { width: 108px; height: 138px; background: linear-gradient(180deg, rgba(255,255,255,0.14), rgba(255,255,255,0.03) 40%, rgba(0,0,0,0.25));
             border-radius: 16px; border: 3px solid rgba(255,255,255,0.15); box-shadow: 0 6px 0 rgba(0,0,0,0.35), 0 10px 16px rgba(0,0,0,0.4), inset 0 2px 0 rgba(255,255,255,0.2);
             cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; padding-top: 10px; transition: all 0.2s; pointer-events: all; }
@@ -83,7 +83,7 @@
         .loading-spinner { width: 60px; height: 60px; border: 5px solid rgba(255,255,255,0.1); border-top-color: #FFD700; border-radius: 50%; animation: spin 1s linear infinite; }
         .loading-text { font-family: 'Bangers', cursive; font-size: 24px; color: #FFD700; margin-top: 20px; }
         @keyframes spin { to { transform: rotate(360deg); } }
-        @media (max-width: 600px) { .game-title { font-size: 48px; } .game-subtitle { font-size: 20px; } .btn { font-size: 22px; padding: 12px 35px; } .hud-item .value { font-size: 18px; } .score-value { font-size: 24px !important; } }
+        @media (max-width: 600px) { .char-card { width: 76px; height: 104px; padding-top: 6px; } .char-thumb { width: 64px; height: 70px; } .char-name { font-size: 13px; margin-bottom: 5px; } .character-select { gap: 8px; margin: 10px 0; max-width: 360px; } .ink-badge { margin-bottom: 12px; } .game-title { font-size: 48px; } .game-subtitle { font-size: 20px; } .btn { font-size: 22px; padding: 12px 35px; } .hud-item .value { font-size: 18px; } .score-value { font-size: 24px !important; } }
 
         /* ════════════ SHOP SYSTEM STYLES ════════════ */
         #shop-screen { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: linear-gradient(160deg,#1a1a2e 0%,#22223a 100%); display: none; flex-direction: column; z-index: 150; pointer-events: all; }
@@ -290,6 +290,10 @@
         <div class="char-card" data-char="tricky"><div class="char-thumb" id="char-thumb-tricky"><div class="char-emoji">&#x1F380;</div></div><div class="char-name">Tricky</div></div>
         <div class="char-card" data-char="fresh"><div class="char-thumb" id="char-thumb-fresh"><div class="char-emoji">&#x1F3A7;</div></div><div class="char-name">Fresh</div></div>
         <div class="char-card" data-char="yutani"><div class="char-thumb" id="char-thumb-yutani"><div class="char-emoji">&#x1F916;</div></div><div class="char-name">Yutani</div></div>
+        <div class="char-card" data-char="nova"><div class="char-thumb" id="char-thumb-nova"><div class="char-emoji">&#x1F680;</div></div><div class="char-name">Nova</div></div>
+        <div class="char-card" data-char="blaze"><div class="char-thumb" id="char-thumb-blaze"><div class="char-emoji">&#x1F525;</div></div><div class="char-name">Blaze</div></div>
+        <div class="char-card" data-char="miko"><div class="char-thumb" id="char-thumb-miko"><div class="char-emoji">&#x1F431;</div></div><div class="char-name">Miko</div></div>
+        <div class="char-card" data-char="ghost"><div class="char-thumb" id="char-thumb-ghost"><div class="char-emoji">&#x1F47B;</div></div><div class="char-name">Ghost</div></div>
     </div>
     <button class="btn btn-play" id="btn-play">&#x25B6; PLAY</button>
     <div><button class="btn btn-characters" id="btn-shop">&#x1F6D2; SHOP</button><button class="btn btn-shop" id="btn-daily">&#x1F4C5; DAILY</button></div>
@@ -470,7 +474,7 @@ function rsEyeMat(id, side) {
     return rsCached('eye_' + id + '_' + side, () => {
         const tex = rsCanvasTex(128, 160, (x, w, h) => {
             x.clearRect(0, 0, w, h);
-            if (id === 'yutani') {
+            if (id === 'yutani' || id === 'ghost') {
                 const g = x.createRadialGradient(64, 80, 4, 64, 80, 58);
                 g.addColorStop(0, '#ffffff'); g.addColorStop(0.35, '#cdb4ff');
                 g.addColorStop(0.75, '#7132F5'); g.addColorStop(1, 'rgba(59,20,120,0)');
@@ -486,7 +490,7 @@ function rsEyeMat(id, side) {
             x.save(); x.beginPath(); x.ellipse(64, 82, 52, 70, 0, 0, 7); x.clip();
             x.fillStyle = 'rgba(90,60,40,0.20)'; x.fillRect(0, 0, w, 34);
             // Iris: radial gradient, limbal ring, radial fibres
-            const irisCol = id === 'tricky' ? ['#7a3b12', '#b45f1d', '#e89b4a'] : id === 'fresh' ? ['#1c0f08', '#3a2010', '#6b4423'] : ['#2a1408', '#5a2d10', '#a05a24'];
+            const irisCol = id === 'tricky' ? ['#7a3b12', '#b45f1d', '#e89b4a'] : id === 'fresh' ? ['#1c0f08', '#3a2010', '#6b4423'] : id === 'nova' ? ['#2a0a5e', '#5b21d6', '#b79cff'] : id === 'blaze' ? ['#4a0d02', '#c33d0a', '#ff9a3c'] : id === 'miko' ? ['#5e1030', '#d64a8a', '#ffb3d4'] : ['#2a1408', '#5a2d10', '#a05a24'];
             const ig = x.createRadialGradient(64, 86, 4, 64, 86, 40);
             ig.addColorStop(0, irisCol[2]); ig.addColorStop(0.55, irisCol[1]); ig.addColorStop(0.92, irisCol[0]); ig.addColorStop(1, '#140a04');
             x.fillStyle = ig; x.beginPath(); x.arc(64, 86, 40, 0, 7); x.fill();
@@ -504,9 +508,9 @@ function rsEyeMat(id, side) {
             x.beginPath(); x.arc(82, 106, 6, 0, 7); x.fill();
             x.restore();
             // Upper lash line (+ flick lashes for Tricky)
-            x.strokeStyle = 'rgba(30,16,8,0.9)'; x.lineWidth = id === 'tricky' ? 9 : 6; x.lineCap = 'round';
+            x.strokeStyle = 'rgba(30,16,8,0.9)'; x.lineWidth = (id === 'tricky' || id === 'miko' || id === 'nova') ? 9 : 6; x.lineCap = 'round';
             x.beginPath(); x.ellipse(64, 82, 52, 70, 0, Math.PI * 1.12, Math.PI * 1.88); x.stroke();
-            if (id === 'tricky') {
+            if (id === 'tricky' || id === 'miko' || id === 'nova') {
                 x.lineWidth = 6;
                 for (let i = 0; i < 3; i++) {
                     const a = Math.PI * (1.72 + i * 0.1) * (side > 0 ? 1 : 1);
@@ -523,7 +527,7 @@ function rsMouthMat(id) {
     return rsCached('mouth_' + id, () => {
         const tex = rsCanvasTex(192, 96, (x, w, h) => {
             x.clearRect(0, 0, w, h);
-            if (id === 'yutani') {
+            if (id === 'yutani' || id === 'ghost') {
                 x.strokeStyle = '#cdb4ff'; x.lineWidth = 9; x.lineCap = 'round';
                 x.shadowColor = '#7132F5'; x.shadowBlur = 12;
                 x.beginPath(); x.arc(96, 18, 62, Math.PI * 0.18, Math.PI * 0.82); x.stroke();
@@ -551,7 +555,7 @@ function rsMouthMat(id) {
 }
 function rsBrowMat(id) {
     return rsCached('brow_' + id, () => {
-        const col = id === 'yutani' ? '#9d6bff' : id === 'tricky' ? '#3a2a1e' : id === 'fresh' ? '#171310' : '#4a2f1d';
+        const col = id === 'yutani' || id === 'ghost' ? '#9d6bff' : id === 'tricky' ? '#3a2a1e' : id === 'fresh' ? '#171310' : id === 'nova' ? '#5b21d6' : id === 'blaze' ? '#8a2408' : id === 'miko' ? '#c24a7e' : '#4a2f1d';
         const tex = rsCanvasTex(128, 40, (x, w, h) => {
             x.clearRect(0, 0, w, h);
             x.strokeStyle = col; x.lineCap = 'round';
@@ -615,6 +619,104 @@ function rsCapMat(hatColor, id) {
         return new THREE.MeshStandardMaterial({ map: tex, roughness: 0.72 });
     });
 }
+
+const RS_HAIR = { jake: 0x4a2f1d, tricky: 0x3a2a1e, fresh: 0x171310, yutani: 0x4a2f1d, nova: 0x7b3ff2, blaze: 0xff5a1f, miko: 0xff5fa8, ghost: 0xe8e6f0 };
+const RS_NEW_CHARS = ['nova', 'blaze', 'miko', 'ghost'];
+// Sculpted headwear for the four newer runners, shared by game / shop preview /
+// thumbnails so all three always match. add(mesh) attaches to the right parent,
+// headY is the head centre height in that parent's space, follow (optional) is
+// the in-game secondary-motion list.
+function rsNewCharHeadwear(id, colors, add, headY, follow) {
+    const hairMat = rsHairMat(RS_HAIR[id], id);
+    const M = (geo, mat, x, y, z) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, headY + y, z); m.castShadow = true; add(m); return m; };
+    const F = (obj, amp, phase, axis) => { if (follow) follow.push({ obj, base: obj.rotation[axis], amp, phase, axis }); };
+    if (id === 'nova') {
+        M(new THREE.BoxGeometry(0.49, 0.16, 0.45), hairMat, 0, 0.25, 0);
+        [-0.15, 0, 0.15].forEach((fx, i) => M(new THREE.BoxGeometry(0.15, 0.13 + (i % 2) * 0.05, 0.07), hairMat, fx, 0.15, 0.22));
+        [-1, 1].forEach(side => {
+            const lock = M(new THREE.BoxGeometry(0.1, 0.68, 0.32), hairMat, side * 0.265, -0.1, -0.04);
+            F(lock, 0.14, side > 0 ? 0.2 : 1.0, 'x');
+            const tip = M(new THREE.BoxGeometry(0.085, 0.22, 0.27), hairMat, side * 0.26, -0.5, -0.06);
+            F(tip, 0.22, side > 0 ? 0.55 : 1.35, 'x');
+        });
+        const back = M(new THREE.BoxGeometry(0.47, 0.72, 0.08), hairMat, 0, -0.13, -0.245);
+        F(back, 0.09, 0.7, 'x');
+        // Holographic visor across the forehead + side pods
+        const visorMat = new THREE.MeshStandardMaterial({ color: 0x7dd7ff, emissive: 0x4a9eff, emissiveIntensity: 0.65, transparent: true, opacity: 0.82, metalness: 0.4, roughness: 0.2 });
+        const visor = M(new THREE.BoxGeometry(0.5, 0.1, 0.05), visorMat, 0, 0.17, 0.235);
+        visor.rotation.x = -0.08;
+        [-1, 1].forEach(side => M(new THREE.BoxGeometry(0.06, 0.12, 0.2), visorMat, side * 0.26, 0.15, 0.1));
+        const star = M(new THREE.OctahedronGeometry(0.055),
+            new THREE.MeshStandardMaterial({ color: 0xffd700, emissive: 0xffaa00, emissiveIntensity: 0.7, metalness: 0.6, roughness: 0.3 }), 0.19, 0.33, 0.2);
+        F(star, 0.3, 0.4, 'z');
+    } else if (id === 'blaze') {
+        // Mohawk: five fins front-to-back, tallest in the middle
+        const heights = [0.3, 0.42, 0.48, 0.42, 0.3];
+        heights.forEach((hh, i) => {
+            const fin = M(new THREE.BoxGeometry(0.13, hh, 0.17), hairMat, 0, 0.2 + hh / 2, 0.17 - i * 0.085);
+            fin.rotation.x = (i - 2) * 0.07;
+            F(fin, 0.07, 0.3 + i * 0.22, 'x');
+        });
+        const bandMat = new THREE.MeshStandardMaterial({ color: 0x7132F5, emissive: 0x7132F5, emissiveIntensity: 0.35, roughness: 0.6 });
+        M(new THREE.BoxGeometry(0.49, 0.09, 0.45), bandMat, 0, 0.17, 0);
+        [-1, 1].forEach(side => M(new THREE.BoxGeometry(0.06, 0.18, 0.3), hairMat, side * 0.245, 0.02, -0.02));
+    } else if (id === 'miko') {
+        M(new THREE.BoxGeometry(0.49, 0.16, 0.45), hairMat, 0, 0.25, 0);
+        [-0.15, 0, 0.15].forEach((fx, i) => M(new THREE.BoxGeometry(0.15, 0.15 + (i % 2) * 0.04, 0.07), hairMat, fx, 0.15, 0.22));
+        const earMat = new THREE.MeshStandardMaterial({ color: 0x7132F5, emissive: 0x7132F5, emissiveIntensity: 0.3, roughness: 0.55 });
+        const innerMat = new THREE.MeshStandardMaterial({ color: 0xffa8cf, emissive: 0xff7fb8, emissiveIntensity: 0.35, roughness: 0.6 });
+        [-1, 1].forEach(side => {
+            const ear = M(new THREE.ConeGeometry(0.115, 0.24, 4), earMat, side * 0.17, 0.4, 0);
+            ear.rotation.y = Math.PI / 4; ear.rotation.z = side * -0.14;
+            F(ear, 0.12, side > 0 ? 0.3 : 1.1, 'z');
+            const inner = M(new THREE.ConeGeometry(0.06, 0.14, 4), innerMat, side * 0.17, 0.38, 0.055);
+            inner.rotation.y = Math.PI / 4; inner.rotation.z = side * -0.14;
+            // Twin tail: upper + tip, tied with a purple band
+            const tie = M(new THREE.BoxGeometry(0.13, 0.1, 0.13), earMat, side * 0.3, 0.22, -0.02);
+            const tail = M(new THREE.BoxGeometry(0.17, 0.52, 0.21), hairMat, side * 0.35, -0.08, -0.03);
+            tail.rotation.z = side * 0.13;
+            F(tail, 0.18, side > 0 ? 0.25 : 1.05, 'x');
+            const tip = M(new THREE.BoxGeometry(0.14, 0.3, 0.18), hairMat, side * 0.39, -0.46, -0.05);
+            tip.rotation.z = side * 0.18;
+            F(tip, 0.26, side > 0 ? 0.6 : 1.4, 'x');
+        });
+        const back = M(new THREE.BoxGeometry(0.47, 0.4, 0.08), hairMat, 0, 0.02, -0.245);
+        F(back, 0.08, 0.7, 'x');
+        // Small front bow
+        const bowMat = new THREE.MeshStandardMaterial({ color: 0x8b4dff, emissive: 0x7132F5, emissiveIntensity: 0.45, roughness: 0.5 });
+        const bow = new THREE.Group(); bow.position.set(0.16, headY + 0.2, 0.24); add(bow);
+        [-1, 1].forEach(side => {
+            const wing = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.07, 0.04), bowMat);
+            wing.position.set(side * 0.075, 0, 0); wing.rotation.z = side * 0.4; bow.add(wing);
+        });
+        const knot = new THREE.Mesh(new THREE.BoxGeometry(0.055, 0.055, 0.05),
+            new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0x9d6bff, emissiveIntensity: 0.4, roughness: 0.45 }));
+        bow.add(knot);
+        F(bow, 0.18, 0.5, 'z');
+    } else if (id === 'ghost') {
+        const hoodMat = rsHairMat(0xe8e6f0, 'ghosthood');
+        M(new THREE.BoxGeometry(0.55, 0.19, 0.51), hoodMat, 0, 0.28, -0.01);
+        [-1, 1].forEach(side => {
+            const sidePanel = M(new THREE.BoxGeometry(0.09, 0.58, 0.47), hoodMat, side * 0.275, -0.03, -0.01);
+            F(sidePanel, 0.08, side > 0 ? 0.3 : 1.1, 'x');
+        });
+        const back = M(new THREE.BoxGeometry(0.55, 0.66, 0.09), hoodMat, 0, -0.07, -0.26);
+        F(back, 0.1, 0.7, 'x');
+        const rim = M(new THREE.BoxGeometry(0.52, 0.09, 0.07), hoodMat, 0, 0.21, 0.23);
+        rim.rotation.x = 0.06;
+        // Purple scarf: wrap torus + flowing tail behind
+        const scarfMat = new THREE.MeshStandardMaterial({ color: 0x7132F5, emissive: 0x7132F5, emissiveIntensity: 0.4, roughness: 0.7 });
+        const wrap = M(new THREE.TorusGeometry(0.21, 0.075, 8, 18), scarfMat, 0, -0.35, 0.02);
+        wrap.rotation.x = Math.PI / 2;
+        const tail = M(new THREE.BoxGeometry(0.17, 0.55, 0.05), scarfMat, 0.19, -0.66, -0.24);
+        tail.rotation.x = 0.3; tail.rotation.z = -0.12;
+        F(tail, 0.34, 0.45, 'x');
+        const tailTip = M(new THREE.BoxGeometry(0.15, 0.2, 0.045), scarfMat, 0.23, -0.98, -0.33);
+        tailTip.rotation.x = 0.45;
+        F(tailTip, 0.44, 0.85, 'x');
+    }
+}
+
 const RS_MAT_CACHE = {};
 function rsCached(key, build) { if (!RS_MAT_CACHE[key]) RS_MAT_CACHE[key] = build(); return RS_MAT_CACHE[key]; }
 
@@ -622,7 +724,7 @@ function rsCached(key, build) { if (!RS_MAT_CACHE[key]) RS_MAT_CACHE[key] = buil
 function rsHeadMats(colors, id) {
     return rsCached('head_' + id, () => {
         const skin = colors.skin, robo = id === 'yutani';
-        const hair = id === 'tricky' ? 0x3a2a1e : id === 'fresh' ? 0x171310 : 0x4a2f1d;
+        const hair = RS_HAIR[id] || 0x4a2f1d;
         const strands = (x, w, y0, y1, col) => {
             x.strokeStyle = col; x.lineWidth = 3;
             for (let i = 0; i < 26; i++) {
@@ -655,6 +757,20 @@ function rsHeadMats(colors, id) {
                     cg.addColorStop(0, 'rgba(255,105,120,0.42)'); cg.addColorStop(1, 'rgba(255,105,120,0)');
                     x.fillStyle = cg; x.beginPath(); x.ellipse(cx, 258, 46, 27, 0, 0, 7); x.fill();
                 });
+                if (id === 'nova') { // tiny star on the cheek
+                    x.fillStyle = 'rgba(255,215,0,0.95)';
+                    x.save(); x.translate(318, 226); x.beginPath();
+                    for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, r = i % 2 ? 8 : 19; x[i ? 'lineTo' : 'moveTo'](Math.cos(a) * r, Math.sin(a) * r); }
+                    x.closePath(); x.fill(); x.restore();
+                }
+                if (id === 'miko') { // stronger kawaii blush + tiny fang-side dots
+                    [70, 314].forEach(cx => { x.fillStyle = 'rgba(255,120,170,0.5)'; x.beginPath(); x.ellipse(cx, 252, 40, 20, 0, 0, 7); x.fill(); });
+                }
+                if (id === 'ghost') { // shadow face: deepen everything except where eyes/mouth planes sit
+                    const sh = x.createRadialGradient(192, 200, 40, 192, 200, 260);
+                    sh.addColorStop(0, 'rgba(8,4,20,0.25)'); sh.addColorStop(1, 'rgba(8,4,20,0.72)');
+                    x.fillStyle = sh; x.fillRect(0, 0, w, h);
+                }
                 // Nose bridge highlight + nostril shadow, chin/jaw shading
                 x.fillStyle = 'rgba(255,255,255,0.16)';
                 x.beginPath(); x.ellipse(192, 208, 8, 26, 0, 0, 7); x.fill();
@@ -673,7 +789,7 @@ function rsHeadMats(colors, id) {
                 x.fillStyle = 'rgba(0,0,0,0.25)'; x.beginPath(); x.arc(128, 128, 34, 0, 7); x.fill();
                 x.fillStyle = 'rgba(157,107,255,0.85)'; x.beginPath(); x.arc(128, 128, 13, 0, 7); x.fill();
             } else {
-                const depth = id === 'tricky' ? 0.92 : 0.52;
+                const depth = (id === 'tricky' || id === 'nova' || id === 'miko') ? 0.92 : id === 'blaze' ? 0.34 : id === 'ghost' ? 1.0 : 0.52;
                 x.fillStyle = rsShade(hair, 1); x.fillRect(0, 0, w, h * depth);
                 x.beginPath(); x.ellipse(w / 2, h * depth, w / 2, 20, 0, 0, Math.PI); x.fill();
                 strands(x, w, 0, h * depth, 'rgba(0,0,0,0.65)');
@@ -696,7 +812,7 @@ function rsHeadMats(colors, id) {
                 x.strokeStyle = 'rgba(59,20,120,0.55)'; x.lineWidth = 3; x.strokeRect(16, 16, w - 32, h - 32);
                 x.fillStyle = 'rgba(157,107,255,0.75)'; x.fillRect(88, 60, 80, 12); x.fillRect(88, 92, 80, 12);
             } else {
-                const depth = id === 'tricky' ? 1.0 : 0.78;
+                const depth = (id === 'tricky' || id === 'nova' || id === 'miko' || id === 'ghost') ? 1.0 : id === 'blaze' ? 0.6 : 0.78;
                 x.fillStyle = rsShade(hair, 0.96); x.fillRect(0, 0, w, h * depth);
                 strands(x, w, 0, h * depth, 'rgba(0,0,0,0.7)');
                 strands(x, w, 0, h * depth * 0.85, 'rgba(255,220,180,0.45)');
@@ -770,6 +886,41 @@ function rsTorsoMats(colors, id, shirtOverride) {
             x.fillStyle = '#3b1478'; x.font = 'bold 29px Arial'; x.textAlign = 'center';
             x.fillText('INK', 69, 216);
             rsInkSplatter(x, w, h, 7, '#7132F5', h * 0.45, h * 0.95);
+            if (id === 'nova') { // holographic stripes + stars
+                const hg = x.createLinearGradient(0, 240, w, 340);
+                hg.addColorStop(0, 'rgba(125,215,255,0.85)'); hg.addColorStop(0.5, 'rgba(183,156,255,0.85)'); hg.addColorStop(1, 'rgba(255,140,220,0.85)');
+                x.fillStyle = hg; x.fillRect(0, 268, w, 16); x.fillRect(0, 296, w, 8);
+                x.fillStyle = 'rgba(255,255,255,0.95)';
+                [[300, 150], [268, 210], [330, 240]].forEach(p => { x.save(); x.translate(p[0], p[1]); x.beginPath();
+                    for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, r = i % 2 ? 6 : 15; x[i ? 'lineTo' : 'moveTo'](Math.cos(a) * r, Math.sin(a) * r); }
+                    x.closePath(); x.fill(); x.restore(); });
+            }
+            if (id === 'blaze') { // purple flames licking up from the hem
+                for (let i = 0; i < 9; i++) {
+                    const fx = 24 + i * 42, fh = 90 + (i % 3) * 55;
+                    const fg2 = x.createLinearGradient(0, h, 0, h - fh - 60);
+                    fg2.addColorStop(0, 'rgba(113,50,245,0.95)'); fg2.addColorStop(0.6, 'rgba(157,107,255,0.8)'); fg2.addColorStop(1, 'rgba(255,140,60,0.0)');
+                    x.fillStyle = fg2; x.beginPath();
+                    x.moveTo(fx - 20, h - 30); x.quadraticCurveTo(fx - 6, h - fh * 0.6, fx + 4, h - fh - 50);
+                    x.quadraticCurveTo(fx + 16, h - fh * 0.55, fx + 22, h - 30); x.closePath(); x.fill();
+                }
+            }
+            if (id === 'miko') { // paw prints + mini bow on the chest
+                x.fillStyle = 'rgba(255,127,184,0.9)';
+                [[292, 170], [318, 228]].forEach(p => {
+                    x.beginPath(); x.ellipse(p[0], p[1], 17, 14, 0, 0, 7); x.fill();
+                    [-20, -7, 7, 20].forEach(dx => { x.beginPath(); x.arc(p[0] + dx, p[1] - 22 - Math.abs(dx) * -0.2, 7, 0, 7); x.fill(); });
+                });
+            }
+            if (id === 'ghost') { // crescent moon + long ink drips
+                x.fillStyle = 'rgba(157,107,255,0.95)';
+                x.beginPath(); x.arc(300, 176, 34, 0, 7); x.fill();
+                x.fillStyle = rsShade(shirt, 1);
+                x.beginPath(); x.arc(318, 164, 30, 0, 7); x.fill();
+                x.strokeStyle = 'rgba(113,50,245,0.75)'; x.lineWidth = 7; x.lineCap = 'round';
+                [70, 130, 250, 320].forEach((dx, i) => { x.beginPath(); x.moveTo(dx, 320); x.lineTo(dx, 320 + 70 + i * 26); x.stroke();
+                    x.fillStyle = 'rgba(113,50,245,0.85)'; x.beginPath(); x.arc(dx, 326 + i * 26 + 64, 8, 0, 7); x.fill(); });
+            }
             // Kangaroo pocket
             x.fillStyle = rsShade(shirt, 0.88);
             x.beginPath(); x.moveTo(72, h - 162); x.lineTo(w - 72, h - 162); x.lineTo(w - 108, h - 40); x.lineTo(108, h - 40); x.closePath(); x.fill();
@@ -842,6 +993,14 @@ function rsLegMats(colors, id) {
             x.beginPath(); x.ellipse(w / 2, h * 0.52, 52, 46, 0, 0, 7); x.fill();
             // Ink splatter up the shin
             rsInkSplatter(x, w, h, 6, '#7132F5', h * 0.45, h * 0.95);
+            if (id === 'blaze') { // cargo pocket with flap + button
+                x.fillStyle = rsShade(pants, 0.86); x.fillRect(38, 190, w - 76, 92);
+                x.fillStyle = rsShade(pants, 0.74); x.fillRect(38, 190, w - 76, 30);
+                rsStitch(x, 44, 226, w - 44, 226, 'rgba(255,210,130,0.7)');
+                x.fillStyle = '#7132F5'; x.beginPath(); x.arc(w / 2, 205, 8, 0, 7); x.fill();
+            }
+            if (id === 'nova') { x.fillStyle = 'rgba(125,215,255,0.8)'; x.fillRect(0, 150, w, 10); x.fillRect(0, 168, w, 5); }
+            if (id === 'miko') { x.fillStyle = 'rgba(255,255,255,0.75)'; x.fillRect(0, h - 92, w, 12); x.fillStyle = 'rgba(255,127,184,0.85)'; x.fillRect(0, h - 78, w, 8); }
             // Cuff
             x.fillStyle = rsShade(pants, 0.8); x.fillRect(0, h - 46, w, 46);
             x.fillStyle = '#7132F5'; x.fillRect(0, h - 46, w, 9);
@@ -981,7 +1140,7 @@ class SubwaySurfers3D {
         this.isPlaying = false; this.isPaused = false; this.gameOver = false;
         this.score = 0; this.coins = 0; this.distance = 0; this.multiplier = 1;
         this.speed = 22; this.baseSpeed = 22; this.maxSpeed = 48;
-        this.character = null; this.selectedChar = 'jake';
+        this.character = null; this.selectedChar = (function () { try { const c = localStorage.getItem('surfens_char'); return ['jake','tricky','fresh','yutani','nova','blaze','miko','ghost'].indexOf(c) !== -1 ? c : 'jake'; } catch (e) { return 'jake'; } })();
         this.lane = 0; this.targetLane = 0;
         this.isJumping = false; this.isSliding = false; this.isOnTrain = false;
         this.hasJetpack = false; this.hasMagnet = false; this.hasMultiplier = false;
@@ -1180,11 +1339,15 @@ class SubwaySurfers3D {
             jake: { skin: 0xffccaa, shirt: 0xFF6B6B, pants: 0x3498db, shoes: 0xFFD700, hat: 0x7132F5 },
             tricky: { skin: 0xffccaa, shirt: 0xFF69B4, pants: 0x9b59b6, shoes: 0xffffff, hat: 0xff69b4 },
             fresh: { skin: 0x8B4513, shirt: 0x2ecc71, pants: 0x34495e, shoes: 0xFFD700, hat: 0x2a1a5e },
-            yutani: { skin: 0x00ff88, shirt: 0x2c3e50, pants: 0x1abc9c, shoes: 0x9d6bff, hat: 0x7132F5 }
+            yutani: { skin: 0x00ff88, shirt: 0x2c3e50, pants: 0x1abc9c, shoes: 0x9d6bff, hat: 0x7132F5 },
+            nova: { skin: 0xffccaa, shirt: 0x5b3df0, pants: 0x1e2a6e, shoes: 0x9d6bff, hat: 0x7dd7ff },
+            blaze: { skin: 0xd99a66, shirt: 0x1c1c22, pants: 0x4a4a3a, shoes: 0xff6b35, hat: 0x7132F5 },
+            miko: { skin: 0xffe0d6, shirt: 0xf3e5d8, pants: 0xb79cff, shoes: 0xff8fc7, hat: 0x7132F5 },
+            ghost: { skin: 0x2a2438, shirt: 0xe8e6f0, pants: 0x3a3550, shoes: 0x9d6bff, hat: 0xe8e6f0 }
         };
         const colors = charColors[this.selectedChar] || charColors.jake;
         const isRobo = this.selectedChar === 'yutani';
-        const hairColor = this.selectedChar === 'tricky' ? 0x3a2a1e : this.selectedChar === 'fresh' ? 0x171310 : 0x4a2f1d;
+        const hairColor = RS_HAIR[this.selectedChar] || 0x4a2f1d;
 
         this.upperBody = new THREE.Group();
         this.upperBody.position.y = 1.0;
@@ -1301,6 +1464,10 @@ class SubwaySurfers3D {
             antTip.position.set(0.14, 2.49, 0); U(antTip);
             this.charFollow.push({ obj: antStem, base: 0, amp: 0.14, phase: 0.6, axis: 'z' });
             this.charFollow.push({ obj: antTip, base: 0, amp: 0.2, phase: 0.95, axis: 'z' });
+        }
+
+        if (RS_NEW_CHARS.indexOf(this.selectedChar) !== -1) {
+            rsNewCharHeadwear(this.selectedChar, colors, (m) => U(m), 2.05, this.charFollow);
         }
 
         // ── Face: sclera + pupil + highlight eyes, brows, smile-arc mouth, nose.
@@ -2033,10 +2200,12 @@ class SubwaySurfers3D {
 
     setupUI() {
         document.querySelectorAll('.char-card').forEach(card => {
+            card.classList.toggle('selected', card.dataset.char === this.selectedChar);
             card.addEventListener('click', () => {
                 document.querySelectorAll('.char-card').forEach(c => c.classList.remove('selected'));
                 card.classList.add('selected');
                 this.selectedChar = card.dataset.char;
+                try { localStorage.setItem('surfens_char', this.selectedChar); } catch (e) {}
                 this.setupCharacter();
             });
         });
@@ -3609,7 +3778,11 @@ const game = new SubwaySurfers3D();
         { id: 'jake',   name: 'Jake' },
         { id: 'tricky', name: 'Tricky' },
         { id: 'fresh',  name: 'Fresh' },
-        { id: 'yutani', name: 'Yutani' }
+        { id: 'yutani', name: 'Yutani' },
+        { id: 'nova',   name: 'Nova' },
+        { id: 'blaze',  name: 'Blaze' },
+        { id: 'miko',   name: 'Miko' },
+        { id: 'ghost',  name: 'Ghost' }
     ];
 
     // Each item: id, cat, name, icon, rarity (common/rare/epic), price, plus render hints.
@@ -3921,7 +4094,11 @@ const game = new SubwaySurfers3D();
             jake: { skin: 0xffccaa, shirt: 0xFF6B6B, pants: 0x3498db, shoes: 0xFFD700, hat: 0x7132F5 },
             tricky: { skin: 0xffccaa, shirt: 0xFF69B4, pants: 0x9b59b6, shoes: 0xffffff, hat: 0xff69b4 },
             fresh: { skin: 0x8B4513, shirt: 0x2ecc71, pants: 0x34495e, shoes: 0xFFD700, hat: 0x2a1a5e },
-            yutani: { skin: 0x00ff88, shirt: 0x2c3e50, pants: 0x1abc9c, shoes: 0x9d6bff, hat: 0x7132F5 }
+            yutani: { skin: 0x00ff88, shirt: 0x2c3e50, pants: 0x1abc9c, shoes: 0x9d6bff, hat: 0x7132F5 },
+            nova: { skin: 0xffccaa, shirt: 0x5b3df0, pants: 0x1e2a6e, shoes: 0x9d6bff, hat: 0x7dd7ff },
+            blaze: { skin: 0xd99a66, shirt: 0x1c1c22, pants: 0x4a4a3a, shoes: 0xff6b35, hat: 0x7132F5 },
+            miko: { skin: 0xffe0d6, shirt: 0xf3e5d8, pants: 0xb79cff, shoes: 0xff8fc7, hat: 0x7132F5 },
+            ghost: { skin: 0x2a2438, shirt: 0xe8e6f0, pants: 0x3a3550, shoes: 0x9d6bff, hat: 0xe8e6f0 }
         };
         const colors = charColors[charId] || charColors.jake;
         const charEquip = equipped[charId] || {};
@@ -3963,7 +4140,7 @@ const game = new SubwaySurfers3D();
         mouthP.position.set(0, 1.855, 0.216); group.add(mouthP);
         // Default hair/cap when no hat item is equipped (matches in-game look)
         if (!hatItem) {
-            const hairMatP = rsHairMat(charId === 'tricky' ? 0x3a2a1e : charId === 'fresh' ? 0x171310 : 0x4a2f1d, charId);
+            const hairMatP = rsHairMat(RS_HAIR[charId] || 0x4a2f1d, charId);
             if (charId === 'jake' || charId === 'fresh') {
                 const capMatP = rsCapMat(colors.hat, charId);
                 const crown = new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.15, 0.48), capMatP);
@@ -4025,6 +4202,9 @@ const game = new SubwaySurfers3D();
                 const antTipP = new THREE.Mesh(new THREE.SphereGeometry(0.05, 10, 10), antMatP);
                 antTipP.position.set(0.14, 2.45, 0); group.add(antTipP);
             }
+        }
+        if (!hatItem && RS_NEW_CHARS.indexOf(charId) !== -1) {
+            rsNewCharHeadwear(charId, colors, (m) => group.add(m), 2.0, null);
         }
         if (charId === 'jake') {
             const packP = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.52, 0.2),
@@ -4327,7 +4507,7 @@ const game = new SubwaySurfers3D();
 
     if (typeof THREE === 'undefined') return; // safety net — keep emoji fallback if THREE failed to load
 
-    const CHAR_IDS = ['jake', 'tricky', 'fresh', 'yutani'];
+    const CHAR_IDS = ['jake', 'tricky', 'fresh', 'yutani', 'nova', 'blaze', 'miko', 'ghost'];
 
     // Same palette setupCharacter()/shop preview use, kept local so this module has zero
     // dependency on the shop module's internals (still loads fine even if shop is removed).
@@ -4335,7 +4515,11 @@ const game = new SubwaySurfers3D();
         jake:   { skin: 0xffccaa, shirt: 0xFF6B6B, pants: 0x3498db, shoes: 0xFFD700, hat: 0xe74c3c },
         tricky: { skin: 0xffccaa, shirt: 0xFF69B4, pants: 0x9b59b6, shoes: 0xffffff, hat: 0xff69b4 },
         fresh:  { skin: 0x8B4513, shirt: 0x2ecc71, pants: 0x34495e, shoes: 0xFFD700, hat: 0x000000 },
-        yutani: { skin: 0x00ff88, shirt: 0x2c3e50, pants: 0x1abc9c, shoes: 0x9d6bff, hat: 0x7132F5 }
+        yutani: { skin: 0x00ff88, shirt: 0x2c3e50, pants: 0x1abc9c, shoes: 0x9d6bff, hat: 0x7132F5 },
+        nova:   { skin: 0xffccaa, shirt: 0x5b3df0, pants: 0x1e2a6e, shoes: 0x9d6bff, hat: 0x7dd7ff },
+        blaze:  { skin: 0xd99a66, shirt: 0x1c1c22, pants: 0x4a4a3a, shoes: 0xff6b35, hat: 0x7132F5 },
+        miko:   { skin: 0xffe0d6, shirt: 0xf3e5d8, pants: 0xb79cff, shoes: 0xff8fc7, hat: 0x7132F5 },
+        ghost:  { skin: 0x2a2438, shirt: 0xe8e6f0, pants: 0x3a3550, shoes: 0x9d6bff, hat: 0xe8e6f0 }
     };
 
     // Read shop equips (if any) just for shirt/shoes/hat color so the thumbnail matches what
@@ -4381,7 +4565,7 @@ const game = new SubwaySurfers3D();
         const mouthT = new THREE.Mesh(new THREE.PlaneGeometry(0.17, 0.085), rsMouthMat(charId));
         mouthT.position.set(0, 1.855, 0.216); group.add(mouthT);
 
-        const hairMatT = rsHairMat(charId === 'tricky' ? 0x3a2a1e : charId === 'fresh' ? 0x171310 : 0x4a2f1d, charId);
+        const hairMatT = rsHairMat(RS_HAIR[charId] || 0x4a2f1d, charId);
         if (charId === 'jake' || charId === 'fresh') {
             const hatMat = rsCapMat(hatColor, charId);
             const hat = new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.15, 0.48), hatMat);
@@ -4423,6 +4607,10 @@ const game = new SubwaySurfers3D();
             const antMatT = new THREE.MeshStandardMaterial({ color: 0x9d6bff, emissive: 0x7132F5, emissiveIntensity: 0.9 });
             const antTipT = new THREE.Mesh(new THREE.SphereGeometry(0.05, 10, 10), antMatT);
             antTipT.position.set(0.14, 2.45, 0); group.add(antTipT);
+        }
+
+        if (RS_NEW_CHARS.indexOf(charId) !== -1) {
+            rsNewCharHeadwear(charId, colors, (m) => group.add(m), 2.0, null);
         }
 
         const armMatsT = rsArmMats(colors, charId);
