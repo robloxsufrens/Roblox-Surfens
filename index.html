@@ -675,7 +675,7 @@ class SubwaySurfers3D {
         this.scene = null; this.camera = null; this.renderer = null;
         this.isPlaying = false; this.isPaused = false; this.gameOver = false;
         this.score = 0; this.coins = 0; this.distance = 0; this.multiplier = 1;
-        this.speed = 15; this.baseSpeed = 15; this.maxSpeed = 35;
+        this.speed = 22; this.baseSpeed = 22; this.maxSpeed = 48;
         this.character = null; this.selectedChar = 'jake';
         this.lane = 0; this.targetLane = 0;
         this.isJumping = false; this.isSliding = false; this.isOnTrain = false;
@@ -720,7 +720,7 @@ class SubwaySurfers3D {
     setupRenderer() {
         this.renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false });
         this.renderer.setSize(window.innerWidth, window.innerHeight);
-        this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+        this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, window.innerWidth < 820 ? 1.5 : 2));
         this.renderer.shadowMap.enabled = true;
         this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
         this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -840,8 +840,9 @@ class SubwaySurfers3D {
         const sun = new THREE.DirectionalLight(0xfff0d8, 1.45);
         sun.position.set(-21, 31, -33);
         sun.castShadow = true;
-        sun.shadow.mapSize.width = 2048;
-        sun.shadow.mapSize.height = 2048;
+        const shadowRes = window.innerWidth < 820 ? 1024 : 2048;
+        sun.shadow.mapSize.width = shadowRes;
+        sun.shadow.mapSize.height = shadowRes;
         sun.shadow.camera.near = 5;
         sun.shadow.camera.far = 110;
         sun.shadow.camera.left = -24; sun.shadow.camera.right = 24;
@@ -2410,7 +2411,7 @@ class SubwaySurfers3D {
     update(dt) {
         if (!this.isPlaying || this.isPaused || this.gameOver) return;
         this.time += dt;
-        this.speed = Math.min(this.baseSpeed + this.distance * 0.01, this.maxSpeed);
+        this.speed = Math.min(this.baseSpeed + this.distance * 0.025, this.maxSpeed);
         const moveDistance = this.speed * dt;
         // Scroll ground/track/wall textures so surfaces move with the world.
         // Ground & beds: v increases toward -z (ahead), so offset.y grows.
@@ -2433,7 +2434,7 @@ class SubwaySurfers3D {
         if (this.distance - this.locationDistance > this.locationChangeInterval) { this.locationDistance = this.distance; this.currentLocation = (this.currentLocation + 1) % this.locations.length; this.changeLocation(); }
         if (this.worldZ < this.lastSpawnZ - 15) { this.spawnChunk(this.worldZ - 200); this.lastSpawnZ = this.worldZ; }
         const targetX = this.targetLane * 3.5;
-        this.character.position.x += (targetX - this.character.position.x) * 10 * dt; this.lane = this.targetLane;
+        this.character.position.x += (targetX - this.character.position.x) * 14 * dt; this.lane = this.targetLane;
         if (this.isJumping) { this.character.position.y += this.jumpVelocity; this.jumpVelocity -= 0.015; if (this.character.position.y <= 0 && !this.isOnTrain) { this.character.position.y = 0; this.isJumping = false; this.jumpVelocity = 0; this.character.rotation.x = 0; this.leftArm.rotation.z = 0; this.rightArm.rotation.z = 0; this.createDust(this.character.position); } }
         // ── Riding on top of a bus/train: stick to it while still standing on it, fall with gravity once it's gone ──
         if (this.isOnTrain && !this.isJumping) {
