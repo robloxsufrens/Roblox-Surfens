@@ -278,7 +278,7 @@
         .nft-card { background: linear-gradient(165deg, rgba(113,50,245,0.22), rgba(255,255,255,0.04)); border: 2px solid rgba(157,107,255,0.45); border-radius: 18px; padding: 8px 8px 10px; cursor: pointer; transition: transform 0.16s, border-color 0.16s, box-shadow 0.16s; box-shadow: 0 8px 18px rgba(0,0,0,0.4), inset 0 1px 0 rgba(255,255,255,0.18); }
         .nft-card:hover, .nft-card:active { transform: translateY(-3px) scale(1.02); border-color: #c4a8ff; box-shadow: 0 0 22px rgba(113,50,245,0.65), 0 10px 20px rgba(0,0,0,0.45); }
         .nft-card img { width: 100%; aspect-ratio: 1 / 1; object-fit: cover; border-radius: 12px; display: block; background: #1c0f42; }
-        .nft-card-name { font-family: 'Bangers', cursive; font-size: 17px; letter-spacing: 0.6px; color: #fff; text-align: center; margin-top: 8px; line-height: 1.1; }
+        .nft-card-name { font-family: 'Bangers', cursive; font-size: 15px; letter-spacing: 0.6px; color: #fff; text-align: center; margin-top: 8px; line-height: 1.1; }
         .nft-card-traits { font-size: 11px; color: rgba(214,198,255,0.85); text-align: center; line-height: 1.35; margin-top: 2px; }
         .nft-trait-box { width: 100%; background: rgba(42,26,94,0.5); border: 2px solid rgba(157,107,255,0.4); border-radius: 18px; padding: 16px 18px; margin-bottom: 20px; box-shadow: inset 0 1px 0 rgba(255,255,255,0.12); }
         .nft-trait-title { font-family: 'Bangers', cursive; font-size: 21px; letter-spacing: 1.5px; color: #e6dcff; text-align: center; margin-bottom: 10px; text-shadow: 0 2px 0 rgba(75,31,168,0.9); }
@@ -562,6 +562,8 @@
             <div class="username-hint">3-16 characters, letters & numbers only</div>
         </div>
         <button class="btn btn-username" id="btn-username-save">&#x1F3C3; LET'S GO!</button>
+        <button class="btn-gmail" id="btn-gmail-username" type="button"><span style="font-weight:900;color:#ea4335">G</span> LOGIN WITH GMAIL</button>
+        <div class="cloud-status" id="cloud-status-username" style="display:none"><span class="cloud-status-name"></span><button class="cloud-logout" type="button">LOGOUT</button></div>
         <a class="btn btn-gtd btn-gtd-username" href="https://surfens.fun/gtd.html" target="_blank" rel="noopener"><span>&#x1F4A7; GTD FREE MINT</span><span class="gtd-sub">LOCK YOUR SPOT <span class="gtd-spots">500 SPOTS</span></span></a>
     </div>
 </div>
@@ -615,6 +617,8 @@
 </g></svg></div>
     <div class="game-subtitle">3D ENDLESS RUNNER</div>
     <div id="welcome-text" style="font-family:'Bangers',cursive;font-size:22px;letter-spacing:1px;color:#fff;text-shadow:0 2px 0 rgba(0,0,0,0.6), 0 4px 8px rgba(0,0,0,0.5);margin-bottom:14px;">Welcome, <span id="welcome-username" style="color:#cdb4ff;">Player</span>!</div>
+    <div class="cloud-status" id="cloud-status-menu" style="display:none"><span class="cloud-status-name"></span><button class="cloud-logout" type="button">LOGOUT</button></div>
+    <button class="btn-gmail" id="btn-gmail-menu" type="button" style="margin-bottom:12px"><span style="font-weight:900;color:#ea4335">G</span> LOGIN WITH GMAIL — SAVE ONLINE</button>
     <div class="character-select">
         <div class="char-card selected" data-char="jake"><div class="char-thumb" id="char-thumb-jake"><div class="char-emoji">&#x1F9E2;</div></div><div class="char-name">Jake</div></div>
         <div class="char-card" data-char="tricky"><div class="char-thumb" id="char-thumb-tricky"><div class="char-emoji">&#x1F380;</div></div><div class="char-name">Tricky</div></div>
@@ -715,13 +719,13 @@
 <!-- ════════════ NFT COLLECTION SCREEN ════════════ -->
 <div id="nft-collection-screen">
     <div id="nft-collection-header">
-        <div id="nft-collection-title">&#x1F4A7; NFT COLLECTION</div>
+        <div><div id="nft-collection-title">&#x1F4A7; NFT COLLECTION</div><div style="font-family:'Bangers',cursive;font-size:15px;letter-spacing:2px;color:#b79cff;text-shadow:0 0 12px rgba(113,50,245,.8);transform:rotate(-2deg);">SURFENS: INK RUNNERS</div></div>
         <button id="nft-collection-close" aria-label="Close collection">&#x2715;</button>
     </div>
     <div id="nft-collection-body">
         <div class="nft-coll-inner">
             <div class="nft-coll-badge">1,111 SUPPLY &middot; ALL FREE MINT &middot; ON INK</div>
-            <p class="nft-coll-lede">Your runner, onchain. <b>1,111 Roblox Surfens NFTs</b> &mdash; every character you play as in the game, reborn as a collectible with its own aura. Mint is <b>free for everyone</b> on Ink. Mint date <b>TBA</b>.</p>
+            <p class="nft-coll-lede">Your runner, onchain. <b>1,111 SURFENS: INK RUNNERS NFTs</b> &mdash; every character you play as in the game, reborn as a collectible with its own aura. Mint is <b>free for everyone</b> on Ink. Mint date <b>TBA</b>.</p>
             <div class="nft-alloc-row">
                 <div class="nft-alloc-chip"><span class="alloc-num">11</span><span class="alloc-lbl">Team</span></div>
                 <div class="nft-alloc-chip"><span class="alloc-num">500</span><span class="alloc-lbl">GTD</span></div>
@@ -729,14 +733,14 @@
                 <div class="nft-alloc-chip"><span class="alloc-num">200</span><span class="alloc-lbl">Public</span></div>
             </div>
             <div class="nft-gallery">
-                <div class="nft-card" data-name="JAKE" data-traits="Aura Void · Labyrinth · Violet · Deep Space"><img src="nft-samples/trait-01.png" alt="Roblox Surfens NFT sample JAKE" loading="lazy"><div class="nft-card-name">JAKE</div><div class="nft-card-traits">Aura Void · Labyrinth · Violet · Deep Space</div></div>
-                <div class="nft-card" data-name="JAKE" data-traits="Aura Solar · Tribal · Gold · Sunset Track"><img src="nft-samples/trait-02.png" alt="Roblox Surfens NFT sample JAKE" loading="lazy"><div class="nft-card-name">JAKE</div><div class="nft-card-traits">Aura Solar · Tribal · Gold · Sunset Track</div></div>
-                <div class="nft-card" data-name="TRICKY" data-traits="Aura Bloom · Hearts · Pink · Candy Sky"><img src="nft-samples/trait-03.png" alt="Roblox Surfens NFT sample TRICKY" loading="lazy"><div class="nft-card-name">TRICKY</div><div class="nft-card-traits">Aura Bloom · Hearts · Pink · Candy Sky</div></div>
-                <div class="nft-card" data-name="TRICKY" data-traits="Aura Frost · Snowflake · Ice · Frozen Night"><img src="nft-samples/trait-04.png" alt="Roblox Surfens NFT sample TRICKY" loading="lazy"><div class="nft-card-name">TRICKY</div><div class="nft-card-traits">Aura Frost · Snowflake · Ice · Frozen Night</div></div>
-                <div class="nft-card" data-name="FRESH" data-traits="Aura Pulse · Equalizer · Neon · Club Violet"><img src="nft-samples/trait-05.png" alt="Roblox Surfens NFT sample FRESH" loading="lazy"><div class="nft-card-name">FRESH</div><div class="nft-card-traits">Aura Pulse · Equalizer · Neon · Club Violet</div></div>
-                <div class="nft-card" data-name="FRESH" data-traits="Aura Shadow · Circuit · Mono · Black Void"><img src="nft-samples/trait-06.png" alt="Roblox Surfens NFT sample FRESH" loading="lazy"><div class="nft-card-name">FRESH</div><div class="nft-card-traits">Aura Shadow · Circuit · Mono · Black Void</div></div>
-                <div class="nft-card" data-name="YUTANI" data-traits="Aura Core · Circuit · Ultraviolet · Digital Ink"><img src="nft-samples/trait-07.png" alt="Roblox Surfens NFT sample YUTANI" loading="lazy"><div class="nft-card-name">YUTANI</div><div class="nft-card-traits">Aura Core · Circuit · Ultraviolet · Digital Ink</div></div>
-                <div class="nft-card" data-name="YUTANI" data-traits="Aura Prism · Rainbow Wave · Prism · Aurora"><img src="nft-samples/trait-08.png" alt="Roblox Surfens NFT sample YUTANI" loading="lazy"><div class="nft-card-name">YUTANI</div><div class="nft-card-traits">Aura Prism · Rainbow Wave · Prism · Aurora</div></div>
+                <div class="nft-card" data-name="INK RUNNER — VOID AURA" data-character="Jake" data-traits="Aura Void · Labyrinth · Violet · Deep Space"><img src="nft-samples/trait-01.png" alt="SURFENS: INK RUNNERS NFT sample — Void Aura" loading="lazy"><div class="nft-card-name">INK RUNNER — VOID AURA</div><div class="nft-card-traits">Aura Void · Labyrinth · Violet · Deep Space</div></div>
+                <div class="nft-card" data-name="INK RUNNER — SOLAR AURA" data-character="Jake" data-traits="Aura Solar · Tribal · Gold · Sunset Track"><img src="nft-samples/trait-02.png" alt="SURFENS: INK RUNNERS NFT sample — Solar Aura" loading="lazy"><div class="nft-card-name">INK RUNNER — SOLAR AURA</div><div class="nft-card-traits">Aura Solar · Tribal · Gold · Sunset Track</div></div>
+                <div class="nft-card" data-name="INK RUNNER — BLOOM AURA" data-character="Tricky" data-traits="Aura Bloom · Hearts · Pink · Candy Sky"><img src="nft-samples/trait-03.png" alt="SURFENS: INK RUNNERS NFT sample — Bloom Aura" loading="lazy"><div class="nft-card-name">INK RUNNER — BLOOM AURA</div><div class="nft-card-traits">Aura Bloom · Hearts · Pink · Candy Sky</div></div>
+                <div class="nft-card" data-name="INK RUNNER — FROST AURA" data-character="Tricky" data-traits="Aura Frost · Snowflake · Ice · Frozen Night"><img src="nft-samples/trait-04.png" alt="SURFENS: INK RUNNERS NFT sample — Frost Aura" loading="lazy"><div class="nft-card-name">INK RUNNER — FROST AURA</div><div class="nft-card-traits">Aura Frost · Snowflake · Ice · Frozen Night</div></div>
+                <div class="nft-card" data-name="INK RUNNER — PULSE AURA" data-character="Fresh" data-traits="Aura Pulse · Equalizer · Neon · Club Violet"><img src="nft-samples/trait-05.png" alt="SURFENS: INK RUNNERS NFT sample — Pulse Aura" loading="lazy"><div class="nft-card-name">INK RUNNER — PULSE AURA</div><div class="nft-card-traits">Aura Pulse · Equalizer · Neon · Club Violet</div></div>
+                <div class="nft-card" data-name="INK RUNNER — SHADOW AURA" data-character="Fresh" data-traits="Aura Shadow · Circuit · Mono · Black Void"><img src="nft-samples/trait-06.png" alt="SURFENS: INK RUNNERS NFT sample — Shadow Aura" loading="lazy"><div class="nft-card-name">INK RUNNER — SHADOW AURA</div><div class="nft-card-traits">Aura Shadow · Circuit · Mono · Black Void</div></div>
+                <div class="nft-card" data-name="INK RUNNER — CORE AURA" data-character="Yutani" data-traits="Aura Core · Circuit · Ultraviolet · Digital Ink"><img src="nft-samples/trait-07.png" alt="SURFENS: INK RUNNERS NFT sample — Core Aura" loading="lazy"><div class="nft-card-name">INK RUNNER — CORE AURA</div><div class="nft-card-traits">Aura Core · Circuit · Ultraviolet · Digital Ink</div></div>
+                <div class="nft-card" data-name="INK RUNNER — PRISM AURA" data-character="Yutani" data-traits="Aura Prism · Rainbow Wave · Prism · Aurora"><img src="nft-samples/trait-08.png" alt="SURFENS: INK RUNNERS NFT sample — Prism Aura" loading="lazy"><div class="nft-card-name">INK RUNNER — PRISM AURA</div><div class="nft-card-traits">Aura Prism · Rainbow Wave · Prism · Aurora</div></div>
             </div>
             <div class="nft-trait-box">
                 <div class="nft-trait-title">TRAIT SYSTEM</div>
@@ -6178,7 +6182,7 @@ const game = new SubwaySurfers3D();
             lbImg.src = img.src;
             lbImg.alt = img.alt;
             lbName.textContent = this.getAttribute('data-name');
-            lbTraits.textContent = this.getAttribute('data-traits');
+            lbTraits.textContent = 'Character: ' + this.getAttribute('data-character') + ' · ' + this.getAttribute('data-traits');
             lightbox.classList.add('show');
         });
     }
@@ -6186,6 +6190,370 @@ const game = new SubwaySurfers3D();
     lbClose.addEventListener('click', closeLightbox);
     lightbox.addEventListener('click', function (e) { if (e.target === lightbox) closeLightbox(); });
 })();
+</script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+// ════════════════════════════════════════════════════════════════
+//  CLOUD SAVE + GMAIL OTP LOGIN + GLOBAL LEADERBOARD (Supabase)
+//  Login opsional — guest flow tidak berubah. Semua error jaringan
+//  ditangani anggun: fallback data lokal, gameplay tidak terblokir.
+//  Tabel dibuat user sekali via supabase-setup.sql; sebelum itu
+//  query akan error dan modul ini diam-diam pakai lokal saja.
+// ════════════════════════════════════════════════════════════════
+(function attachCloud(g) {
+    var SUPABASE_URL = 'https://ozwmmsigwspnbmfqwueh.supabase.co';
+    var SUPABASE_KEY = 'sb_publishable_FkxrKXIHWEOiF9MPjn5jDA_81qa9i2t'; // publishable = kunci publik frontend
+    var sb = null;
+    try {
+        if (window.supabase && window.supabase.createClient) {
+            sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+        }
+    } catch (e) { console.warn('[cloud] supabase init gagal', e); }
+
+    // ── styles ──
+    var style = document.createElement('style');
+    style.textContent = [
+        '.btn-gmail{display:flex;align-items:center;gap:10px;background:linear-gradient(180deg,#ffffff,#e6dcff);color:#2a1a5e;border:3px solid #9d6bff;border-radius:30px;font-family:Bangers,cursive;font-size:21px;letter-spacing:1px;padding:10px 30px;cursor:pointer;box-shadow:0 4px 0 #2a1a5e,0 0 18px rgba(113,50,245,.55);max-width:92vw}',
+        '.btn-gmail:active{transform:translateY(2px);box-shadow:0 2px 0 #2a1a5e}',
+        '.cloud-status{display:none;align-items:center;gap:10px;background:rgba(20,6,50,.65);border:2px solid rgba(157,107,255,.7);border-radius:24px;padding:6px 8px 6px 16px;color:#e6dcff;font-size:13px;margin-bottom:12px;max-width:92vw}',
+        '.cloud-status b{color:#fff}',
+        '.cloud-logout{background:linear-gradient(180deg,#ff8a8a,#e64545);color:#fff;border:none;border-radius:18px;font-family:Bangers,cursive;font-size:14px;letter-spacing:1px;padding:5px 14px;cursor:pointer}',
+        '#cloud-login-modal{display:none;position:fixed;inset:0;background:rgba(10,3,30,.82);z-index:400;align-items:center;justify-content:center;padding:20px}',
+        '.cloud-card{background:linear-gradient(165deg,#2a1a5e,#150a33);border:3px solid #7132F5;border-radius:24px;padding:26px 24px;width:100%;max-width:380px;text-align:center;box-shadow:0 0 40px rgba(113,50,245,.6)}',
+        '.cloud-title{font-family:Bangers,cursive;font-size:30px;letter-spacing:2px;color:#fff;text-shadow:0 2px 0 #2a1a5e,0 0 16px rgba(113,50,245,.8);transform:rotate(-2deg)}',
+        '.cloud-sub{color:#cdb4ff;font-size:13px;margin:8px 0 16px;line-height:1.45}',
+        '.cloud-input{width:100%;box-sizing:border-box;padding:13px 18px;border-radius:26px;border:3px solid rgba(157,107,255,.6);background:rgba(42,26,94,.55);color:#fff;font-size:16px;text-align:center;outline:none}',
+        '.cloud-input:focus{border-color:#9d6bff;box-shadow:0 0 18px rgba(113,50,245,.65)}',
+        '#cloud-otp-input{font-family:Bangers,cursive;font-size:30px;letter-spacing:10px}',
+        '.cloud-msg{min-height:20px;font-size:13px;margin:12px 0 4px;color:#cdb4ff}',
+        '.cloud-msg.err{color:#ff8a8a}.cloud-msg.ok{color:#7dffb0}',
+        '.cloud-btn{width:100%;background:linear-gradient(180deg,#b79cff,#7132F5 48%,#4b1fa8);color:#fff;border:none;border-radius:28px;font-family:Bangers,cursive;font-size:22px;letter-spacing:1px;padding:12px;cursor:pointer;box-shadow:0 4px 0 #2a1a5e;margin-top:8px}',
+        '.cloud-btn:disabled{opacity:.55;cursor:wait}',
+        '.cloud-cancel{background:none;border:none;color:#b79cff;font-size:14px;margin-top:14px;cursor:pointer;text-decoration:underline}'
+    ].join('');
+    document.head.appendChild(style);
+
+    // ── DOM ──
+    function el(id) { return document.getElementById(id); }
+    var modal = document.createElement('div');
+    modal.id = 'cloud-login-modal';
+    modal.innerHTML =
+        '<div class="cloud-card">' +
+        '<div class="cloud-title">💧 LOGIN WITH GMAIL</div>' +
+        '<div class="cloud-sub" id="cloud-sub">Save your coins, items &amp; scores online.<br>Play on any phone, your runner follows you.</div>' +
+        '<div id="cloud-step-email"><input class="cloud-input" id="cloud-email-input" type="email" placeholder="your@gmail.com" autocomplete="email" inputmode="email">' +
+        '<button class="cloud-btn" id="cloud-send-btn">SEND CODE</button></div>' +
+        '<div id="cloud-step-otp" style="display:none"><input class="cloud-input" id="cloud-otp-input" type="text" placeholder="------" maxlength="6" autocomplete="one-time-code" inputmode="numeric">' +
+        '<button class="cloud-btn" id="cloud-verify-btn">VERIFY &amp; LOGIN</button></div>' +
+        '<div class="cloud-msg" id="cloud-msg"></div>' +
+        '<button class="cloud-cancel" id="cloud-cancel-btn">Play as guest instead</button>' +
+        '</div>';
+    document.body.appendChild(modal);
+
+    var user = null;          // auth user aktif
+    var profileReady = false; // profile cloud sudah dimuat/dibuat
+    var syncTimer = null;
+    var lastSnapshot = '';
+    var scoreSubmittedRun = false;
+
+    function msg(text, cls) {
+        var m = el('cloud-msg');
+        m.textContent = text || '';
+        m.className = 'cloud-msg' + (cls ? ' ' + cls : '');
+    }
+    function openModal() {
+        if (!sb) { alert('Login belum tersedia (koneksi/library gagal dimuat). Main sebagai guest dulu ya.'); return; }
+        modal.style.display = 'flex';
+        el('cloud-step-email').style.display = 'block';
+        el('cloud-step-otp').style.display = 'none';
+        msg('');
+        setTimeout(function () { el('cloud-email-input').focus(); }, 80);
+    }
+    function closeModal() { modal.style.display = 'none'; }
+
+    // ── data lokal ──
+    function localData() {
+        function j(key, fallback) { try { return JSON.parse(localStorage.getItem(key)) || fallback; } catch (e) { return fallback; } }
+        return {
+            username: (localStorage.getItem('subway_username') || '').trim(),
+            coins: parseInt(localStorage.getItem('subway_coins') || '0') || 0,
+            best_score: parseInt(localStorage.getItem('subway_highscore') || '0') || 0,
+            character: localStorage.getItem('surfens_char') || (g && g.selectedChar) || 'jake',
+            owned_items: j('subway_shop_owned', []),
+            equipped: j('subway_shop_equipped', {})
+        };
+    }
+    function applyLocal(d) {
+        try {
+            if (d.username) localStorage.setItem('subway_username', d.username);
+            localStorage.setItem('subway_coins', Math.max(0, Math.floor(d.coins || 0)));
+            localStorage.setItem('subway_highscore', Math.max(0, Math.floor(d.best_score || 0)));
+            if (d.character) localStorage.setItem('surfens_char', d.character);
+            localStorage.setItem('subway_shop_owned', JSON.stringify(d.owned_items || []));
+            localStorage.setItem('subway_shop_equipped', JSON.stringify(d.equipped || {}));
+        } catch (e) {}
+        if (g) {
+            g.totalCoins = Math.max(0, Math.floor(d.coins || 0));
+            g.highScore = Math.max(g.highScore || 0, Math.floor(d.best_score || 0));
+        }
+        var wu = el('welcome-username'); if (wu && d.username) wu.textContent = d.username;
+        var hu = el('hud-username-text'); if (hu && d.username) hu.textContent = d.username;
+        var ui = el('username-input'); if (ui && d.username) ui.value = d.username;
+        var sc = el('shop-coin-amt'); if (sc) sc.textContent = Math.max(0, Math.floor(d.coins || 0));
+    }
+
+    // ── status UI ──
+    function refreshStatus() {
+        var name = user ? ((localData().username) || user.email || 'Runner') : '';
+        ['cloud-status-username', 'cloud-status-menu'].forEach(function (id) {
+            var box = el(id);
+            if (!box) return;
+            box.style.display = user ? 'flex' : 'none';
+            var label = box.querySelector('.cloud-status-name');
+            if (label) label.innerHTML = '☁️ <b></b>';
+            if (label) label.querySelector('b').textContent = name;
+        });
+        ['btn-gmail-username', 'btn-gmail-menu'].forEach(function (id) {
+            var b = el(id);
+            if (b) b.style.display = user ? 'none' : '';
+        });
+    }
+
+    // ── profile: muat / buat / gabung ──
+    function mergeData(cloud, local) {
+        var owned = Array.isArray(cloud.owned_items) ? cloud.owned_items.slice() : [];
+        (local.owned_items || []).forEach(function (id) { if (owned.indexOf(id) === -1) owned.push(id); });
+        var equipped = Object.assign({}, local.equipped || {}, cloud.equipped || {});
+        return {
+            username: cloud.username || local.username,
+            coins: Math.max(cloud.coins || 0, local.coins || 0),
+            best_score: Math.max(cloud.best_score || 0, local.best_score || 0),
+            character: cloud.character || local.character,
+            owned_items: owned,
+            equipped: equipped
+        };
+    }
+    function pushProfile() {
+        if (!sb || !user || !profileReady) return Promise.resolve();
+        var d = localData();
+        var row = {
+            id: user.id,
+            username: d.username || null,
+            coins: d.coins,
+            best_score: d.best_score,
+            character: d.character,
+            owned_items: d.owned_items,
+            equipped: d.equipped,
+            updated_at: new Date().toISOString()
+        };
+        return sb.from('profiles').upsert(row).then(function (res) {
+            if (res.error) console.warn('[cloud] simpan profile gagal (SQL sudah dijalankan?)', res.error.message);
+        }).catch(function (e) { console.warn('[cloud] simpan profile gagal', e); });
+    }
+    function scheduleSync() {
+        if (!user || !profileReady) return;
+        clearTimeout(syncTimer);
+        syncTimer = setTimeout(pushProfile, 1200);
+    }
+    function loadProfile() {
+        if (!sb || !user) return;
+        sb.from('profiles').select('*').eq('id', user.id).maybeSingle().then(function (res) {
+            if (res.error) {
+                console.warn('[cloud] baca profile gagal (SQL sudah dijalankan?)', res.error.message);
+                profileReady = false;
+                refreshStatus();
+                return;
+            }
+            var local = localData();
+            var beforeOwned = JSON.stringify(local.owned_items) + JSON.stringify(local.equipped) + local.character;
+            var merged = res.data ? mergeData(res.data, local) : local;
+            if (!merged.username) {
+                merged.username = (user.email || 'runner').split('@')[0].replace(/[^a-zA-Z0-9_]/g, '').slice(0, 16) || 'Runner';
+            }
+            applyLocal(merged);
+            profileReady = true;
+            lastSnapshot = JSON.stringify(localData());
+            refreshStatus();
+            pushProfile();
+            // Shop membaca owned/equipped sekali saat load — bila data cloud
+            // mengubahnya, reload sekali supaya item langsung kepakai.
+            var afterOwned = JSON.stringify(merged.owned_items) + JSON.stringify(merged.equipped) + merged.character;
+            if (res.data && beforeOwned !== afterOwned && !sessionStorage.getItem('surfens_cloud_reloaded')) {
+                sessionStorage.setItem('surfens_cloud_reloaded', '1');
+                location.reload();
+            }
+        }).catch(function (e) { console.warn('[cloud] baca profile gagal', e); });
+    }
+
+    // ── auth ──
+    var pendingEmail = '';
+    el('cloud-send-btn').addEventListener('click', function () {
+        var email = el('cloud-email-input').value.trim().toLowerCase();
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { msg('Email-nya belum valid.', 'err'); return; }
+        var btn = this; btn.disabled = true; msg('Mengirim kode ke ' + email + ' …');
+        sb.auth.signInWithOtp({ email: email, options: { shouldCreateUser: true } }).then(function (res) {
+            btn.disabled = false;
+            if (res.error) { msg(res.error.message, 'err'); return; }
+            pendingEmail = email;
+            el('cloud-step-email').style.display = 'none';
+            el('cloud-step-otp').style.display = 'block';
+            el('cloud-sub').innerHTML = 'Kode 6 digit dikirim ke <b>' + email + '</b>.<br>Cek inbox (dan folder spam).';
+            msg('Kode terkirim!', 'ok');
+            setTimeout(function () { el('cloud-otp-input').focus(); }, 80);
+        }).catch(function (e) { btn.disabled = false; msg('Gagal kirim kode. Cek koneksi lalu coba lagi.', 'err'); console.warn('[cloud]', e); });
+    });
+    el('cloud-verify-btn').addEventListener('click', function () {
+        var code = el('cloud-otp-input').value.trim();
+        if (!/^\d{6}$/.test(code)) { msg('Masukkan kode 6 digit dari email.', 'err'); return; }
+        var btn = this; btn.disabled = true; msg('Memverifikasi …');
+        sb.auth.verifyOtp({ email: pendingEmail, token: code, type: 'email' }).then(function (res) {
+            btn.disabled = false;
+            if (res.error) { msg('Kode salah / kedaluwarsa. Minta kode baru.', 'err'); return; }
+            msg('Login berhasil! ☁️', 'ok');
+            setTimeout(closeModal, 600);
+            // onAuthStateChange menangani sisanya
+        }).catch(function (e) { btn.disabled = false; msg('Verifikasi gagal. Coba lagi.', 'err'); console.warn('[cloud]', e); });
+    });
+    el('cloud-cancel-btn').addEventListener('click', closeModal);
+    modal.addEventListener('click', function (e) { if (e.target === modal) closeModal(); });
+    ['btn-gmail-username', 'btn-gmail-menu'].forEach(function (id) {
+        var b = el(id);
+        if (b) b.addEventListener('click', openModal);
+    });
+    document.querySelectorAll('.cloud-logout').forEach(function (b) {
+        b.addEventListener('click', function () {
+            if (sb) sb.auth.signOut().catch(function () {});
+            user = null; profileReady = false;
+            sessionStorage.removeItem('surfens_cloud_reloaded');
+            refreshStatus();
+        });
+    });
+
+    if (sb) {
+        sb.auth.getSession().then(function (res) {
+            user = (res.data && res.data.session && res.data.session.user) || null;
+            refreshStatus();
+            if (user) loadProfile();
+        }).catch(function (e) { console.warn('[cloud] getSession gagal', e); });
+        sb.auth.onAuthStateChange(function (event, session) {
+            var next = (session && session.user) || null;
+            var changed = (!!next !== !!user) || (next && user && next.id !== user.id);
+            user = next;
+            refreshStatus();
+            if (user && changed) loadProfile();
+            if (!user) profileReady = false;
+        });
+    }
+
+    // ── sinkron perubahan lokal (coins/item/karakter/username) ──
+    setInterval(function () {
+        if (!user || !profileReady) return;
+        var snap = JSON.stringify(localData());
+        if (snap !== lastSnapshot) { lastSnapshot = snap; scheduleSync(); }
+    }, 2000);
+
+    // ── submit skor global setelah run ──
+    if (g && g.showGameOver && g.startGame) {
+        var _start = g.startGame.bind(g);
+        g.startGame = function () { scoreSubmittedRun = false; _start(); };
+        var _over = g.showGameOver.bind(g);
+        g.showGameOver = function () {
+            _over();
+            scheduleSync();
+            if (!sb || !user || scoreSubmittedRun) return;
+            var score = Math.floor(g.score);
+            if (!isFinite(score) || score <= 0) return;
+            scoreSubmittedRun = true;
+            sb.from('scores').insert({
+                user_id: user.id,
+                username: localData().username || (user.email || 'Runner').split('@')[0],
+                score: score,
+                character: g.selectedChar || 'jake'
+            }).then(function (res) {
+                if (res.error) console.warn('[cloud] submit skor gagal (SQL sudah dijalankan?)', res.error.message);
+            }).catch(function (e) { console.warn('[cloud] submit skor gagal', e); });
+        };
+    }
+
+    // ── leaderboard global ──
+    var lbList = el('leaderboard-list');
+    var lbFooter = el('leaderboard-footer');
+    var lbSearch = el('lb-search');
+    var globalRows = null; // cache hasil fetch terakhir
+    function esc(t) { var d = document.createElement('div'); d.textContent = t == null ? '' : String(t); return d.innerHTML; }
+    function relDate(ts) {
+        var days = Math.round((new Date().setHours(0,0,0,0) - new Date(ts).setHours(0,0,0,0)) / 86400000);
+        if (days <= 0) return 'Today';
+        if (days === 1) return 'Yesterday';
+        if (days < 30) return days + 'd ago';
+        return new Date(ts).toLocaleDateString();
+    }
+    function renderGlobal() {
+        if (!globalRows || !lbList) return false;
+        var tab = document.querySelector('.lb-tab.active');
+        var filter = tab ? tab.dataset.filter : 'all';
+        var now = Date.now();
+        var rows = globalRows.filter(function (r) {
+            var t = new Date(r.created_at).getTime();
+            if (filter === 'today') return t >= new Date().setHours(0,0,0,0);
+            if (filter === 'week') return t >= now - 7 * 86400000;
+            return true;
+        });
+        // satu baris per pemain: skor terbaiknya
+        var best = {};
+        rows.forEach(function (r) {
+            var key = (r.username || '').trim().toLowerCase();
+            if (!key) return;
+            if (!best[key] || r.score > best[key].score) best[key] = r;
+        });
+        rows = Object.keys(best).map(function (k) { return best[k]; }).sort(function (a, b) { return b.score - a.score; }).slice(0, 50);
+        var term = lbSearch ? lbSearch.value.toLowerCase().trim() : '';
+        if (term) rows = rows.filter(function (r) { return (r.username || '').toLowerCase().indexOf(term) !== -1; });
+        if (!rows.length) {
+            lbList.innerHTML = '<div class="lb-empty"><div class="lb-empty-icon">🏆</div>No global scores yet!<br>Login with Gmail and set the first record.</div>';
+        } else {
+            var myName = (localData().username || '').trim().toLowerCase();
+            lbList.innerHTML = rows.map(function (r, i) {
+                var rank = i + 1;
+                var rankClass = rank === 1 ? 'gold' : rank === 2 ? 'silver' : rank === 3 ? 'bronze' : '';
+                var isMe = (user && r.user_id === user.id) || (myName && (r.username || '').trim().toLowerCase() === myName);
+                var rowClass = (rank === 1 ? 'top-1' : rank === 2 ? 'top-2' : rank === 3 ? 'top-3' : '') + (isMe ? ' me' : '');
+                var charName = r.character ? r.character.charAt(0).toUpperCase() + r.character.slice(1) : 'Jake';
+                return '<div class="lb-row ' + rowClass + '">' +
+                    '<div class="lb-rank ' + rankClass + '">' + rank + '</div>' +
+                    '<div class="lb-info"><div class="lb-name">' + esc(r.username) + (isMe ? '<span class="lb-you">YOU</span>' : '') + '</div>' +
+                    '<div class="lb-meta"><span>' + esc(charName) + '</span> • <span>' + relDate(r.created_at) + '</span></div></div>' +
+                    '<div class="lb-score">' + Number(r.score).toLocaleString() + '</div></div>';
+            }).join('');
+        }
+        if (lbFooter) lbFooter.innerHTML = '💧 Global leaderboard — best score per runner' + (user ? '' : ' · login with Gmail to join');
+        return true;
+    }
+    function fetchGlobal() {
+        if (!sb) return;
+        sb.from('scores').select('user_id,username,score,character,created_at')
+            .order('score', { ascending: false }).limit(200)
+            .then(function (res) {
+                if (res.error) {
+                    console.warn('[cloud] leaderboard global gagal (SQL sudah dijalankan?)', res.error.message);
+                    if (lbFooter) lbFooter.innerHTML = '💧 Scores on this device only — global board belum aktif';
+                    return; // biarkan render lokal yang sudah tampil
+                }
+                globalRows = res.data || [];
+                renderGlobal();
+            }).catch(function (e) { console.warn('[cloud] leaderboard global gagal', e); });
+    }
+    ['btn-leaderboard', 'btn-gameover-leaderboard'].forEach(function (id) {
+        var b = el(id);
+        if (b) b.addEventListener('click', function () { setTimeout(fetchGlobal, 30); });
+    });
+    document.querySelectorAll('.lb-tab').forEach(function (tab) {
+        tab.addEventListener('click', function () { setTimeout(function () { if (globalRows) renderGlobal(); }, 30); });
+    });
+    if (lbSearch) lbSearch.addEventListener('input', function () { if (globalRows) renderGlobal(); });
+
+    refreshStatus();
+})((function () { try { return game; } catch (e) { return null; } })());
 </script>
 </body>
 </html>
