@@ -3114,7 +3114,7 @@ class SubwaySurfers3D {
     }
 
     moveLane(direction) { const newLane = this.targetLane + direction; if (newLane >= -1 && newLane <= 1) { this.targetLane = newLane; this.laneChangeDir = direction; this.laneChangeCooldown = 0.35; } }
-    jump() { if (!this.isJumping && !this.isSliding && !this.hasJetpack) { this.isJumping = true; this.jumpVelocity = 0.4; this.isOnTrain = false; this.createDust(this.character.position); } }
+    jump() { if (!this.isJumping && !this.isSliding && !this.hasJetpack) { this.isJumping = true; this.jumpVelocity = 0.335; /* tuned 2026-12-29: apex ~3.57 (was ~5.53), still clears 1.2 barrier + bus roof */ this.isOnTrain = false; this.createDust(this.character.position); } }
     slide() { if (!this.isJumping && !this.isSliding && !this.hasJetpack) { this.isSliding = true; this.slideTimer = 0.8; this.rollAngle = 0; this.character.scale.set(1, 0.5, 1); this.character.position.y = -0.5; } }
 
     activatePowerup(type) {
@@ -3279,7 +3279,7 @@ class SubwaySurfers3D {
         if (this.worldZ < this.lastSpawnZ - 15) { this.spawnChunk(this.worldZ - 200); this.lastSpawnZ = this.worldZ; }
         const targetX = this.targetLane * 3.5;
         this.character.position.x += (targetX - this.character.position.x) * 14 * dt; this.lane = this.targetLane;
-        if (this.isJumping) { const step = dt * 60; this.character.position.y += this.jumpVelocity * step; this.jumpVelocity -= 0.015 * step; if (this.character.position.y <= 0 && !this.isOnTrain) { this.character.position.y = 0; this.isJumping = false; this.jumpVelocity = 0; this.character.rotation.x = 0; this.leftArm.rotation.z = 0; this.rightArm.rotation.z = 0; this.createDust(this.character.position); } }
+        if (this.isJumping) { const step = dt * 60; this.character.position.y += this.jumpVelocity * step; this.jumpVelocity -= 0.0165 * step; /* stronger gravity: airtime ~0.70s (was ~0.92s) */ if (this.character.position.y <= 0 && !this.isOnTrain) { this.character.position.y = 0; this.isJumping = false; this.jumpVelocity = 0; this.character.rotation.x = 0; this.leftArm.rotation.z = 0; this.rightArm.rotation.z = 0; this.createDust(this.character.position); } }
         // ── Riding on top of a bus/train: stick to it while still standing on it, fall with gravity once it's gone ──
         if (this.isOnTrain && !this.isJumping) {
             const charX = this.character.position.x;
@@ -3394,7 +3394,7 @@ class SubwaySurfers3D {
             }
         } else if (this.isJumping) {
             // Jump pose: arms thrown up/back, knees tucked, toes pointed
-            const jumpT = Math.max(0, Math.min(1, this.jumpVelocity / 0.4));
+            const jumpT = Math.max(0, Math.min(1, this.jumpVelocity / 0.335));
             poseLerp(this.leftArm, 'x', -1.5 - jumpT * 0.4, 14);
             poseLerp(this.rightArm, 'x', -1.5 - jumpT * 0.4, 14);
             poseLerp(this.leftArm, 'z', 0.45, 14);
