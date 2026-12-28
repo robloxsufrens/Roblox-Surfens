@@ -254,6 +254,47 @@
         #lb-search::placeholder { color: rgba(255,255,255,0.4); }
         .btn-leaderboard { background: linear-gradient(180deg, #C89BF2 0%, #9b59b6 45%, #6E3A8C 100%); --btn-shade: #45225B; margin-top: 4px; } .btn-leaderboard:hover { filter: brightness(1.06); }
 
+        /* ════════════ NFT COLLECTION PANEL ════════════ */
+        .btn-collection { background: linear-gradient(180deg, #8a5cff 0%, #7132F5 48%, #4b1fa8 100%); --btn-shade: #2a1a5e; border: 2px solid rgba(255,255,255,0.6); box-shadow: inset 0 3px 0 rgba(255,255,255,0.5), inset 0 -6px 10px rgba(0,0,0,0.18), 0 7px 0 var(--btn-shade), 0 0 20px rgba(113,50,245,0.7), 0 12px 18px rgba(0,0,0,0.35); }
+        .btn-collection:hover { filter: brightness(1.1); }
+        .btn-menu-half { font-size: 20px; padding: 11px 22px; margin: 6px 4px 2px; }
+        @media (max-width: 600px) { .btn-menu-half { font-size: 18px; padding: 10px 16px; } }
+        #nft-collection-screen { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: radial-gradient(ellipse 85% 42% at 50% -6%, rgba(138,92,255,0.5), transparent 65%), linear-gradient(160deg, #150a33 0%, #24104f 55%, #120826 100%); display: none; flex-direction: column; z-index: 165; pointer-events: all; }
+        #nft-collection-header { display: flex; align-items: center; justify-content: space-between; padding: 14px 22px; background: rgba(20,6,50,0.55); border-bottom: 2px solid rgba(113,50,245,0.65); flex-shrink: 0; }
+        #nft-collection-title { font-family: 'Bangers', cursive; font-size: 30px; letter-spacing: 1px; color: #e6dcff; text-shadow: 2px 2px 0 rgba(75,31,168,0.9), 0 0 18px rgba(113,50,245,0.7); transform: rotate(-2deg); }
+        #nft-collection-close { width: 38px; height: 38px; border-radius: 50%; background: rgba(255,255,255,0.1); border: 2px solid rgba(255,255,255,0.3); color: white; font-size: 17px; cursor: pointer; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+        #nft-collection-close:hover { background: rgba(255,107,107,0.3); border-color: #FF6B6B; }
+        #nft-collection-body { flex: 1; overflow-y: auto; padding: 18px 16px 26px; -webkit-overflow-scrolling: touch; }
+        .nft-coll-inner { max-width: 720px; margin: 0 auto; display: flex; flex-direction: column; align-items: center; }
+        .nft-coll-badge { display: inline-flex; align-items: center; gap: 8px; background: linear-gradient(180deg, #8a5cff, #7132F5 55%, #4b1fa8); border: 2px solid rgba(255,255,255,0.65); border-radius: 999px; padding: 6px 18px; box-shadow: 0 0 22px rgba(113,50,245,0.75), inset 0 2px 0 rgba(255,255,255,0.45); font-family: 'Bangers', cursive; letter-spacing: 2px; color: white; font-size: 19px; text-shadow: 0 2px 0 rgba(20,6,50,0.6); margin-bottom: 12px; }
+        .nft-coll-lede { color: #e6dcff; font-size: 15px; line-height: 1.55; text-align: center; max-width: 560px; margin-bottom: 14px; }
+        .nft-coll-lede b { color: #fff; }
+        .nft-alloc-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-bottom: 20px; }
+        .nft-alloc-chip { background: rgba(113,50,245,0.2); border: 2px solid rgba(157,107,255,0.55); border-radius: 14px; padding: 8px 14px; text-align: center; box-shadow: inset 0 1px 0 rgba(255,255,255,0.15); }
+        .nft-alloc-chip .alloc-num { font-family: 'Bangers', cursive; font-size: 22px; letter-spacing: 1px; color: #fff; display: block; line-height: 1; }
+        .nft-alloc-chip .alloc-lbl { font-size: 10px; font-weight: 900; letter-spacing: 1.2px; color: #cdb4ff; text-transform: uppercase; }
+        .nft-gallery { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; width: 100%; margin-bottom: 20px; }
+        @media (min-width: 640px) { .nft-gallery { grid-template-columns: repeat(4, 1fr); } }
+        .nft-card { background: linear-gradient(165deg, rgba(113,50,245,0.22), rgba(255,255,255,0.04)); border: 2px solid rgba(157,107,255,0.45); border-radius: 18px; padding: 8px 8px 10px; cursor: pointer; transition: transform 0.16s, border-color 0.16s, box-shadow 0.16s; box-shadow: 0 8px 18px rgba(0,0,0,0.4), inset 0 1px 0 rgba(255,255,255,0.18); }
+        .nft-card:hover, .nft-card:active { transform: translateY(-3px) scale(1.02); border-color: #c4a8ff; box-shadow: 0 0 22px rgba(113,50,245,0.65), 0 10px 20px rgba(0,0,0,0.45); }
+        .nft-card img { width: 100%; aspect-ratio: 1 / 1; object-fit: cover; border-radius: 12px; display: block; background: #1c0f42; }
+        .nft-card-name { font-family: 'Bangers', cursive; font-size: 17px; letter-spacing: 0.6px; color: #fff; text-align: center; margin-top: 8px; line-height: 1.1; }
+        .nft-card-traits { font-size: 11px; color: rgba(214,198,255,0.85); text-align: center; line-height: 1.35; margin-top: 2px; }
+        .nft-trait-box { width: 100%; background: rgba(42,26,94,0.5); border: 2px solid rgba(157,107,255,0.4); border-radius: 18px; padding: 16px 18px; margin-bottom: 20px; box-shadow: inset 0 1px 0 rgba(255,255,255,0.12); }
+        .nft-trait-title { font-family: 'Bangers', cursive; font-size: 21px; letter-spacing: 1.5px; color: #e6dcff; text-align: center; margin-bottom: 10px; text-shadow: 0 2px 0 rgba(75,31,168,0.9); }
+        .nft-trait-line { color: #d9c8ff; font-size: 14.5px; text-align: center; line-height: 1.6; }
+        .nft-trait-line b { color: #fff; }
+        .nft-rarity-line { margin-top: 8px; font-size: 13px; color: rgba(214,198,255,0.9); text-align: center; line-height: 1.6; }
+        .nft-rarity-line .r-common { color: #cfc6e8; font-weight: 800; } .nft-rarity-line .r-rare { color: #7db4ff; font-weight: 800; }
+        .nft-rarity-line .r-epic { color: #c49aff; font-weight: 800; } .nft-rarity-line .r-legendary { color: #ffd166; font-weight: 800; }
+        .nft-rarity-line .r-mythic { color: #ff8ad8; font-weight: 800; } .nft-rarity-line .r-one { color: #ffe28a; font-weight: 900; }
+        #nft-lightbox { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: rgba(8,2,24,0.92); backdrop-filter: blur(6px); display: none; flex-direction: column; align-items: center; justify-content: center; z-index: 320; pointer-events: all; padding: 22px; }
+        #nft-lightbox.show { display: flex; }
+        #nft-lightbox img { max-width: min(88vw, 520px); max-height: 68vh; border-radius: 20px; border: 3px solid rgba(196,168,255,0.8); box-shadow: 0 0 44px rgba(113,50,245,0.85), 0 18px 40px rgba(0,0,0,0.6); }
+        #nft-lightbox-name { font-family: 'Bangers', cursive; font-size: 30px; letter-spacing: 1.5px; color: #fff; margin-top: 16px; text-shadow: 0 2px 0 rgba(75,31,168,0.9), 0 0 18px rgba(113,50,245,0.7); text-align: center; }
+        #nft-lightbox-traits { color: #d9c8ff; font-size: 14px; text-align: center; margin-top: 4px; max-width: 88vw; line-height: 1.5; }
+        #nft-lightbox-close { position: absolute; top: 16px; right: 16px; width: 42px; height: 42px; border-radius: 50%; background: rgba(255,255,255,0.1); border: 2px solid rgba(255,255,255,0.35); color: white; font-size: 18px; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+
         /* ════════════ DAILY REWARDS STYLES ════════════ */
         #daily-screen { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: linear-gradient(160deg, #150a33 0%, #24104f 55%, #120826 100%); display: none; flex-direction: column; z-index: 160; pointer-events: all; }
         #daily-header { display: flex; align-items: center; justify-content: space-between; padding: 14px 22px; background: rgba(20,6,50,0.55); border-bottom: 2px solid rgba(113,50,245,0.65); flex-shrink: 0; }
@@ -587,7 +628,7 @@
     <button class="btn btn-play" id="btn-play">&#x25B6; PLAY</button>
     <div><button class="btn btn-characters" id="btn-shop">&#x1F6D2; SHOP</button><button class="btn btn-shop" id="btn-daily">&#x1F4C5; DAILY</button></div>
     <a class="btn btn-gtd btn-gtd-menu" href="https://surfens.fun/gtd.html" target="_blank" rel="noopener"><span>&#x1F4A7; GTD FREE MINT</span><span class="gtd-sub">LOCK YOUR SPOT <span class="gtd-spots">500 SPOTS</span></span></a>
-    <button class="btn btn-leaderboard" id="btn-leaderboard">&#x1F3C6; LEADERBOARD</button>
+    <div><button class="btn btn-collection btn-menu-half" id="btn-collection">&#x1F4A7; COLLECTION</button><button class="btn btn-leaderboard btn-menu-half" id="btn-leaderboard">&#x1F3C6; LEADERBOARD</button></div>
 </div>
 <div id="gameover-screen">
     <div class="gameover-title">CRASHED!</div>
@@ -669,6 +710,48 @@
         <button class="btn btn-play" id="daily-claim-btn">CLAIM REWARD</button>
         <div id="daily-claimed-msg" style="display:none;">&#x2705; Already claimed today &mdash; come back tomorrow!</div>
     </div>
+</div>
+
+<!-- ════════════ NFT COLLECTION SCREEN ════════════ -->
+<div id="nft-collection-screen">
+    <div id="nft-collection-header">
+        <div id="nft-collection-title">&#x1F4A7; NFT COLLECTION</div>
+        <button id="nft-collection-close" aria-label="Close collection">&#x2715;</button>
+    </div>
+    <div id="nft-collection-body">
+        <div class="nft-coll-inner">
+            <div class="nft-coll-badge">1,111 SUPPLY &middot; ALL FREE MINT &middot; ON INK</div>
+            <p class="nft-coll-lede">Your runner, onchain. <b>1,111 Roblox Surfens NFTs</b> &mdash; every character you play as in the game, reborn as a collectible with its own aura. Mint is <b>free for everyone</b> on Ink. Mint date <b>TBA</b>.</p>
+            <div class="nft-alloc-row">
+                <div class="nft-alloc-chip"><span class="alloc-num">11</span><span class="alloc-lbl">Team</span></div>
+                <div class="nft-alloc-chip"><span class="alloc-num">500</span><span class="alloc-lbl">GTD</span></div>
+                <div class="nft-alloc-chip"><span class="alloc-num">400</span><span class="alloc-lbl">FCFS</span></div>
+                <div class="nft-alloc-chip"><span class="alloc-num">200</span><span class="alloc-lbl">Public</span></div>
+            </div>
+            <div class="nft-gallery">
+                <div class="nft-card" data-name="JAKE" data-traits="Aura Void · Labyrinth · Violet · Deep Space"><img src="nft-samples/trait-01.png" alt="Roblox Surfens NFT sample JAKE" loading="lazy"><div class="nft-card-name">JAKE</div><div class="nft-card-traits">Aura Void · Labyrinth · Violet · Deep Space</div></div>
+                <div class="nft-card" data-name="JAKE" data-traits="Aura Solar · Tribal · Gold · Sunset Track"><img src="nft-samples/trait-02.png" alt="Roblox Surfens NFT sample JAKE" loading="lazy"><div class="nft-card-name">JAKE</div><div class="nft-card-traits">Aura Solar · Tribal · Gold · Sunset Track</div></div>
+                <div class="nft-card" data-name="TRICKY" data-traits="Aura Bloom · Hearts · Pink · Candy Sky"><img src="nft-samples/trait-03.png" alt="Roblox Surfens NFT sample TRICKY" loading="lazy"><div class="nft-card-name">TRICKY</div><div class="nft-card-traits">Aura Bloom · Hearts · Pink · Candy Sky</div></div>
+                <div class="nft-card" data-name="TRICKY" data-traits="Aura Frost · Snowflake · Ice · Frozen Night"><img src="nft-samples/trait-04.png" alt="Roblox Surfens NFT sample TRICKY" loading="lazy"><div class="nft-card-name">TRICKY</div><div class="nft-card-traits">Aura Frost · Snowflake · Ice · Frozen Night</div></div>
+                <div class="nft-card" data-name="FRESH" data-traits="Aura Pulse · Equalizer · Neon · Club Violet"><img src="nft-samples/trait-05.png" alt="Roblox Surfens NFT sample FRESH" loading="lazy"><div class="nft-card-name">FRESH</div><div class="nft-card-traits">Aura Pulse · Equalizer · Neon · Club Violet</div></div>
+                <div class="nft-card" data-name="FRESH" data-traits="Aura Shadow · Circuit · Mono · Black Void"><img src="nft-samples/trait-06.png" alt="Roblox Surfens NFT sample FRESH" loading="lazy"><div class="nft-card-name">FRESH</div><div class="nft-card-traits">Aura Shadow · Circuit · Mono · Black Void</div></div>
+                <div class="nft-card" data-name="YUTANI" data-traits="Aura Core · Circuit · Ultraviolet · Digital Ink"><img src="nft-samples/trait-07.png" alt="Roblox Surfens NFT sample YUTANI" loading="lazy"><div class="nft-card-name">YUTANI</div><div class="nft-card-traits">Aura Core · Circuit · Ultraviolet · Digital Ink</div></div>
+                <div class="nft-card" data-name="YUTANI" data-traits="Aura Prism · Rainbow Wave · Prism · Aurora"><img src="nft-samples/trait-08.png" alt="Roblox Surfens NFT sample YUTANI" loading="lazy"><div class="nft-card-name">YUTANI</div><div class="nft-card-traits">Aura Prism · Rainbow Wave · Prism · Aurora</div></div>
+            </div>
+            <div class="nft-trait-box">
+                <div class="nft-trait-title">TRAIT SYSTEM</div>
+                <div class="nft-trait-line"><b>Character</b> &times; <b>Aura</b> &times; <b>Markings</b> &times; <b>Palette</b> &times; <b>Background</b> &times; <b>Outfit</b></div>
+                <div class="nft-rarity-line">Rarity: <span class="r-common">Common</span> &rarr; <span class="r-rare">Rare</span> &rarr; <span class="r-epic">Epic</span> &rarr; <span class="r-legendary">Legendary</span> &rarr; <span class="r-mythic">Mythic</span> &rarr; <span class="r-one">1/1</span></div>
+            </div>
+            <a class="btn btn-gtd btn-gtd-menu" href="https://surfens.fun/gtd.html" target="_blank" rel="noopener"><span>&#x1F4A7; LOCK YOUR GTD SPOT</span><span class="gtd-sub">FREE MINT <span class="gtd-spots">500 SPOTS</span></span></a>
+        </div>
+    </div>
+</div>
+<div id="nft-lightbox" role="dialog" aria-label="NFT preview">
+    <button id="nft-lightbox-close" aria-label="Close preview">&#x2715;</button>
+    <img id="nft-lightbox-img" src="" alt="Roblox Surfens NFT preview">
+    <div id="nft-lightbox-name"></div>
+    <div id="nft-lightbox-traits"></div>
 </div>
 </div>
 <script>
@@ -6073,5 +6156,36 @@ const game = new SubwaySurfers3D();
 })(game);
 </script>
 
+
+<script>
+// ════════════ NFT COLLECTION PANEL ════════════
+(function () {
+    var screen = document.getElementById('nft-collection-screen');
+    var openBtn = document.getElementById('btn-collection');
+    var closeBtn = document.getElementById('nft-collection-close');
+    var lightbox = document.getElementById('nft-lightbox');
+    var lbImg = document.getElementById('nft-lightbox-img');
+    var lbName = document.getElementById('nft-lightbox-name');
+    var lbTraits = document.getElementById('nft-lightbox-traits');
+    var lbClose = document.getElementById('nft-lightbox-close');
+    if (!screen || !openBtn) return;
+    openBtn.addEventListener('click', function () { screen.style.display = 'flex'; });
+    closeBtn.addEventListener('click', function () { screen.style.display = 'none'; });
+    var cards = screen.querySelectorAll('.nft-card');
+    for (var i = 0; i < cards.length; i++) {
+        cards[i].addEventListener('click', function () {
+            var img = this.querySelector('img');
+            lbImg.src = img.src;
+            lbImg.alt = img.alt;
+            lbName.textContent = this.getAttribute('data-name');
+            lbTraits.textContent = this.getAttribute('data-traits');
+            lightbox.classList.add('show');
+        });
+    }
+    function closeLightbox() { lightbox.classList.remove('show'); lbImg.src = ''; }
+    lbClose.addEventListener('click', closeLightbox);
+    lightbox.addEventListener('click', function (e) { if (e.target === lightbox) closeLightbox(); });
+})();
+</script>
 </body>
 </html>
