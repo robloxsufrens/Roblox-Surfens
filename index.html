@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
     <title>Roblox Surfens - Endless Runner on Ink</title>
-    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%237132F5'/%3E%3Cpath d='M32 8 C38 20 45 27 45 37 a13 13 0 1 1 -26 0 C19 27 26 20 32 8z' fill='%23ffffff'/%3E%3Cellipse cx='26' cy='38' rx='3.4' ry='6' fill='%237132F5' opacity='0.55' transform='rotate(-18 26 38)'/%3E%3C/svg%3E">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23c9a8ff'/%3E%3Cstop offset='.55' stop-color='%237132F5'/%3E%3Cstop offset='1' stop-color='%233b1478'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='14' fill='%23140a33'/%3E%3Cpath d='M8 24h14M5 33h12M10 42h10' stroke='%239d6bff' stroke-width='4' stroke-linecap='round'/%3E%3Cpath d='M38 6 C45 20 52 27 52 38 a14 14 0 1 1 -28 0 C24 27 31 20 38 6z' fill='url(%23g)' stroke='%23e6dcff' stroke-width='2'/%3E%3Cellipse cx='32' cy='39' rx='3.4' ry='6' fill='%23fff' opacity='.8' transform='rotate(-18 32 39)'/%3E%3C/svg%3E">
     <link href="https://fonts.googleapis.com/css2?family=Bangers&family=Roboto:wght@400;700;900&display=swap" rel="stylesheet">
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; user-select: none; -webkit-user-select: none; }
@@ -276,6 +276,60 @@
         .fx-punch { animation: fxHudPunch 0.28s ease-out; }
         @keyframes fxRingExpand { 0% { transform: translate(-50%,-50%) scale(0.2); opacity: 0.9; } 100% { transform: translate(-50%,-50%) scale(2.6); opacity: 0; } }
         .fx-ring { position:absolute; width:60px; height:60px; border-radius:50%; border:3px solid #fff; pointer-events:none; z-index: 22; animation: fxRingExpand 0.55s ease-out forwards; }
+    
+        /* ════════════ LOGO + PREMIUM VISUAL PASS ════════════ */
+        .surfens-logo { width: min(94vw, 540px); margin: 0 auto 2px; filter: drop-shadow(0 16px 26px rgba(10,2,32,0.55)); animation: logoFloat 2.6s ease-in-out infinite; pointer-events: none; }
+        .surfens-logo svg { width: 100%; height: auto; display: block; overflow: visible; }
+        .logo-username { width: min(94vw, 500px); }
+        .logo-start { width: min(92vw, 470px); margin-bottom: -6px; }
+        .logo-loading { width: min(84vw, 380px); margin-bottom: 22px; }
+        @keyframes logoFloat { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-7px); } }
+        #username-screen, #loading-screen { background: radial-gradient(ellipse 90% 60% at 50% 30%, rgba(113,50,245,0.5), rgba(42,26,94,0.35) 45%, transparent 70%), radial-gradient(ellipse at center, #2a1a5e 0%, #1c0f42 55%, #0d0524 100%); }
+        .username-subtitle, .game-subtitle { -webkit-text-stroke: 0; text-shadow: none; background: linear-gradient(180deg,#fff,#dcc8ff 55%,#9d6bff); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; filter: drop-shadow(0 2px 0 #2a1a5e) drop-shadow(0 5px 9px rgba(0,0,0,0.55)); }
+        .btn { border: 2px solid rgba(230,220,255,0.35); }
+        .btn-play { background: linear-gradient(180deg,#d3baff 0%,#8a5cff 38%,#7132F5 62%,#4b1fa8 100%); box-shadow: inset 0 3px 0 rgba(255,255,255,0.55), inset 0 -7px 12px rgba(20,6,50,0.35), 0 7px 0 #2a1a5e, 0 14px 26px rgba(113,50,245,0.5); }
+        .char-card { background: linear-gradient(170deg, rgba(157,107,255,0.22), rgba(42,26,94,0.35) 45%, rgba(10,3,30,0.55)); backdrop-filter: blur(6px); }
+        /* Shop premium */
+        #shop-screen { background: radial-gradient(ellipse 80% 46% at 50% -6%, rgba(138,92,255,0.55), transparent 65%), radial-gradient(ellipse at 50% -10%, #3a1a7e 0%, #1c0f42 55%, #0d0524 100%); }
+        #shop-header { background: linear-gradient(180deg, rgba(42,20,96,0.85), rgba(16,5,40,0.75)); backdrop-filter: blur(10px); border-bottom: 2px solid transparent; border-image: linear-gradient(90deg, transparent, #9d6bff, #e6dcff, #9d6bff, transparent) 1; box-shadow: 0 8px 24px rgba(0,0,0,0.4); }
+        #shop-title { display: flex; align-items: center; gap: 9px; font-size: 34px; letter-spacing: 2px; text-shadow: none; }
+        #shop-title span { background: linear-gradient(180deg,#ffffff 0%,#efe6ff 45%,#c9a8ff 100%); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+        .shop-drop-ico { width: 30px; height: 30px; filter: drop-shadow(0 3px 6px rgba(113,50,245,0.8)); }
+        #shop-balance { background: linear-gradient(180deg, rgba(138,92,255,0.4), rgba(75,31,168,0.35)); border-color: #c9a8ff; box-shadow: 0 0 18px rgba(113,50,245,0.6), inset 0 2px 0 rgba(255,255,255,0.35); }
+        #shop-preview { background: linear-gradient(180deg, rgba(42,20,96,0.35), rgba(10,3,30,0.5)); }
+        #shop-preview-canvas-wrap { border: 2px solid rgba(201,168,255,0.75); border-radius: 22px; background: radial-gradient(ellipse 78% 34% at 50% 88%, rgba(157,107,255,0.5), transparent 70%), radial-gradient(circle at 50% 24%, rgba(196,168,255,0.55), rgba(42,20,96,0.55) 55%, rgba(13,5,36,0.8) 82%); box-shadow: inset 0 0 44px rgba(113,50,245,0.5), inset 0 -26px 34px rgba(157,107,255,0.35), 0 0 0 4px rgba(113,50,245,0.18), 0 16px 34px rgba(0,0,0,0.55), 0 0 34px rgba(113,50,245,0.45); }
+        #shop-preview-canvas-wrap::after { content: ''; position: absolute; left: 12%; right: 12%; bottom: 7%; height: 26px; border-radius: 50%; background: radial-gradient(ellipse at center, rgba(220,200,255,0.55), rgba(113,50,245,0.25) 55%, transparent 75%); pointer-events: none; }
+        .shop-char-arrow { background: linear-gradient(180deg, rgba(138,92,255,0.45), rgba(75,31,168,0.4)); border-color: rgba(201,168,255,0.7); box-shadow: 0 5px 0 rgba(20,6,50,0.6), 0 0 14px rgba(113,50,245,0.4); }
+        #shop-preview-name { font-size: 31px; background: linear-gradient(180deg,#ffffff 0%,#efe6ff 55%,#b79cff 100%); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; text-shadow: none; }
+        .shop-tab { background: rgba(42,20,96,0.55); border-color: rgba(157,107,255,0.45); backdrop-filter: blur(6px); }
+        .shop-tab.active { background: linear-gradient(180deg,#c9a8ff,#8a5cff 45%,#7132F5 70%,#4b1fa8); border-color: #e6dcff; box-shadow: 0 0 20px rgba(138,92,255,0.85), 0 5px 0 #2c0f66, inset 0 2px 0 rgba(255,255,255,0.5); }
+        .shop-item-card { background: linear-gradient(165deg, rgba(64,32,128,0.55), rgba(20,10,52,0.72) 60%, rgba(10,3,30,0.85)); border-radius: 18px; box-shadow: inset 0 2px 0 rgba(255,255,255,0.14), 0 10px 20px rgba(0,0,0,0.42); overflow: hidden; }
+        .shop-item-card::before { content: ''; position: absolute; inset: 0 0 auto 0; height: 44%; background: linear-gradient(180deg, rgba(255,255,255,0.13), transparent); pointer-events: none; }
+        .rarity-card-common { border-color: rgba(160,152,184,0.55); }
+        .rarity-card-rare { border-color: rgba(64,169,255,0.8); box-shadow: inset 0 2px 0 rgba(255,255,255,0.16), 0 0 18px rgba(64,169,255,0.38), 0 10px 20px rgba(0,0,0,0.42); }
+        .rarity-card-epic { border-color: rgba(255,194,31,0.9); box-shadow: inset 0 2px 0 rgba(255,255,255,0.2), 0 0 22px rgba(255,183,0,0.45), 0 0 34px rgba(113,50,245,0.35), 0 10px 20px rgba(0,0,0,0.42); }
+        .rarity-common { background: linear-gradient(90deg,#6b6484,#9a92b4); color: #fff; }
+        .rarity-rare { background: linear-gradient(90deg,#1d7fe0,#40c8ff); color: #fff; box-shadow: 0 0 10px rgba(64,169,255,0.65); }
+        .rarity-epic { background: linear-gradient(90deg,#b8860b,#ffd94d,#ffb700); color: #3a2a00; box-shadow: 0 0 12px rgba(255,194,31,0.75); }
+        .shop-item-icon { width: 76px; height: 76px; background: radial-gradient(circle at 50% 34%, rgba(220,200,255,0.5), rgba(113,50,245,0.32) 52%, rgba(13,5,36,0.5) 78%); border: 2px solid rgba(201,168,255,0.4); box-shadow: inset 0 3px 8px rgba(255,255,255,0.25), 0 8px 16px rgba(0,0,0,0.45); }
+        .shop-item-icon svg { width: 56px; height: 56px; }
+        .shop-item-price { background: rgba(113,50,245,0.28); border: 1.5px solid rgba(201,168,255,0.55); border-radius: 999px; padding: 3px 13px; color: #efe6ff; box-shadow: inset 0 1px 0 rgba(255,255,255,0.3); }
+        .shop-item-price.cant-afford { color: #ff9a9a; border-color: rgba(255,122,122,0.6); background: rgba(160,30,40,0.25); }
+        .shop-item-btn { border-radius: 12px; padding: 9px 0; font-size: 16px; letter-spacing: 1px; }
+        .shop-item-btn.buy { background: linear-gradient(180deg,#c9a8ff,#8a5cff 42%,#7132F5 68%,#4b1fa8); box-shadow: 0 4px 0 #2c0f66, 0 8px 16px rgba(113,50,245,0.5), inset 0 2px 0 rgba(255,255,255,0.5); }
+        .shop-item-btn.equip { background: linear-gradient(180deg,#5fe3b3,#1d9e74 60%,#14755a); box-shadow: 0 4px 0 #0b4a38, 0 8px 16px rgba(29,158,116,0.4), inset 0 2px 0 rgba(255,255,255,0.45); }
+        #shop-tryon-bar { background: linear-gradient(165deg, rgba(138,92,255,0.4), rgba(42,20,96,0.55)); box-shadow: 0 0 20px rgba(113,50,245,0.45); }
+        #shop-tryon-buy { background: linear-gradient(180deg,#c9a8ff,#8a5cff 42%,#7132F5 68%,#4b1fa8); box-shadow: 0 4px 0 #2c0f66, inset 0 2px 0 rgba(255,255,255,0.5); }
+        /* Leaderboard / game over same language */
+        #leaderboard-screen, #daily-screen { background: radial-gradient(ellipse 80% 44% at 50% -6%, rgba(138,92,255,0.45), transparent 65%), linear-gradient(160deg, #150a33 0%, #24104f 55%, #120826 100%); }
+        #leaderboard-title, #daily-title { background: linear-gradient(180deg,#fff,#c9a8ff); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; filter: drop-shadow(0 2px 0 #2a1a5e) drop-shadow(0 0 12px rgba(113,50,245,0.6)); }
+        .lb-row { background: linear-gradient(165deg, rgba(64,32,128,0.5), rgba(16,7,42,0.65)); box-shadow: inset 0 1px 0 rgba(255,255,255,0.12), 0 6px 14px rgba(0,0,0,0.35); }
+        .stats-container { background: linear-gradient(165deg, rgba(64,32,128,0.6), rgba(16,7,42,0.75)); border-color: rgba(201,168,255,0.65); box-shadow: inset 0 2px 0 rgba(255,255,255,0.15), 0 0 30px rgba(113,50,245,0.5), 0 16px 30px rgba(0,0,0,0.45); }
+        @media (max-width: 760px) {
+            #shop-title { font-size: 25px; } .shop-drop-ico { width: 23px; height: 23px; }
+            .shop-item-icon { width: 62px; height: 62px; } .shop-item-icon svg { width: 46px; height: 46px; }
+        }
+        @media (max-width: 600px) { .logo-start { width: min(94vw, 400px); } .logo-username { width: min(96vw, 430px); } }
     </style>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 </head>
@@ -287,13 +341,50 @@
 <div id="fx-boost-tint"></div>
 <div id="fx-vignette"></div>
 <div id="fx-flash"></div>
-<div id="loading-screen"><div class="loading-spinner"></div><div class="loading-text">LOADING ROBLOX...</div></div>
+<div id="loading-screen"><div class="surfens-logo logo-loading" role="img" aria-label="Roblox Surfens on Ink"><svg viewBox="0 0 660 310" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<linearGradient id="faceL" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".34" stop-color="#efe6ff"/><stop offset=".58" stop-color="#c9a8ff"/><stop offset=".82" stop-color="#8a5cff"/><stop offset="1" stop-color="#7132F5"/></linearGradient>
+<linearGradient id="face2L" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".45" stop-color="#dcc8ff"/><stop offset=".78" stop-color="#9d6bff"/><stop offset="1" stop-color="#5b21d6"/></linearGradient>
+<linearGradient id="dropL" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c9a8ff"/><stop offset=".55" stop-color="#7132F5"/><stop offset="1" stop-color="#3b1478"/></linearGradient>
+<linearGradient id="swooshL" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#7132F5" stop-opacity="0"/><stop offset=".35" stop-color="#9d6bff"/><stop offset=".75" stop-color="#e6dcff"/><stop offset="1" stop-color="#7132F5" stop-opacity="0"/></linearGradient>
+</defs>
+<g transform="rotate(-3 330 155)">
+<path d="M86 196 C70 128 150 66 268 54 C392 42 540 66 574 126 C606 182 548 238 430 254 C306 270 104 262 86 196Z" fill="#2a1a5e" opacity=".55"/>
+<path d="M104 190 C96 132 168 80 272 70 C386 59 516 80 548 128 C576 172 524 220 424 234 C314 249 116 244 104 190Z" fill="#7132F5" opacity=".28"/>
+<g stroke="#b79cff" stroke-linecap="round" opacity=".8"><path d="M28 108 H118" stroke-width="7"/><path d="M14 140 H92" stroke-width="5"/><path d="M40 76 H112" stroke-width="5"/></g>
+<g fill="#9d6bff"><circle cx="596" cy="84" r="7"/><circle cx="618" cy="118" r="4.5"/><circle cx="72" cy="238" r="5"/><circle cx="100" cy="258" r="3.5"/></g>
+<text x="334" y="112" text-anchor="middle" font-family="Bangers, cursive" font-size="84" letter-spacing="10" fill="#140a33">ROBLOX</text>
+<text x="330" y="104" text-anchor="middle" font-family="Bangers, cursive" font-size="84" letter-spacing="10" fill="url(#faceL)" stroke="#1c0b45" stroke-width="9" paint-order="stroke" stroke-linejoin="round">ROBLOX</text>
+<text x="336" y="224" text-anchor="middle" font-family="Bangers, cursive" font-size="120" letter-spacing="3" fill="#140a33">SURFENS</text>
+<text x="330" y="214" text-anchor="middle" font-family="Bangers, cursive" font-size="120" letter-spacing="3" fill="url(#face2L)" stroke="#1c0b45" stroke-width="11" paint-order="stroke" stroke-linejoin="round">SURFENS</text>
+<path d="M112 238 C240 258 430 258 552 232 L546 246 C424 274 238 272 118 250Z" fill="url(#swooshL)"/>
+<g transform="translate(566 128) rotate(14)"><path d="M0 -34 C10 -14 22 -4 22 10 a22 22 0 1 1 -44 0 C-22 -4 -10 -14 0 -34Z" fill="url(#dropL)" stroke="#e6dcff" stroke-width="3.5"/><ellipse cx="-8" cy="12" rx="5" ry="9" fill="#fff" opacity=".75" transform="rotate(-18 -8 12)"/></g>
+<g transform="translate(452 252) rotate(-4)"><rect x="-78" y="-21" width="156" height="42" rx="21" fill="url(#dropL)" stroke="#e6dcff" stroke-width="2.5"/><path d="M-52 -11 C-47 -2 -42 2 -42 8 a10 10 0 1 1 -20 0 C-62 2 -57 -2 -52 -11Z" fill="#fff"/><text x="14" y="9" text-anchor="middle" font-family="Bangers, cursive" font-size="27" letter-spacing="3" fill="#fff">ON INK</text></g>
+</g></svg></div><div class="loading-spinner"></div><div class="loading-text">LOADING...</div></div>
 
 <!-- ════════════ USERNAME SCREEN ════════════ -->
 <div id="username-screen">
-    <div class="username-title">ROBLOX SURFENS</div>
+    <div class="surfens-logo logo-username" role="img" aria-label="Roblox Surfens on Ink"><svg viewBox="0 0 660 310" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<linearGradient id="faceU" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".34" stop-color="#efe6ff"/><stop offset=".58" stop-color="#c9a8ff"/><stop offset=".82" stop-color="#8a5cff"/><stop offset="1" stop-color="#7132F5"/></linearGradient>
+<linearGradient id="face2U" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".45" stop-color="#dcc8ff"/><stop offset=".78" stop-color="#9d6bff"/><stop offset="1" stop-color="#5b21d6"/></linearGradient>
+<linearGradient id="dropU" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c9a8ff"/><stop offset=".55" stop-color="#7132F5"/><stop offset="1" stop-color="#3b1478"/></linearGradient>
+<linearGradient id="swooshU" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#7132F5" stop-opacity="0"/><stop offset=".35" stop-color="#9d6bff"/><stop offset=".75" stop-color="#e6dcff"/><stop offset="1" stop-color="#7132F5" stop-opacity="0"/></linearGradient>
+</defs>
+<g transform="rotate(-3 330 155)">
+<path d="M86 196 C70 128 150 66 268 54 C392 42 540 66 574 126 C606 182 548 238 430 254 C306 270 104 262 86 196Z" fill="#2a1a5e" opacity=".55"/>
+<path d="M104 190 C96 132 168 80 272 70 C386 59 516 80 548 128 C576 172 524 220 424 234 C314 249 116 244 104 190Z" fill="#7132F5" opacity=".28"/>
+<g stroke="#b79cff" stroke-linecap="round" opacity=".8"><path d="M28 108 H118" stroke-width="7"/><path d="M14 140 H92" stroke-width="5"/><path d="M40 76 H112" stroke-width="5"/></g>
+<g fill="#9d6bff"><circle cx="596" cy="84" r="7"/><circle cx="618" cy="118" r="4.5"/><circle cx="72" cy="238" r="5"/><circle cx="100" cy="258" r="3.5"/></g>
+<text x="334" y="112" text-anchor="middle" font-family="Bangers, cursive" font-size="84" letter-spacing="10" fill="#140a33">ROBLOX</text>
+<text x="330" y="104" text-anchor="middle" font-family="Bangers, cursive" font-size="84" letter-spacing="10" fill="url(#faceU)" stroke="#1c0b45" stroke-width="9" paint-order="stroke" stroke-linejoin="round">ROBLOX</text>
+<text x="336" y="224" text-anchor="middle" font-family="Bangers, cursive" font-size="120" letter-spacing="3" fill="#140a33">SURFENS</text>
+<text x="330" y="214" text-anchor="middle" font-family="Bangers, cursive" font-size="120" letter-spacing="3" fill="url(#face2U)" stroke="#1c0b45" stroke-width="11" paint-order="stroke" stroke-linejoin="round">SURFENS</text>
+<path d="M112 238 C240 258 430 258 552 232 L546 246 C424 274 238 272 118 250Z" fill="url(#swooshU)"/>
+<g transform="translate(566 128) rotate(14)"><path d="M0 -34 C10 -14 22 -4 22 10 a22 22 0 1 1 -44 0 C-22 -4 -10 -14 0 -34Z" fill="url(#dropU)" stroke="#e6dcff" stroke-width="3.5"/><ellipse cx="-8" cy="12" rx="5" ry="9" fill="#fff" opacity=".75" transform="rotate(-18 -8 12)"/></g>
+<g transform="translate(452 252) rotate(-4)"><rect x="-78" y="-21" width="156" height="42" rx="21" fill="url(#dropU)" stroke="#e6dcff" stroke-width="2.5"/><path d="M-52 -11 C-47 -2 -42 2 -42 8 a10 10 0 1 1 -20 0 C-62 2 -57 -2 -52 -11Z" fill="#fff"/><text x="14" y="9" text-anchor="middle" font-family="Bangers, cursive" font-size="27" letter-spacing="3" fill="#fff">ON INK</text></g>
+</g></svg></div>
     <div class="username-subtitle">ENTER YOUR NAME, RUNNER!</div>
-    <div class="ink-badge"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 4 C39 18 47 26 47 38 a15 15 0 1 1 -30 0 C17 26 25 18 32 4z" fill="#ffffff"/><ellipse cx="25" cy="39" rx="3.6" ry="6.5" fill="#7132F5" opacity="0.55" transform="rotate(-18 25 39)"/></svg>ON INK</div>
     <div class="username-form">
         <div class="username-input-wrap">
             <input type="text" id="username-input" placeholder="Type your username..." maxlength="16" autocomplete="off" />
@@ -330,9 +421,27 @@
 <button class="btn-change-user" id="btn-change-user" title="Change Username">&#x1F464;</button>
 <div id="controls-hint" class="ui-overlay">Swipe: Up Jump | Down Slide | Left/Right Move | Space: Jump</div>
 <div id="start-screen" style="display:none;">
-    <div class="game-title">ROBLOX SURFENS</div>
+    <div class="surfens-logo logo-start" role="img" aria-label="Roblox Surfens on Ink"><svg viewBox="0 0 660 310" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<linearGradient id="faceS" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".34" stop-color="#efe6ff"/><stop offset=".58" stop-color="#c9a8ff"/><stop offset=".82" stop-color="#8a5cff"/><stop offset="1" stop-color="#7132F5"/></linearGradient>
+<linearGradient id="face2S" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".45" stop-color="#dcc8ff"/><stop offset=".78" stop-color="#9d6bff"/><stop offset="1" stop-color="#5b21d6"/></linearGradient>
+<linearGradient id="dropS" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c9a8ff"/><stop offset=".55" stop-color="#7132F5"/><stop offset="1" stop-color="#3b1478"/></linearGradient>
+<linearGradient id="swooshS" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#7132F5" stop-opacity="0"/><stop offset=".35" stop-color="#9d6bff"/><stop offset=".75" stop-color="#e6dcff"/><stop offset="1" stop-color="#7132F5" stop-opacity="0"/></linearGradient>
+</defs>
+<g transform="rotate(-3 330 155)">
+<path d="M86 196 C70 128 150 66 268 54 C392 42 540 66 574 126 C606 182 548 238 430 254 C306 270 104 262 86 196Z" fill="#2a1a5e" opacity=".55"/>
+<path d="M104 190 C96 132 168 80 272 70 C386 59 516 80 548 128 C576 172 524 220 424 234 C314 249 116 244 104 190Z" fill="#7132F5" opacity=".28"/>
+<g stroke="#b79cff" stroke-linecap="round" opacity=".8"><path d="M28 108 H118" stroke-width="7"/><path d="M14 140 H92" stroke-width="5"/><path d="M40 76 H112" stroke-width="5"/></g>
+<g fill="#9d6bff"><circle cx="596" cy="84" r="7"/><circle cx="618" cy="118" r="4.5"/><circle cx="72" cy="238" r="5"/><circle cx="100" cy="258" r="3.5"/></g>
+<text x="334" y="112" text-anchor="middle" font-family="Bangers, cursive" font-size="84" letter-spacing="10" fill="#140a33">ROBLOX</text>
+<text x="330" y="104" text-anchor="middle" font-family="Bangers, cursive" font-size="84" letter-spacing="10" fill="url(#faceS)" stroke="#1c0b45" stroke-width="9" paint-order="stroke" stroke-linejoin="round">ROBLOX</text>
+<text x="336" y="224" text-anchor="middle" font-family="Bangers, cursive" font-size="120" letter-spacing="3" fill="#140a33">SURFENS</text>
+<text x="330" y="214" text-anchor="middle" font-family="Bangers, cursive" font-size="120" letter-spacing="3" fill="url(#face2S)" stroke="#1c0b45" stroke-width="11" paint-order="stroke" stroke-linejoin="round">SURFENS</text>
+<path d="M112 238 C240 258 430 258 552 232 L546 246 C424 274 238 272 118 250Z" fill="url(#swooshS)"/>
+<g transform="translate(566 128) rotate(14)"><path d="M0 -34 C10 -14 22 -4 22 10 a22 22 0 1 1 -44 0 C-22 -4 -10 -14 0 -34Z" fill="url(#dropS)" stroke="#e6dcff" stroke-width="3.5"/><ellipse cx="-8" cy="12" rx="5" ry="9" fill="#fff" opacity=".75" transform="rotate(-18 -8 12)"/></g>
+<g transform="translate(452 252) rotate(-4)"><rect x="-78" y="-21" width="156" height="42" rx="21" fill="url(#dropS)" stroke="#e6dcff" stroke-width="2.5"/><path d="M-52 -11 C-47 -2 -42 2 -42 8 a10 10 0 1 1 -20 0 C-62 2 -57 -2 -52 -11Z" fill="#fff"/><text x="14" y="9" text-anchor="middle" font-family="Bangers, cursive" font-size="27" letter-spacing="3" fill="#fff">ON INK</text></g>
+</g></svg></div>
     <div class="game-subtitle">3D ENDLESS RUNNER</div>
-    <div class="ink-badge"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 4 C39 18 47 26 47 38 a15 15 0 1 1 -30 0 C17 26 25 18 32 4z" fill="#ffffff"/><ellipse cx="25" cy="39" rx="3.6" ry="6.5" fill="#7132F5" opacity="0.55" transform="rotate(-18 25 39)"/></svg>ON INK</div>
     <div id="welcome-text" style="font-family:'Bangers',cursive;font-size:22px;letter-spacing:1px;color:#fff;text-shadow:0 2px 0 rgba(0,0,0,0.6), 0 4px 8px rgba(0,0,0,0.5);margin-bottom:14px;">Welcome, <span id="welcome-username" style="color:#cdb4ff;">Player</span>!</div>
     <div class="character-select">
         <div class="char-card selected" data-char="jake"><div class="char-thumb" id="char-thumb-jake"><div class="char-emoji">&#x1F9E2;</div></div><div class="char-name">Jake</div></div>
@@ -363,7 +472,7 @@
 <!-- ════════════ SHOP SYSTEM SCREEN (Ink rebuild) ════════════ -->
 <div id="shop-screen">
     <div id="shop-header">
-        <div id="shop-title"><span class="ink-drop">&#x1F4A7;</span> INK SHOP</div>
+        <div id="shop-title"><svg class="shop-drop-ico" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="shopdrop" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c9a8ff"/><stop offset=".55" stop-color="#7132F5"/><stop offset="1" stop-color="#3b1478"/></linearGradient></defs><path d="M32 3 C40 19 49 28 49 40 a17 17 0 1 1 -34 0 C15 28 24 19 32 3z" fill="url(#shopdrop)" stroke="#e6dcff" stroke-width="2.5"/><ellipse cx="24" cy="41" rx="4" ry="7.5" fill="#fff" opacity=".8" transform="rotate(-18 24 41)"/></svg><span>INK SHOP</span></div>
         <div id="shop-balance"><span class="coin-ico">&#x1F4A7;</span><span class="coin-amt" id="shop-coin-amt">0</span><span class="coin-lbl">DROPS</span></div>
         <button id="shop-close" aria-label="Close shop">&#x2715;</button>
     </div>
@@ -4429,7 +4538,7 @@ const game = new SubwaySurfers3D();
             const afford = coins >= item.price;
 
             const card = document.createElement('div');
-            card.className = 'shop-item-card' + (isTrying ? ' trying' : isEquipped ? ' equipped' : own ? ' owned-not-equipped' : '');
+            card.className = 'shop-item-card rarity-card-' + item.rarity + (isTrying ? ' trying' : isEquipped ? ' equipped' : own ? ' owned-not-equipped' : '');
             card.innerHTML =
                 '<div class="rarity-badge rarity-' + item.rarity + '">' + RARITY_LABEL[item.rarity] + '</div>' +
                 (isTrying ? '<div class="trying-tag">TRYING</div>' : isEquipped ? '<div class="equipped-tag">WORN</div>' : '') +
