@@ -88,62 +88,102 @@
         @keyframes spin { to { transform: rotate(360deg); } }
         @media (max-width: 600px) { .char-card { width: 76px; height: 104px; padding-top: 6px; } .char-thumb { width: 64px; height: 70px; } .char-name { font-size: 13px; margin-bottom: 5px; } .character-select { gap: 8px; margin: 10px 0; max-width: 360px; } .ink-badge { margin-bottom: 12px; } .game-title { font-size: 48px; } .game-subtitle { font-size: 20px; } .btn { font-size: 22px; padding: 12px 35px; } .hud-item .value { font-size: 18px; } .score-value { font-size: 24px !important; } }
 
-        /* ════════════ SHOP SYSTEM STYLES ════════════ */
-        #shop-screen { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: linear-gradient(160deg, #150a33 0%, #24104f 55%, #120826 100%); display: none; flex-direction: column; z-index: 150; pointer-events: all; }
-        #shop-header { display: flex; align-items: center; justify-content: space-between; padding: 14px 22px; background: rgba(20,6,50,0.55); border-bottom: 2px solid rgba(113,50,245,0.65); flex-shrink: 0; }
-        #shop-title { font-family: 'Bangers', cursive; font-size: 30px; color: #d9c8ff; text-shadow: 2px 2px 0 rgba(75,31,168,0.9), 0 0 18px rgba(113,50,245,0.65); transform: rotate(-2deg); }
-        #shop-balance { display: flex; align-items: center; gap: 8px; background: rgba(255,165,0,0.15); border: 2px solid #FFA500; border-radius: 30px; padding: 6px 18px; }
-        #shop-balance .coin-ico { font-size: 20px; }
-        #shop-balance .coin-amt { font-family: 'Bangers', cursive; font-size: 22px; color: #FFA500; }
-        #shop-close { width: 38px; height: 38px; border-radius: 50%; background: rgba(255,255,255,0.1); border: 2px solid rgba(255,255,255,0.3); color: white; font-size: 18px; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+        /* ════════════ SHOP SYSTEM STYLES (Ink rebuild) ════════════ */
+        #shop-screen { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: radial-gradient(ellipse at 50% -10%, #3a1a7e 0%, #1c0f42 55%, #0d0524 100%); display: none; flex-direction: column; z-index: 150; pointer-events: all; overflow: hidden; }
+        #shop-header { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 18px; background: rgba(16,5,40,0.65); border-bottom: 2px solid rgba(113,50,245,0.65); flex-shrink: 0; }
+        #shop-title { font-family: 'Bangers', cursive; font-size: 30px; letter-spacing: 1px; color: #e6dcff; text-shadow: 2px 2px 0 rgba(75,31,168,0.9), 0 0 18px rgba(113,50,245,0.7); transform: rotate(-2deg); }
+        #shop-title .ink-drop { color: #9d6bff; }
+        #shop-balance { display: flex; align-items: center; gap: 7px; background: rgba(113,50,245,0.18); border: 2px solid #9d6bff; border-radius: 30px; padding: 5px 16px; box-shadow: 0 0 14px rgba(113,50,245,0.45); }
+        #shop-balance .coin-ico { font-size: 18px; }
+        #shop-balance .coin-amt { font-family: 'Bangers', cursive; font-size: 22px; color: #e6dcff; letter-spacing: 1px; }
+        #shop-balance .coin-lbl { font-size: 10px; font-weight: 800; color: #b79cff; letter-spacing: 1px; }
+        #shop-close { width: 38px; height: 38px; border-radius: 50%; background: rgba(255,255,255,0.08); border: 2px solid rgba(183,156,255,0.5); color: white; font-size: 17px; cursor: pointer; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
         #shop-close:hover { background: rgba(255,107,107,0.3); border-color: #FF6B6B; }
-        #shop-body { flex: 1; display: flex; overflow: hidden; }
-        #shop-main { flex: 1.3; display: flex; flex-direction: column; overflow: hidden; padding: 16px 18px; }
-        #shop-tabs { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; flex-shrink: 0; }
-        .shop-tab { font-family: 'Bangers', cursive; font-size: 15px; letter-spacing: 0.5px; color: rgba(255,255,255,0.7); background: rgba(255,255,255,0.06); border: 2px solid rgba(255,255,255,0.15); border-radius: 20px; padding: 7px 16px; cursor: pointer; transition: all 0.15s; }
-        .shop-tab:hover { background: rgba(255,255,255,0.12); color: white; }
-        .shop-tab.active { background: linear-gradient(180deg, #8a5cff, #7132F5 60%, #4b1fa8); color: white; border-color: #a78bfa; box-shadow: 0 0 14px rgba(113,50,245,0.55); }
-        #shop-char-tabs { display: flex; gap: 6px; margin-bottom: 12px; flex-shrink: 0; }
-        .shop-char-tab { font-family: 'Bangers', cursive; font-size: 13px; color: rgba(255,255,255,0.65); background: rgba(255,255,255,0.04); border: 2px solid rgba(255,255,255,0.1); border-radius: 14px; padding: 5px 12px; cursor: pointer; }
-        .shop-char-tab.active { background: rgba(113,50,245,0.35); border-color: #9d6bff; color: #e6dcff; box-shadow: 0 0 12px rgba(113,50,245,0.5); }
-        #shop-grid-wrap { flex: 1; overflow-y: auto; padding-right: 4px; }
-        #shop-grid-wrap::-webkit-scrollbar { width: 6px; }
-        #shop-grid-wrap::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.2); border-radius: 3px; }
-        #shop-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 12px; padding-bottom: 10px; }
-        .shop-item-card { position: relative; background: rgba(255,255,255,0.06); border: 2px solid rgba(255,255,255,0.12); border-radius: 14px; padding: 12px 8px 10px; display: flex; flex-direction: column; align-items: center; text-align: center; transition: all 0.18s; cursor: pointer; }
-        .shop-item-card:hover { transform: translateY(-3px); border-color: rgba(255,255,255,0.3); }
-        .shop-item-card.equipped { border-color: #9d6bff; background: rgba(113,50,245,0.18); box-shadow: 0 0 14px rgba(113,50,245,0.5); }
-        .shop-item-card.owned-not-equipped { border-color: rgba(255,255,255,0.25); }
-        .rarity-badge { position: absolute; top: 6px; left: 6px; font-size: 9px; font-weight: 900; padding: 2px 7px; border-radius: 8px; text-transform: uppercase; letter-spacing: 0.5px; }
-        .rarity-common { background: #6c7a89; color: white; }
-        .rarity-rare { background: #2980ff; color: white; }
-        .rarity-epic { background: linear-gradient(90deg,#a55eea,#fd79a8); color: white; }
-        .shop-item-icon { font-size: 40px; margin: 14px 0 8px; filter: drop-shadow(0 4px 6px rgba(0,0,0,0.4)); }
-        .shop-item-name { font-family: 'Bangers', cursive; font-size: 14px; color: white; margin-bottom: 6px; line-height: 1.1; min-height: 16px; }
-        .shop-item-price { font-size: 13px; font-weight: 700; color: #FFA500; display: flex; align-items: center; gap: 3px; justify-content: center; margin-bottom: 8px; }
-        .shop-item-price .free-tag { color: #4ECDC4; }
-        .shop-item-btn { width: 100%; border: none; border-radius: 10px; padding: 7px 0; font-family: 'Bangers', cursive; font-size: 13px; cursor: pointer; letter-spacing: 0.5px; color: white; transition: all 0.12s; }
-        .shop-item-btn:active { transform: scale(0.95); }
-        .shop-item-btn.buy { background: #FFA500; } .shop-item-btn.buy:hover { background: #FF9100; }
-        .shop-item-btn.buy:disabled { background: #555; color: rgba(255,255,255,0.5); cursor: not-allowed; }
-        .shop-item-btn.equip { background: linear-gradient(180deg, #8a5cff, #7132F5 60%, #4b1fa8); color: white; } .shop-item-btn.equip:hover { filter: brightness(1.1); }
-        .shop-item-btn.unequip { background: rgba(255,255,255,0.15); border: 1px solid rgba(255,255,255,0.3); } .shop-item-btn.unequip:hover { background: rgba(255,107,107,0.3); }
-        .equipped-tag { position: absolute; top: 6px; right: 6px; background: #7132F5; color: white; font-size: 9px; font-weight: 900; padding: 2px 7px; border-radius: 8px; }
-        #shop-preview { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; padding: 16px; border-left: 2px solid rgba(255,255,255,0.08); background: rgba(0,0,0,0.18); min-width: 220px; }
-        #shop-preview-canvas-wrap { width: 100%; max-width: 260px; height: 260px; border-radius: 16px; border: 2px solid rgba(157,107,255,0.4); background: radial-gradient(circle at 50% 30%, rgba(113,50,245,0.30), rgba(13,5,36,0.55)); position: relative; overflow: hidden; flex-shrink: 0; }
+        #shop-body { flex: 1; display: flex; min-height: 0; }
+        /* Preview column */
+        #shop-preview { width: 320px; flex-shrink: 0; display: flex; flex-direction: column; align-items: center; padding: 16px 14px; border-right: 2px solid rgba(113,50,245,0.35); background: rgba(10,3,30,0.35); overflow-y: auto; }
+        #shop-preview-stage { display: flex; align-items: center; gap: 6px; width: 100%; justify-content: center; }
+        .shop-char-arrow { width: 40px; height: 64px; border-radius: 14px; border: 2px solid rgba(157,107,255,0.55); background: rgba(113,50,245,0.18); color: #e6dcff; font-size: 22px; cursor: pointer; flex-shrink: 0; }
+        .shop-char-arrow:hover { background: rgba(113,50,245,0.4); }
+        .shop-char-arrow:active { transform: scale(0.94); }
+        #shop-preview-canvas-wrap { width: 220px; height: 300px; border-radius: 18px; border: 2px solid rgba(157,107,255,0.55); background: radial-gradient(circle at 50% 26%, rgba(157,107,255,0.38), rgba(13,5,36,0.65) 72%); box-shadow: inset 0 0 34px rgba(113,50,245,0.35), 0 8px 24px rgba(0,0,0,0.45); position: relative; overflow: hidden; flex-shrink: 0; }
         #shop-preview-canvas-wrap canvas { width: 100% !important; height: 100% !important; display: block; }
-        #shop-preview-name { font-family: 'Bangers', cursive; font-size: 22px; color: #d9c8ff; margin-top: 12px; text-shadow: 1px 1px 0 rgba(0,0,0,0.4); }
-        #shop-preview-slots { width: 100%; max-width: 260px; margin-top: 14px; display: flex; flex-direction: column; gap: 6px; }
-        .preview-slot-row { display: flex; align-items: center; justify-content: space-between; background: rgba(255,255,255,0.05); border-radius: 8px; padding: 6px 10px; font-size: 12px; color: rgba(255,255,255,0.85); }
-        .preview-slot-row .slot-label { display: flex; align-items: center; gap: 6px; opacity: 0.7; }
-        .preview-slot-row .slot-val { font-weight: 700; color: #cdb4ff; max-width: 130px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-        .preview-slot-row .slot-clear { cursor: pointer; color: rgba(255,107,107,0.85); font-size: 14px; padding: 0 4px; }
-        .preview-slot-row .slot-clear:hover { color: #FF6B6B; }
-        .shop-toast { position: absolute; top: 90px; left: 50%; transform: translateX(-50%); background: rgba(0,0,0,0.85); border: 2px solid #FFD700; color: #FFD700; font-family: 'Bangers', cursive; font-size: 16px; padding: 10px 24px; border-radius: 30px; z-index: 300; opacity: 0; transition: opacity 0.25s, transform 0.25s; pointer-events: none; }
+        #shop-preview-name { font-family: 'Bangers', cursive; font-size: 27px; letter-spacing: 1px; color: #e6dcff; margin-top: 10px; text-shadow: 2px 2px 0 rgba(75,31,168,0.9); }
+        #shop-preview-hint { font-size: 11.5px; color: rgba(214,198,255,0.75); margin-top: 2px; text-align: center; }
+        #shop-tryon-bar { display: none; width: 100%; max-width: 280px; margin-top: 12px; background: rgba(113,50,245,0.22); border: 2px dashed rgba(183,156,255,0.7); border-radius: 14px; padding: 10px 12px; text-align: center; }
+        #shop-tryon-bar.show { display: block; }
+        #shop-tryon-name { font-family: 'Bangers', cursive; font-size: 17px; color: #fff; letter-spacing: 0.5px; }
+        #shop-tryon-sub { font-size: 11px; color: rgba(214,198,255,0.85); margin: 2px 0 8px; }
+        #shop-tryon-actions { display: flex; gap: 8px; }
+        #shop-tryon-buy { flex: 1; border: none; border-radius: 10px; padding: 9px 0; font-family: 'Bangers', cursive; font-size: 16px; letter-spacing: 0.5px; color: #fff; background: linear-gradient(180deg, #8a5cff, #7132F5 60%, #4b1fa8); cursor: pointer; box-shadow: 0 4px 0 #2c0f66; }
+        #shop-tryon-buy:disabled { background: #4a4360; color: rgba(255,255,255,0.55); box-shadow: none; cursor: not-allowed; }
+        #shop-tryon-clear { border: 2px solid rgba(183,156,255,0.5); border-radius: 10px; padding: 9px 14px; font-family: 'Bangers', cursive; font-size: 14px; color: #e6dcff; background: rgba(255,255,255,0.06); cursor: pointer; }
+        #shop-preview-slots { width: 100%; max-width: 280px; margin-top: 14px; display: flex; flex-direction: column; gap: 5px; }
+        .preview-slot-row { display: flex; align-items: center; justify-content: space-between; background: rgba(255,255,255,0.05); border: 1px solid rgba(157,107,255,0.22); border-radius: 9px; padding: 6px 10px; font-size: 12px; color: rgba(255,255,255,0.88); }
+        .preview-slot-row .slot-label { opacity: 0.72; font-weight: 700; }
+        .preview-slot-row .slot-val { font-weight: 800; color: #cdb4ff; max-width: 140px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .preview-slot-row .slot-val.trying { color: #ffd166; }
+        .preview-slot-row .slot-clear { cursor: pointer; color: rgba(255,150,150,0.9); font-size: 14px; padding: 0 3px; }
+        /* Catalog column */
+        #shop-main { flex: 1; display: flex; flex-direction: column; min-width: 0; padding: 14px 16px 10px; }
+        #shop-tabs { display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; flex-shrink: 0; }
+        .shop-tab { font-family: 'Bangers', cursive; font-size: 16px; letter-spacing: 0.6px; color: rgba(230,220,255,0.78); background: rgba(255,255,255,0.05); border: 2px solid rgba(157,107,255,0.35); border-radius: 20px; padding: 7px 16px; cursor: pointer; transition: all 0.15s; }
+        .shop-tab:hover { background: rgba(113,50,245,0.25); color: #fff; }
+        .shop-tab.active { background: linear-gradient(180deg, #8a5cff, #7132F5 60%, #4b1fa8); color: white; border-color: #c4a8ff; box-shadow: 0 0 16px rgba(113,50,245,0.65); }
+        #shop-grid-wrap { flex: 1; overflow-y: auto; min-height: 0; padding: 2px 4px 8px 2px; }
+        #shop-grid-wrap::-webkit-scrollbar { width: 6px; }
+        #shop-grid-wrap::-webkit-scrollbar-thumb { background: rgba(157,107,255,0.45); border-radius: 3px; }
+        #shop-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(138px, 1fr)); gap: 12px; }
+        .shop-item-card { position: relative; background: linear-gradient(165deg, rgba(113,50,245,0.16), rgba(255,255,255,0.04)); border: 2px solid rgba(157,107,255,0.32); border-radius: 16px; padding: 12px 9px 11px; display: flex; flex-direction: column; align-items: center; text-align: center; transition: all 0.16s; cursor: pointer; }
+        .shop-item-card:hover { transform: translateY(-3px); border-color: rgba(196,168,255,0.75); }
+        .shop-item-card.equipped { border-color: #9d6bff; background: linear-gradient(165deg, rgba(113,50,245,0.38), rgba(113,50,245,0.12)); box-shadow: 0 0 16px rgba(113,50,245,0.55); }
+        .shop-item-card.trying { border-color: #ffd166; border-style: dashed; box-shadow: 0 0 16px rgba(255,209,102,0.35); }
+        .shop-item-card.owned-not-equipped { border-color: rgba(196,168,255,0.55); }
+        .rarity-badge { position: absolute; top: 7px; left: 7px; font-size: 9px; font-weight: 900; padding: 2px 7px; border-radius: 8px; text-transform: uppercase; letter-spacing: 0.6px; }
+        .rarity-common { background: #5b5470; color: #e6dcff; }
+        .rarity-rare { background: linear-gradient(90deg, #7132F5, #9d6bff); color: white; }
+        .rarity-epic { background: linear-gradient(90deg, #b8860b, #ffd700); color: #3a2a00; }
+        .equipped-tag { position: absolute; top: 7px; right: 7px; background: #7132F5; color: white; font-size: 9px; font-weight: 900; padding: 2px 7px; border-radius: 8px; letter-spacing: 0.5px; }
+        .trying-tag { position: absolute; top: 7px; right: 7px; background: #ffd166; color: #4a3200; font-size: 9px; font-weight: 900; padding: 2px 7px; border-radius: 8px; letter-spacing: 0.5px; }
+        .shop-item-icon { width: 62px; height: 62px; margin: 16px 0 6px; display: flex; align-items: center; justify-content: center; background: radial-gradient(circle at 50% 38%, rgba(157,107,255,0.32), rgba(13,5,36,0.35) 75%); border-radius: 50%; }
+        .shop-item-icon svg { width: 46px; height: 46px; filter: drop-shadow(0 4px 6px rgba(0,0,0,0.45)); }
+        .shop-item-name { font-family: 'Bangers', cursive; font-size: 16px; letter-spacing: 0.4px; color: white; margin-bottom: 3px; line-height: 1.08; min-height: 18px; }
+        .shop-item-desc { font-size: 10.5px; color: rgba(214,198,255,0.72); line-height: 1.25; min-height: 26px; margin-bottom: 6px; }
+        .shop-item-price { font-size: 14px; font-weight: 800; color: #cdb4ff; display: flex; align-items: center; gap: 3px; justify-content: center; margin-bottom: 8px; }
+        .shop-item-price.cant-afford { color: #ff7b7b; }
+        .shop-item-price .free-tag { color: #7dffcb; letter-spacing: 0.5px; }
+        .shop-item-btn { width: 100%; border: none; border-radius: 10px; padding: 8px 0; font-family: 'Bangers', cursive; font-size: 15px; cursor: pointer; letter-spacing: 0.6px; color: white; transition: all 0.12s; }
+        .shop-item-btn:active { transform: scale(0.95); }
+        .shop-item-btn.buy { background: linear-gradient(180deg, #8a5cff, #7132F5 60%, #4b1fa8); box-shadow: 0 3px 0 #2c0f66; }
+        .shop-item-btn.buy:hover { filter: brightness(1.12); }
+        .shop-item-btn.buy:disabled { background: #4a4360; color: rgba(255,255,255,0.5); cursor: not-allowed; box-shadow: none; }
+        .shop-item-btn.equip { background: linear-gradient(180deg, #2fbf8f, #1d9e74 60%, #14755a); box-shadow: 0 3px 0 #0b4a38; }
+        .shop-item-btn.unequip { background: rgba(255,255,255,0.14); border: 1px solid rgba(196,168,255,0.45); }
+        .shop-item-btn.unequip:hover { background: rgba(255,107,107,0.3); }
+        .shop-toast { position: absolute; top: 78px; left: 50%; transform: translateX(-50%); background: rgba(16,5,40,0.92); border: 2px solid #9d6bff; color: #e6dcff; font-family: 'Bangers', cursive; font-size: 17px; letter-spacing: 0.5px; padding: 10px 24px; border-radius: 30px; z-index: 300; opacity: 0; transition: opacity 0.25s, transform 0.25s; pointer-events: none; white-space: nowrap; max-width: 92vw; }
         .shop-toast.show { opacity: 1; transform: translateX(-50%) translateY(8px); }
-        @keyframes equipPop { 0% { transform: scale(1); } 35% { transform: scale(1.18); } 100% { transform: scale(1); } }
+        @keyframes equipPop { 0% { transform: scale(1); } 35% { transform: scale(1.045); } 100% { transform: scale(1); } }
         .equip-pop { animation: equipPop 0.35s ease; }
-        @media (max-width: 760px) { #shop-body { flex-direction: column; } #shop-preview { border-left: none; border-top: 2px solid rgba(255,255,255,0.08); flex-direction: row; flex-wrap: wrap; justify-content: center; max-height: 46vh; overflow-y: auto; } #shop-preview-canvas-wrap { max-width: 180px; height: 180px; } #shop-preview-slots { max-width: 100%; } }
+        @media (max-width: 760px) {
+            #shop-header { padding: 10px 12px; }
+            #shop-title { font-size: 23px; white-space: nowrap; }
+            #shop-body { flex-direction: column; }
+            #shop-preview { width: 100%; border-right: none; border-bottom: 2px solid rgba(113,50,245,0.35); padding: 10px 10px 8px; overflow: visible; flex-shrink: 0; }
+            #shop-preview-canvas-wrap { width: 168px; height: 208px; }
+            .shop-char-arrow { width: 38px; height: 56px; }
+            #shop-preview-name { font-size: 23px; margin-top: 6px; }
+            #shop-preview-hint { display: none; }
+            #shop-preview-slots { display: none; }
+            #shop-tryon-bar { max-width: 340px; margin-top: 8px; padding: 8px 10px; }
+            #shop-main { padding: 10px 10px 6px; }
+            #shop-tabs { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 4px; margin-bottom: 8px; scrollbar-width: none; } #shop-tabs::-webkit-scrollbar { display: none; }
+            .shop-tab { flex-shrink: 0; font-size: 15px; padding: 6px 14px; }
+            #shop-grid { grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 9px; }
+            .shop-item-icon { width: 52px; height: 52px; margin-top: 14px; }
+            .shop-item-icon svg { width: 39px; height: 39px; }
+            .shop-item-name { font-size: 14.5px; }
+            .shop-item-desc { display: none; }
+        }
 
         /* ════════════ USERNAME SYSTEM STYLES ════════════ */
         #username-screen { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: radial-gradient(ellipse at center, #2a1a5e 0%, #1c0f42 55%, #0d0524 100%); display: flex; flex-direction: column; align-items: center; justify-content: center; z-index: 250; pointer-events: all; padding: 20px; }
@@ -320,23 +360,35 @@
     <button class="btn btn-leaderboard" id="btn-gameover-leaderboard">&#x1F3C6; LEADERBOARD</button>
 </div>
 
-<!-- ════════════ SHOP SYSTEM SCREEN ════════════ -->
+<!-- ════════════ SHOP SYSTEM SCREEN (Ink rebuild) ════════════ -->
 <div id="shop-screen">
     <div id="shop-header">
-        <div id="shop-title">&#x1F6D2; SHOP</div>
-        <div id="shop-balance"><span class="coin-ico" style="color:#9d6bff;">&#x1F4A7;</span><span class="coin-amt" id="shop-coin-amt">0</span></div>
-        <button id="shop-close">&#x2715;</button>
+        <div id="shop-title"><span class="ink-drop">&#x1F4A7;</span> INK SHOP</div>
+        <div id="shop-balance"><span class="coin-ico">&#x1F4A7;</span><span class="coin-amt" id="shop-coin-amt">0</span><span class="coin-lbl">DROPS</span></div>
+        <button id="shop-close" aria-label="Close shop">&#x2715;</button>
     </div>
     <div id="shop-body">
+        <div id="shop-preview">
+            <div id="shop-preview-stage">
+                <button class="shop-char-arrow" id="shop-char-prev" aria-label="Previous character">&#x276E;</button>
+                <div id="shop-preview-canvas-wrap"></div>
+                <button class="shop-char-arrow" id="shop-char-next" aria-label="Next character">&#x276F;</button>
+            </div>
+            <div id="shop-preview-name">Jake</div>
+            <div id="shop-preview-hint">Tap an item to try it on your runner</div>
+            <div id="shop-tryon-bar">
+                <div id="shop-tryon-name"></div>
+                <div id="shop-tryon-sub"></div>
+                <div id="shop-tryon-actions">
+                    <button id="shop-tryon-buy">BUY</button>
+                    <button id="shop-tryon-clear">TAKE OFF</button>
+                </div>
+            </div>
+            <div id="shop-preview-slots"></div>
+        </div>
         <div id="shop-main">
-            <div id="shop-char-tabs"></div>
             <div id="shop-tabs"></div>
             <div id="shop-grid-wrap"><div id="shop-grid"></div></div>
-        </div>
-        <div id="shop-preview">
-            <div id="shop-preview-canvas-wrap"></div>
-            <div id="shop-preview-name">Jake</div>
-            <div id="shop-preview-slots"></div>
         </div>
     </div>
     <div class="shop-toast" id="shop-toast"></div>
@@ -3766,338 +3818,357 @@ const game = new SubwaySurfers3D();
 })(game);
 
 // ════════════════════════════════════════════════════════════════
-//  SHOP SYSTEM — purely additive, no existing code is modified
-//  Adds Hats / Shirts / Shoes / Gloves / Necklaces, persisted via
-//  localStorage, with a live 3D preview and per-character equips.
+//  INK SHOP — rebuilt from scratch. Ink-themed catalog, tap-to-try-on
+//  preview, real 3D cosmetic models worn in preview AND gameplay,
+//  per-character equips persisted in localStorage (old ids migrated).
 // ════════════════════════════════════════════════════════════════
 (function attachShop(g) {
+    if (typeof THREE === 'undefined') return;
 
-    // ──────────────────────────────────────────────────────────
-    //  ITEM CATALOG
-    // ──────────────────────────────────────────────────────────
     const CATEGORIES = [
-        { id: 'hats',        label: 'Hats',        icon: '🎩', slot: 'hat' },
-        { id: 'shirts',      label: 'Shirts',      icon: '👕', slot: 'shirt' },
-        { id: 'shoes',       label: 'Shoes',       icon: '👟', slot: 'shoes' },
-        { id: 'gloves',      label: 'Gloves',      icon: '🧤', slot: 'gloves' },
-        { id: 'necklaces',   label: 'Necklace',    icon: '📿', slot: 'necklace' }
+        { id: 'hats',      label: 'Hats',     slot: 'hat' },
+        { id: 'shirts',    label: 'Shirts',   slot: 'shirt' },
+        { id: 'shoes',     label: 'Shoes',    slot: 'shoes' },
+        { id: 'gloves',    label: 'Gloves',   slot: 'gloves' },
+        { id: 'necklaces', label: 'Necklace', slot: 'necklace' }
     ];
-
+    const SLOT_LABEL = { hat: 'Hat', shirt: 'Shirt', shoes: 'Shoes', gloves: 'Gloves', necklace: 'Necklace' };
     const CHAR_LIST = [
-        { id: 'jake',   name: 'Jake' },
-        { id: 'tricky', name: 'Tricky' },
-        { id: 'fresh',  name: 'Fresh' },
-        { id: 'yutani', name: 'Yutani' },
-        { id: 'nova',   name: 'Nova' },
-        { id: 'blaze',  name: 'Blaze' },
-        { id: 'miko',   name: 'Miko' },
-        { id: 'ghost',  name: 'Ghost' }
+        { id: 'jake', name: 'Jake' }, { id: 'tricky', name: 'Tricky' },
+        { id: 'fresh', name: 'Fresh' }, { id: 'yutani', name: 'Yutani' },
+        { id: 'nova', name: 'Nova' }, { id: 'blaze', name: 'Blaze' },
+        { id: 'miko', name: 'Miko' }, { id: 'ghost', name: 'Ghost' }
     ];
 
-    // Each item: id, cat, name, icon, rarity (common/rare/epic), price, plus render hints.
+    // Prices vs economy: a decent run pays ~40-90 drops, missions add 50-60.
+    // Commons = 1-2 runs, rares = a few runs, epics = a real goal.
     const ITEMS = [
         // ── HATS ──
-        { id: 'hat_cap_red',     cat: 'hats', name: 'Red Cap',       icon: '🧢', rarity: 'common', price: 250,  style: 'cap',    color: 0xFF6B6B },
-        { id: 'hat_cap_blue',    cat: 'hats', name: 'Blue Cap',      icon: '🧢', rarity: 'common', price: 250,  style: 'cap',    color: 0x3498db },
-        { id: 'hat_beanie',      cat: 'hats', name: 'Beanie',        icon: '🎿', rarity: 'common', price: 350,  style: 'beanie', color: 0x9b59b6 },
-        { id: 'hat_helmet',      cat: 'hats', name: 'Stunt Helmet',  icon: '⛑️', rarity: 'rare',   price: 900,  style: 'helmet', color: 0xf1c40f },
-        { id: 'hat_pirate',      cat: 'hats', name: 'Pirate Hat',    icon: '🏴‍☠️', rarity: 'rare',  price: 1100, style: 'pirate', color: 0x2c3e50 },
-        { id: 'hat_crown',       cat: 'hats', name: 'Gold Crown',    icon: '👑', rarity: 'epic',   price: 2200, style: 'crown',  color: 0xFFD700 },
-        { id: 'hat_halo',        cat: 'hats', name: 'Neon Halo',     icon: '😇', rarity: 'epic',   price: 2000, style: 'halo',   color: 0x00ffff },
-
+        { id: 'hat_ink_cap',    cat: 'hats', name: 'Ink Cap',      style: 'cap',   rarity: 'common', price: 80,   color: 0x7132F5, accent: 0xffffff, desc: 'Purple cap, white droplet' },
+        { id: 'hat_drip_hood',  cat: 'hats', name: 'Droplet Hood', style: 'hood',  rarity: 'rare',   price: 320,  color: 0x4b1fa8, accent: 0x9d6bff, desc: 'Deep-violet hood, glowing rim' },
+        { id: 'hat_neon_visor', cat: 'hats', name: 'Neon Visor',   style: 'visor', rarity: 'rare',   price: 450,  color: 0x19d3ff, accent: 0x7132F5, desc: 'Cyan visor, violet strap' },
+        { id: 'hat_gold_crown', cat: 'hats', name: 'Gold Crown',   style: 'crown', rarity: 'epic',   price: 1200, color: 0xffc21f, accent: 0x9d6bff, desc: 'Gold crown, violet gems' },
         // ── SHIRTS ──
-        { id: 'shirt_crimson',   cat: 'shirts', name: 'Crimson Tee',   icon: '👕', rarity: 'common', price: 200, color: 0xe74c3c },
-        { id: 'shirt_navy',      cat: 'shirts', name: 'Navy Tee',      icon: '👕', rarity: 'common', price: 200, color: 0x2c3e50 },
-        { id: 'shirt_emerald',   cat: 'shirts', name: 'Emerald Tee',   icon: '👕', rarity: 'common', price: 220, color: 0x2ecc71 },
-        { id: 'shirt_hoodie',    cat: 'shirts', name: 'Orange Hoodie', icon: '🧥', rarity: 'rare',   price: 850, color: 0xe67e22 },
-        { id: 'shirt_jersey',    cat: 'shirts', name: 'Sport Jersey',  icon: '🎽', rarity: 'rare',   price: 950, color: 0x1abc9c },
-        { id: 'shirt_gold',      cat: 'shirts', name: 'Golden Jacket', icon: '🥇', rarity: 'epic',   price: 1900, color: 0xFFD700 },
-        { id: 'shirt_galaxy',    cat: 'shirts', name: 'Galaxy Suit',   icon: '🌌', rarity: 'epic',   price: 2400, color: 0x6c5ce7 },
-
+        { id: 'shirt_violet_tee', cat: 'shirts', name: 'Violet Tee',    style: 'tee',    rarity: 'common', price: 70,   color: 0x7132F5, accent: 0xffffff, desc: 'Violet tee, droplet print' },
+        { id: 'shirt_ink_hoodie', cat: 'shirts', name: 'Ink Hoodie',    style: 'hoodie', rarity: 'rare',   price: 300,  color: 0x2a1a5e, accent: 0x9d6bff, desc: 'Dark hoodie, neon droplet' },
+        { id: 'shirt_aurora',     cat: 'shirts', name: 'Aurora Jacket', style: 'aurora', rarity: 'rare',   price: 520,  color: 0x123a6e, accent: 0x2ee6a8, desc: 'Aurora waves over deep blue' },
+        { id: 'shirt_void',       cat: 'shirts', name: 'Void Hoodie',   style: 'void',   rarity: 'epic',   price: 1000, color: 0x0d0524, accent: 0xb79cff, desc: 'Black void, violet stars' },
         // ── SHOES ──
-        { id: 'shoes_white',     cat: 'shoes', name: 'Classic White', icon: '👟', rarity: 'common', price: 220, color: 0xffffff },
-        { id: 'shoes_black',     cat: 'shoes', name: 'Street Black',  icon: '👟', rarity: 'common', price: 220, color: 0x111111 },
-        { id: 'shoes_red',       cat: 'shoes', name: 'Fire Red',      icon: '👟', rarity: 'common', price: 260, color: 0xe74c3c },
-        { id: 'shoes_neon',      cat: 'shoes', name: 'Neon Runners',  icon: '🟢', rarity: 'rare',   price: 800, color: 0x39ff14 },
-        { id: 'shoes_boots',     cat: 'shoes', name: 'Combat Boots',  icon: '🥾', rarity: 'rare',   price: 900, color: 0x6e4b2a },
-        { id: 'shoes_gold',      cat: 'shoes', name: 'Golden Kicks',  icon: '✨', rarity: 'epic',   price: 2100, color: 0xFFD700 },
-
+        { id: 'shoes_drip',   cat: 'shoes', name: 'Drip Runners', style: 'runner', rarity: 'common', price: 90,   color: 0x7132F5, accent: 0xffffff, desc: 'Purple runners, white sole' },
+        { id: 'shoes_neon',   cat: 'shoes', name: 'Neon Soles',   style: 'neon',   rarity: 'rare',   price: 340,  color: 0x1c1033, accent: 0x19d3ff, desc: 'Black shoes, cyan glow sole' },
+        { id: 'shoes_hover',  cat: 'shoes', name: 'Hover Shoes',  style: 'hover',  rarity: 'rare',   price: 650,  color: 0xe6dcff, accent: 0x9d6bff, desc: 'White hover shoes, violet ring' },
+        { id: 'shoes_gold',   cat: 'shoes', name: 'Golden Kicks', style: 'gold',   rarity: 'epic',   price: 1100, color: 0xffc21f, accent: 0x7132F5, desc: 'Solid gold, violet laces' },
         // ── GLOVES ──
-        { id: 'gloves_black',    cat: 'gloves', name: 'Street Gloves',  icon: '🧤', rarity: 'common', price: 200, color: 0x111111 },
-        { id: 'gloves_white',    cat: 'gloves', name: 'Snow Gloves',    icon: '🧤', rarity: 'common', price: 200, color: 0xffffff },
-        { id: 'gloves_red',      cat: 'gloves', name: 'Boxer Gloves',   icon: '🥊', rarity: 'rare',   price: 750, color: 0xe74c3c },
-        { id: 'gloves_neon',     cat: 'gloves', name: 'Neon Grip',      icon: '🧤', rarity: 'rare',   price: 820, color: 0x00ffff },
-        { id: 'gloves_gold',     cat: 'gloves', name: 'Midas Gloves',   icon: '✨', rarity: 'epic',   price: 1850, color: 0xFFD700 },
-
+        { id: 'gloves_ink',   cat: 'gloves', name: 'Ink Gloves',   style: 'plain', rarity: 'common', price: 70,  color: 0x7132F5, accent: 0xffffff, desc: 'Purple gloves, white cuff' },
+        { id: 'gloves_grip',  cat: 'gloves', name: 'Grip Gloves',  style: 'grip',  rarity: 'rare',   price: 260, color: 0x1c1033, accent: 0x9d6bff, desc: 'Black grip, violet knuckles' },
+        { id: 'gloves_glow',  cat: 'gloves', name: 'Glow Gloves',  style: 'glow',  rarity: 'rare',   price: 480, color: 0x9d6bff, accent: 0x19d3ff, desc: 'Glowing violet, cyan cuff' },
+        { id: 'gloves_midas', cat: 'gloves', name: 'Midas Gloves', style: 'midas', rarity: 'epic',   price: 900, color: 0xffc21f, accent: 0x7132F5, desc: 'Gold gloves, violet cuff' },
         // ── NECKLACES ──
-        { id: 'neck_chain',      cat: 'necklaces', name: 'Silver Chain', icon: '🔗', rarity: 'common', price: 300, color: 0xc0c0c0 },
-        { id: 'neck_gold_chain', cat: 'necklaces', name: 'Gold Chain',   icon: '🔗', rarity: 'rare',   price: 980, color: 0xFFD700 },
-        { id: 'neck_pendant',    cat: 'necklaces', name: 'Heart Pendant',icon: '❤️', rarity: 'rare',   price: 870, color: 0xff4d6d },
-        { id: 'neck_diamond',    cat: 'necklaces', name: 'Diamond Drop', icon: '💎', rarity: 'epic',   price: 2500, color: 0x66f9ff },
-        { id: 'neck_skull',      cat: 'necklaces', name: 'Skull Charm',  icon: '💀', rarity: 'epic',   price: 1700, color: 0xeeeeee }
+        { id: 'neck_droplet', cat: 'necklaces', name: 'Droplet Pendant', style: 'droplet', rarity: 'common', price: 120,  color: 0xc0c8d8, accent: 0x7132F5, desc: 'Silver chain, ink droplet' },
+        { id: 'neck_inkchain',cat: 'necklaces', name: 'Ink Chain',       style: 'chain',   rarity: 'rare',   price: 380,  color: 0x9d6bff, accent: 0xffffff, desc: 'Chunky violet chain' },
+        { id: 'neck_aurora',  cat: 'necklaces', name: 'Aurora Necklace', style: 'aurora',  rarity: 'rare',   price: 620,  color: 0x2ee6a8, accent: 0x19d3ff, desc: 'Aurora gems on a fine chain' },
+        { id: 'neck_diamond', cat: 'necklaces', name: 'Diamond Drop',    style: 'diamond', rarity: 'epic',   price: 1300, color: 0xffd700, accent: 0x66f9ff, desc: 'Gold chain, diamond drop' }
     ];
-
     const RARITY_LABEL = { common: 'Common', rare: 'Rare', epic: 'Epic' };
+    const itemById = (id) => ITEMS.find(i => i.id === id) || null;
+    const slotOf = (item) => CATEGORIES.find(c => c.id === item.cat).slot;
+    const hexCss = (n) => '#' + n.toString(16).padStart(6, '0');
+
+    // ── Card icons: inline SVG drawn in the item's own colors, so the
+    //    picture always matches the name (no mismatched emoji). ──
+    function iconSVG(item) {
+        const c = hexCss(item.color), a = hexCss(item.accent);
+        const drop = (cx, cy, s, fill) => '<path d="M' + cx + ' ' + (cy - s) + ' C ' + (cx + s * 0.75) + ' ' + (cy - s * 0.1) + ' ' + (cx + s * 0.62) + ' ' + (cy + s * 0.55) + ' ' + cx + ' ' + (cy + s * 0.72) + ' C ' + (cx - s * 0.62) + ' ' + (cy + s * 0.55) + ' ' + (cx - s * 0.75) + ' ' + (cy - s * 0.1) + ' ' + cx + ' ' + (cy - s) + ' Z" fill="' + fill + '"/>';
+        let body = '';
+        switch (item.style) {
+            case 'cap':
+                body = '<path d="M10 34 a14 13 0 0 1 28 0 Z" fill="' + c + '"/><rect x="8" y="33" width="34" height="5" rx="2.5" fill="' + c + '"/>' + drop(24, 26, 6, a);
+                break;
+            case 'hood':
+                body = '<path d="M24 6 a16 17 0 0 1 16 17 l0 13 -9 0 0-12 a7 8 0 0 0 -14 0 l0 12 -9 0 0-13 a16 17 0 0 1 16-17 Z" fill="' + c + '"/><path d="M24 6 a16 17 0 0 1 16 17" fill="none" stroke="' + a + '" stroke-width="3"/>' + drop(24, 15, 5, a);
+                break;
+            case 'visor':
+                body = '<rect x="7" y="17" width="34" height="7" rx="3.5" fill="' + a + '"/><path d="M9 24 h30 l-4 11 a4 4 0 0 1 -4 3 h-14 a4 4 0 0 1 -4-3 Z" fill="' + c + '" opacity="0.85"/><rect x="13" y="27" width="14" height="3" rx="1.5" fill="#ffffff" opacity="0.75"/>';
+                break;
+            case 'crown':
+                body = '<path d="M8 38 L11 16 L19 26 L24 12 L29 26 L37 16 L40 38 Z" fill="' + c + '"/><rect x="8" y="36" width="32" height="5" rx="2" fill="' + c + '"/><circle cx="24" cy="31" r="3.4" fill="' + a + '"/><circle cx="14" cy="33" r="2.4" fill="' + a + '"/><circle cx="34" cy="33" r="2.4" fill="' + a + '"/>';
+                break;
+            case 'tee': case 'hoodie': case 'aurora': case 'void':
+                body = '<path d="M17 10 L8 15 L12 24 L16 21 L16 40 L32 40 L32 21 L36 24 L40 15 L31 10 a7 5 0 0 1 -14 0 Z" fill="' + c + '"/>';
+                if (item.style === 'aurora') body += '<path d="M16 30 q8-7 16 0 l0 10 -16 0 Z" fill="' + a + '" opacity="0.8"/><path d="M16 24 q8-7 16 0 l0 4 q-8-6-16 0 Z" fill="#19d3ff" opacity="0.8"/>';
+                else if (item.style === 'void') body += '<circle cx="20" cy="20" r="1.8" fill="' + a + '"/><circle cx="29" cy="26" r="1.5" fill="' + a + '"/><circle cx="22" cy="33" r="1.6" fill="#ffffff"/>' + drop(24, 27, 6, a);
+                else body += drop(24, 27, 7, a);
+                if (item.style === 'hoodie') body += '<path d="M18 10 a6 5 0 0 1 12 0" fill="none" stroke="' + a + '" stroke-width="3"/><rect x="19" y="33" width="10" height="6" rx="2" fill="none" stroke="' + a + '" stroke-width="2"/>';
+                break;
+            case 'runner': case 'neon': case 'hover': case 'gold':
+                body = '<path d="M8 32 L8 20 q0-3 3-3 l6 0 q3 6 8 8 l11 4 q4 1 4 4 l0 2 -32 0 Z" fill="' + c + '"/><rect x="7" y="35" width="34" height="5" rx="2.5" fill="' + (item.style === 'runner' ? a : a) + '"/>';
+                if (item.style === 'hover') body += '<ellipse cx="24" cy="44" rx="13" ry="2.6" fill="none" stroke="' + a + '" stroke-width="2.4"/>';
+                if (item.style === 'gold') body += '<path d="M16 22 l5 4 M20 20 l5 4" stroke="' + a + '" stroke-width="2.4" stroke-linecap="round"/>';
+                break;
+            case 'plain': case 'grip': case 'glow': case 'midas':
+                body = '<path d="M17 42 L17 22 q0-3 3-3 l1 0 0-8 q0-3 3-3 q3 0 3 3 l0 6 1 0 0-5 q0-3 3-3 q3 0 3 3 l0 12 q0 9-6 13 l0 5 Z" fill="' + c + '"/><rect x="16" y="40" width="15" height="5" rx="2" fill="' + a + '"/>';
+                if (item.style === 'grip') body += '<rect x="19" y="24" width="13" height="4" rx="2" fill="' + a + '"/>';
+                break;
+            case 'droplet': case 'chain': case 'aurora': case 'diamond':
+                body = '<path d="M10 8 q14 22 28 0" fill="none" stroke="' + c + '" stroke-width="' + (item.style === 'chain' ? 5 : 3) + '" stroke-linecap="round"/>';
+                if (item.style === 'droplet') body += drop(24, 33, 8, a);
+                else if (item.style === 'chain') body += drop(24, 34, 6, a);
+                else if (item.style === 'diamond') body += '<path d="M24 27 L31 34 L24 44 L17 34 Z" fill="' + a + '"/><path d="M17 34 h14" stroke="#ffffff" stroke-width="1.6"/>';
+                else body += '<circle cx="17" cy="24" r="3.4" fill="' + c + '"/><circle cx="24" cy="29" r="4" fill="' + a + '"/><circle cx="31" cy="24" r="3.4" fill="#9d6bff"/>';
+                break;
+            default:
+                body = drop(24, 24, 13, c);
+        }
+        return '<svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">' + body + '</svg>';
+    }
 
     // ──────────────────────────────────────────────────────────
-    //  PERSISTENCE
+    //  PERSISTENCE + MIGRATION from the old catalog
     // ──────────────────────────────────────────────────────────
     const OWNED_KEY = 'subway_shop_owned';
     const EQUIP_KEY = 'subway_shop_equipped';
+    const MIGRATION = {
+        hat_cap_red: 'hat_ink_cap', hat_cap_blue: 'hat_ink_cap', hat_beanie: 'hat_drip_hood',
+        hat_helmet: 'hat_neon_visor', hat_pirate: 'hat_drip_hood', hat_crown: 'hat_gold_crown', hat_halo: 'hat_neon_visor',
+        shirt_crimson: 'shirt_violet_tee', shirt_navy: 'shirt_ink_hoodie', shirt_emerald: 'shirt_violet_tee',
+        shirt_hoodie: 'shirt_ink_hoodie', shirt_jersey: 'shirt_aurora', shirt_gold: 'shirt_aurora', shirt_galaxy: 'shirt_void',
+        shoes_white: 'shoes_hover', shoes_black: 'shoes_neon', shoes_red: 'shoes_drip',
+        shoes_neon: 'shoes_neon', shoes_boots: 'shoes_drip', shoes_gold: 'shoes_gold',
+        gloves_black: 'gloves_grip', gloves_white: 'gloves_ink', gloves_red: 'gloves_ink',
+        gloves_neon: 'gloves_glow', gloves_gold: 'gloves_midas',
+        neck_chain: 'neck_droplet', neck_gold_chain: 'neck_diamond', neck_pendant: 'neck_droplet',
+        neck_diamond: 'neck_diamond', neck_skull: 'neck_inkchain'
+    };
+    const migrateId = (id) => itemById(id) ? id : (MIGRATION[id] || null);
 
     function loadOwned() {
-        try { return JSON.parse(localStorage.getItem(OWNED_KEY)) || []; }
-        catch (e) { return []; }
+        try {
+            const raw = JSON.parse(localStorage.getItem(OWNED_KEY)) || [];
+            const out = [];
+            (Array.isArray(raw) ? raw : []).forEach(id => {
+                const m = migrateId(id);
+                if (m && out.indexOf(m) === -1) out.push(m);
+            });
+            return out;
+        } catch (e) { return []; }
     }
-    function saveOwned(arr) { localStorage.setItem(OWNED_KEY, JSON.stringify(arr)); }
-
+    function saveOwned() { try { localStorage.setItem(OWNED_KEY, JSON.stringify(owned)); } catch (e) {} }
     function loadEquipped() {
-        try { return JSON.parse(localStorage.getItem(EQUIP_KEY)) || {}; }
-        catch (e) { return {}; }
+        const out = {};
+        CHAR_LIST.forEach(c => { out[c.id] = {}; });
+        try {
+            const raw = JSON.parse(localStorage.getItem(EQUIP_KEY)) || {};
+            Object.keys(raw).forEach(charId => {
+                if (!out[charId] || !raw[charId]) return;
+                Object.keys(raw[charId]).forEach(slot => {
+                    const m = migrateId(raw[charId][slot]);
+                    const item = m && itemById(m);
+                    if (item && slotOf(item) === slot) out[charId][slot] = m;
+                });
+            });
+        } catch (e) { /* corrupted data: start clean, never crash */ }
+        return out;
     }
-    function saveEquipped(obj) { localStorage.setItem(EQUIP_KEY, JSON.stringify(obj)); }
+    function saveEquipped() { try { localStorage.setItem(EQUIP_KEY, JSON.stringify(equipped)); } catch (e) {} }
 
-    let owned = loadOwned();              // array of item ids the player owns
-    let equipped = loadEquipped();        // { jake: { hat: 'hat_cap_red', shirt: '...', ... }, tricky: {...} }
-    CHAR_LIST.forEach(c => { if (!equipped[c.id]) equipped[c.id] = {}; });
+    let owned = loadOwned();
+    let equipped = loadEquipped();
+    saveOwned(); saveEquipped(); // write migrated data back once
 
-    function isOwned(id) { return owned.indexOf(id) !== -1; }
-    function getCoins() { return parseInt(localStorage.getItem('subway_coins') || '0'); }
-    function setCoins(v) { localStorage.setItem('subway_coins', Math.max(0, Math.floor(v))); g.totalCoins = parseInt(localStorage.getItem('subway_coins')); }
+    const isOwned = (id) => owned.indexOf(id) !== -1;
+    function getCoins() { return parseInt(localStorage.getItem('subway_coins') || '0') || 0; }
+    function setCoins(v) {
+        const val = Math.max(0, Math.floor(v));
+        localStorage.setItem('subway_coins', val);
+        g.totalCoins = val;
+    }
 
     // ──────────────────────────────────────────────────────────
     //  STATE
     // ──────────────────────────────────────────────────────────
-    let activeCatTab = 'all';
-    let activeCharTab = g.selectedChar || 'jake';
+    let activeCat = 'hats';
+    let activeChar = (g.selectedChar && CHAR_LIST.some(c => c.id === g.selectedChar)) ? g.selectedChar : 'jake';
+    let tryOn = {}; // slot -> itemId being previewed (not bought/equipped yet)
+    const effectiveEquip = (charId) => Object.assign({}, equipped[charId] || {}, charId === activeChar ? tryOn : {});
 
     // ──────────────────────────────────────────────────────────
-    //  BUILD SHOP DOM (tabs)
+    //  3D COSMETIC MODELS — built in character space:
+    //  head center y≈2.05, torso y≈1.34, neck y≈1.72,
+    //  hands x≈±0.45 y≈1.10, shoes x≈±0.145 y≈0.08, front = +z.
+    //  Preview uses them as-is; gameplay re-anchors per body part.
     // ──────────────────────────────────────────────────────────
-    const shopScreen   = document.getElementById('shop-screen');
-    const shopGrid     = document.getElementById('shop-grid');
-    const shopTabsEl    = document.getElementById('shop-tabs');
-    const shopCharTabsEl = document.getElementById('shop-char-tabs');
-    const shopCoinAmt   = document.getElementById('shop-coin-amt');
-    const shopToast     = document.getElementById('shop-toast');
-    const previewNameEl = document.getElementById('shop-preview-name');
-    const previewSlotsEl = document.getElementById('shop-preview-slots');
+    const mat = (color, opts) => new THREE.MeshStandardMaterial(Object.assign({ color: color, roughness: 0.55, metalness: 0.08 }, opts || {}));
+    const box = (w, h, d, m, x, y, z) => {
+        const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m);
+        mesh.position.set(x || 0, y || 0, z || 0);
+        mesh.castShadow = true;
+        return mesh;
+    };
+    const dropletMesh = (size, color, emissive) => {
+        const grp = new THREE.Group();
+        const m = mat(color, emissive ? { emissive: color, emissiveIntensity: 0.55, roughness: 0.3 } : { roughness: 0.3 });
+        const bulb = new THREE.Mesh(new THREE.SphereGeometry(size * 0.62, 12, 10), m);
+        bulb.scale.y = 1.15; bulb.position.y = -size * 0.28; grp.add(bulb);
+        const tip = new THREE.Mesh(new THREE.ConeGeometry(size * 0.42, size * 0.95, 12), m);
+        tip.position.y = size * 0.42; grp.add(tip);
+        return grp;
+    };
 
-    // Category tabs ("All" + each category)
-    function buildCatTabs() {
-        shopTabsEl.innerHTML = '';
-        const all = document.createElement('div');
-        all.className = 'shop-tab' + (activeCatTab === 'all' ? ' active' : '');
-        all.textContent = 'All';
-        all.addEventListener('click', () => { activeCatTab = 'all'; buildCatTabs(); renderGrid(); });
-        shopTabsEl.appendChild(all);
-        CATEGORIES.forEach(cat => {
-            const tab = document.createElement('div');
-            tab.className = 'shop-tab' + (activeCatTab === cat.id ? ' active' : '');
-            tab.textContent = cat.icon + ' ' + cat.label;
-            tab.addEventListener('click', () => { activeCatTab = cat.id; buildCatTabs(); renderGrid(); });
-            shopTabsEl.appendChild(tab);
-        });
+    function buildHat(item) {
+        const grp = new THREE.Group();
+        const main = mat(item.color, item.style === 'crown' ? { metalness: 0.85, roughness: 0.28 } : {});
+        const acc = mat(item.accent, { emissive: item.accent, emissiveIntensity: 0.35, roughness: 0.4 });
+        if (item.style === 'cap') {
+            grp.add(box(0.5, 0.16, 0.5, main, 0, 2.31, 0));
+            grp.add(box(0.42, 0.12, 0.42, main, 0, 2.43, 0));
+            const brim = box(0.48, 0.045, 0.26, main, 0, 2.25, 0.34); brim.rotation.x = 0.1; grp.add(brim);
+            const d = dropletMesh(0.075, item.accent); d.position.set(0, 2.34, 0.26); d.scale.z = 0.35; grp.add(d);
+        } else if (item.style === 'hood') {
+            grp.add(box(0.56, 0.14, 0.56, main, 0, 2.36, -0.02));
+            [-1, 1].forEach(s => grp.add(box(0.1, 0.52, 0.52, main, s * 0.28, 2.08, -0.02)));
+            grp.add(box(0.56, 0.56, 0.1, main, 0, 2.08, -0.27));
+            grp.add(box(0.58, 0.07, 0.58, acc, 0, 2.45, -0.02));
+            const d = dropletMesh(0.07, item.accent, true); d.position.set(0, 2.46, 0.28); d.scale.z = 0.35; grp.add(d);
+        } else if (item.style === 'visor') {
+            grp.add(box(0.52, 0.09, 0.52, mat(item.accent), 0, 2.3, 0));
+            const shield = box(0.46, 0.2, 0.035, new THREE.MeshStandardMaterial({ color: item.color, transparent: true, opacity: 0.72, emissive: item.color, emissiveIntensity: 0.5, roughness: 0.15, metalness: 0.3 }), 0, 2.12, 0.25);
+            shield.rotation.x = 0.08; grp.add(shield);
+            [-1, 1].forEach(s => grp.add(box(0.04, 0.16, 0.3, mat(item.accent), s * 0.25, 2.18, 0.08)));
+        } else if (item.style === 'crown') {
+            const base = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.32, 0.17, 10), main);
+            base.position.y = 2.34; base.castShadow = true; grp.add(base);
+            for (let i = 0; i < 6; i++) {
+                const ang = (i / 6) * Math.PI * 2;
+                const spike = new THREE.Mesh(new THREE.ConeGeometry(0.065, 0.2, 4), main);
+                spike.position.set(Math.cos(ang) * 0.26, 2.52, Math.sin(ang) * 0.26);
+                grp.add(spike);
+                const gem = new THREE.Mesh(new THREE.OctahedronGeometry(0.045), acc);
+                gem.position.set(Math.cos(ang) * 0.315, 2.34, Math.sin(ang) * 0.315);
+                grp.add(gem);
+            }
+        }
+        return grp;
     }
 
-    // Character tabs (who you're shopping/equipping for)
-    function buildCharTabs() {
-        shopCharTabsEl.innerHTML = '';
-        CHAR_LIST.forEach(c => {
-            const tab = document.createElement('div');
-            tab.className = 'shop-char-tab' + (activeCharTab === c.id ? ' active' : '');
-            tab.textContent = c.name;
-            tab.addEventListener('click', () => {
-                activeCharTab = c.id;
-                buildCharTabs();
-                renderGrid();
-                renderPreviewSlots();
-                rebuildPreviewCharacter();
+    function shirtTexture(item, back) {
+        return rsCanvasTex(288, 384, (x, w, h) => {
+            x.fillStyle = hexCss(item.color); x.fillRect(0, 0, w, h);
+            if (item.style === 'aurora') {
+                const bands = ['rgba(46,230,168,0.85)', 'rgba(25,211,255,0.8)', 'rgba(157,107,255,0.85)'];
+                bands.forEach((col, i) => {
+                    x.fillStyle = col; x.beginPath(); x.moveTo(0, 190 + i * 52);
+                    for (let px = 0; px <= w; px += 16) x.lineTo(px, 190 + i * 52 + Math.sin(px / 46 + i * 1.4) * 26);
+                    x.lineTo(w, h); x.lineTo(0, h); x.closePath(); x.fill();
+                });
+            } else if (item.style === 'void') {
+                for (let i = 0; i < 90; i++) {
+                    x.fillStyle = i % 3 ? 'rgba(183,156,255,0.9)' : 'rgba(255,255,255,0.95)';
+                    x.beginPath(); x.arc(Math.random() * w, Math.random() * h, 1.6 + Math.random() * 2.4, 0, 7); x.fill();
+                }
+            }
+            // droplet emblem
+            x.save(); x.translate(w / 2, back ? 150 : 168);
+            x.fillStyle = 'rgba(255,255,255,0.95)';
+            x.beginPath(); x.arc(0, 0, 58, 0, 7); x.fill();
+            x.strokeStyle = hexCss(item.style === 'tee' ? 0x4b1fa8 : item.accent); x.lineWidth = 7;
+            x.beginPath(); x.arc(0, 0, 58, 0, 7); x.stroke();
+            x.restore();
+            rsInkDrop(x, w / 2, (back ? 150 : 168) - 26, 72, item.style === 'tee' ? '#7132F5' : hexCss(item.accent === 0xffffff ? 0x7132F5 : item.accent));
+            x.fillStyle = item.style === 'tee' ? '#3b1478' : '#24104f';
+            x.font = 'bold 30px Arial'; x.textAlign = 'center';
+            x.fillText('INK', w / 2, (back ? 150 : 168) + 42);
+            if (item.style === 'hoodie' || item.style === 'void') {
+                x.strokeStyle = hexCss(item.accent); x.lineWidth = 6;
+                x.beginPath(); x.arc(w / 2, 26, 62, 0.15 * Math.PI, 0.85 * Math.PI); x.stroke();
+                if (!back) { x.strokeRect(w / 2 - 58, h - 92, 116, 66); }
+            }
+            rsAO(x, w, h, 0.18);
+        });
+    }
+    function buildShirt(item) {
+        const side = mat(item.color, { roughness: 0.8 });
+        const front = new THREE.MeshStandardMaterial({ map: shirtTexture(item, false), roughness: 0.8 });
+        const backM = new THREE.MeshStandardMaterial({ map: shirtTexture(item, true), roughness: 0.8 });
+        const grp = new THREE.Group();
+        const torso = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.76, 0.36), [side, side, side, side, front, backM]);
+        torso.position.y = 1.34; torso.castShadow = true; grp.add(torso);
+        [-1, 1].forEach(s => grp.add(box(0.24, 0.3, 0.24, side, s * 0.41, 1.5, 0))); // sleeves
+        return grp;
+    }
+
+    function buildShoe(item, sideSign) {
+        const grp = new THREE.Group();
+        const main = mat(item.color, item.style === 'gold' ? { metalness: 0.85, roughness: 0.3 } : { roughness: 0.5 });
+        const soleMat = item.style === 'runner'
+            ? mat(item.accent, { roughness: 0.6 })
+            : mat(item.accent, { emissive: item.accent, emissiveIntensity: 0.85, roughness: 0.3 });
+        grp.add(box(0.27, 0.15, 0.38, main, 0, 0.02, 0.02));
+        grp.add(box(0.27, 0.1, 0.14, main, 0, 0.1, -0.1)); // heel collar
+        grp.add(box(0.29, 0.055, 0.42, soleMat, 0, -0.075, 0.02)); // sole
+        const d = dropletMesh(0.05, item.style === 'runner' ? 0xffffff : item.accent, item.style !== 'runner');
+        d.position.set(sideSign * 0.145, 0.03, 0.02); d.rotation.z = sideSign * Math.PI / 2; d.scale.z = 0.4;
+        grp.add(d);
+        if (item.style === 'hover') {
+            const ring = new THREE.Mesh(new THREE.TorusGeometry(0.17, 0.022, 8, 22),
+                mat(item.accent, { emissive: item.accent, emissiveIntensity: 1.0, roughness: 0.25 }));
+            ring.rotation.x = Math.PI / 2; ring.position.y = -0.16; grp.add(ring);
+        }
+        return grp;
+    }
+
+    function buildGlove(item) {
+        const grp = new THREE.Group();
+        const main = mat(item.color, item.style === 'glow'
+            ? { emissive: item.color, emissiveIntensity: 0.75, roughness: 0.35 }
+            : item.style === 'midas' ? { metalness: 0.85, roughness: 0.3 } : { roughness: 0.65 });
+        grp.add(box(0.24, 0.2, 0.24, main, 0, 0, 0));
+        grp.add(box(0.26, 0.09, 0.26, mat(item.accent, item.style === 'glow' ? { emissive: item.accent, emissiveIntensity: 0.7 } : {}), 0, 0.14, 0)); // cuff
+        if (item.style === 'grip') grp.add(box(0.25, 0.06, 0.25, mat(item.accent, { emissive: item.accent, emissiveIntensity: 0.4 }), 0, -0.04, 0));
+        return grp;
+    }
+
+    function buildNecklace(item) {
+        const grp = new THREE.Group();
+        const chainMat = mat(item.color, { metalness: 0.8, roughness: 0.3, emissive: item.color, emissiveIntensity: item.style === 'chain' ? 0.45 : 0.12 });
+        const torus = new THREE.Mesh(new THREE.TorusGeometry(0.19, item.style === 'chain' ? 0.038 : 0.02, 8, 24), chainMat);
+        torus.rotation.x = Math.PI / 2 - 0.42;
+        torus.position.set(0, 1.74, 0.05);
+        grp.add(torus);
+        if (item.style === 'droplet' || item.style === 'chain') {
+            const d = dropletMesh(0.11, item.accent, true);
+            d.position.set(0, 1.5, 0.22); grp.add(d);
+        } else if (item.style === 'diamond') {
+            const gem = new THREE.Mesh(new THREE.OctahedronGeometry(0.1),
+                mat(item.accent, { emissive: item.accent, emissiveIntensity: 0.9, metalness: 0.4, roughness: 0.15 }));
+            gem.scale.y = 1.5; gem.position.set(0, 1.5, 0.22); grp.add(gem);
+        } else { // aurora gems along the front of the chain
+            const cols = [0x2ee6a8, 0x19d3ff, 0x9d6bff, 0x19d3ff, 0x2ee6a8];
+            cols.forEach((col, i) => {
+                const ang = -0.85 + i * 0.425;
+                const gem = new THREE.Mesh(new THREE.OctahedronGeometry(i === 2 ? 0.07 : 0.052),
+                    mat(col, { emissive: col, emissiveIntensity: 0.85, roughness: 0.2 }));
+                gem.position.set(Math.sin(ang) * 0.19, 1.66 - Math.cos(ang) * 0.1 + 0.02, 0.05 + Math.cos(ang) * 0.17);
+                grp.add(gem);
             });
-            shopCharTabsEl.appendChild(tab);
-        });
-    }
-
-    function showToast(msg) {
-        shopToast.textContent = msg;
-        shopToast.classList.add('show');
-        clearTimeout(showToast._t);
-        showToast._t = setTimeout(() => shopToast.classList.remove('show'), 1600);
-    }
-
-    // ──────────────────────────────────────────────────────────
-    //  GRID RENDER
-    // ──────────────────────────────────────────────────────────
-    function renderGrid() {
-        shopGrid.innerHTML = '';
-        const coins = getCoins();
-        shopCoinAmt.textContent = coins;
-        const items = ITEMS.filter(it => activeCatTab === 'all' || it.cat === activeCatTab);
-        const charEquip = equipped[activeCharTab] || {};
-
-        items.forEach(item => {
-            const catInfo = CATEGORIES.find(c => c.id === item.cat);
-            const slot = catInfo.slot;
-            const own = isOwned(item.id);
-            const isEquipped = charEquip[slot] === item.id;
-
-            const card = document.createElement('div');
-            card.className = 'shop-item-card' + (isEquipped ? ' equipped' : (own ? ' owned-not-equipped' : ''));
-
-            const rarityBadge = document.createElement('div');
-            rarityBadge.className = 'rarity-badge rarity-' + item.rarity;
-            rarityBadge.textContent = RARITY_LABEL[item.rarity];
-            card.appendChild(rarityBadge);
-
-            if (isEquipped) {
-                const tag = document.createElement('div');
-                tag.className = 'equipped-tag';
-                tag.textContent = 'ON';
-                card.appendChild(tag);
-            }
-
-            const icon = document.createElement('div');
-            icon.className = 'shop-item-icon';
-            icon.textContent = item.icon;
-            card.appendChild(icon);
-
-            const name = document.createElement('div');
-            name.className = 'shop-item-name';
-            name.textContent = item.name;
-            card.appendChild(name);
-
-            const price = document.createElement('div');
-            price.className = 'shop-item-price';
-            price.innerHTML = own ? '<span class="free-tag">OWNED</span>' : ('<span style="color:#9d6bff;">💧</span> ' + item.price);
-            card.appendChild(price);
-
-            const btn = document.createElement('button');
-            if (!own) {
-                btn.className = 'shop-item-btn buy';
-                btn.textContent = 'BUY';
-                if (coins < item.price) btn.disabled = true;
-                btn.addEventListener('click', (e) => {
-                    e.stopPropagation();
-                    buyItem(item);
-                });
-            } else if (isEquipped) {
-                btn.className = 'shop-item-btn unequip';
-                btn.textContent = 'UNEQUIP';
-                btn.addEventListener('click', (e) => {
-                    e.stopPropagation();
-                    unequipSlot(activeCharTab, slot);
-                });
-            } else {
-                btn.className = 'shop-item-btn equip';
-                btn.textContent = 'EQUIP';
-                btn.addEventListener('click', (e) => {
-                    e.stopPropagation();
-                    equipItem(activeCharTab, item);
-                });
-            }
-            card.appendChild(btn);
-            shopGrid.appendChild(card);
-        });
-    }
-
-    function buyItem(item) {
-        const coins = getCoins();
-        if (coins < item.price) { showToast("Not enough coins!"); return; }
-        setCoins(coins - item.price);
-        owned.push(item.id);
-        saveOwned(owned);
-        showToast('Bought ' + item.name + '!');
-        renderGrid();
-    }
-
-    function equipItem(charId, item) {
-        const catInfo = CATEGORIES.find(c => c.id === item.cat);
-        if (!equipped[charId]) equipped[charId] = {};
-        equipped[charId][catInfo.slot] = item.id;
-        saveEquipped(equipped);
-        showToast('Equipped ' + item.name);
-        renderGrid();
-        renderPreviewSlots();
-        rebuildPreviewCharacter(true);
-        // Live-update the in-game character if this is the currently selected runner
-        if (charId === g.selectedChar && typeof g.setupCharacter === 'function') {
-            g.setupCharacter();
         }
+        return grp;
     }
 
-    function unequipSlot(charId, slot) {
-        if (equipped[charId]) {
-            delete equipped[charId][slot];
-            saveEquipped(equipped);
-        }
-        renderGrid();
-        renderPreviewSlots();
-        rebuildPreviewCharacter(true);
-        if (charId === g.selectedChar && typeof g.setupCharacter === 'function') {
-            g.setupCharacter();
-        }
+    // Full cosmetic set in character space (preview). Shoes/gloves included.
+    function buildCosmetics(equip) {
+        const grp = new THREE.Group();
+        const get = (slot) => equip[slot] ? itemById(equip[slot]) : null;
+        const hat = get('hat'), shirt = get('shirt'), shoes = get('shoes'), gloves = get('gloves'), neck = get('necklace');
+        if (shirt) grp.add(buildShirt(shirt));
+        if (hat) grp.add(buildHat(hat));
+        if (neck) grp.add(buildNecklace(neck));
+        if (gloves) [-1, 1].forEach(s => { const gl = buildGlove(gloves); gl.position.set(s * 0.45, 1.08, 0); grp.add(gl); });
+        if (shoes) [-1, 1].forEach(s => { const sh = buildShoe(shoes, s); sh.position.set(s * 0.145, 0.1, 0.05); grp.add(sh); });
+        return grp;
     }
 
-    function renderPreviewSlots() {
-        const charInfo = CHAR_LIST.find(c => c.id === activeCharTab);
-        previewNameEl.textContent = charInfo ? charInfo.name : '';
-        previewSlotsEl.innerHTML = '';
-        const charEquip = equipped[activeCharTab] || {};
-        CATEGORIES.forEach(cat => {
-            const row = document.createElement('div');
-            row.className = 'preview-slot-row';
-            const equippedId = charEquip[cat.slot];
-            const item = equippedId ? ITEMS.find(i => i.id === equippedId) : null;
-            const label = document.createElement('div');
-            label.className = 'slot-label';
-            label.innerHTML = '<span>' + cat.icon + '</span><span>' + cat.label + '</span>';
-            row.appendChild(label);
-            const val = document.createElement('div');
-            val.className = 'slot-val';
-            val.textContent = item ? item.name : '—';
-            row.appendChild(val);
-            if (item) {
-                const clr = document.createElement('span');
-                clr.className = 'slot-clear';
-                clr.textContent = '✕';
-                clr.title = 'Unequip';
-                clr.addEventListener('click', () => unequipSlot(activeCharTab, cat.slot));
-                row.appendChild(clr);
-            }
-            previewSlotsEl.appendChild(row);
-        });
-    }
-
-    // ──────────────────────────────────────────────────────────
-    //  3D PREVIEW SCENE (mini renderer, independent of main game)
-    // ──────────────────────────────────────────────────────────
-    let previewRenderer, previewScene, previewCamera, previewChar, previewAnimReq;
-
-    function setupPreviewScene() {
-        const wrap = document.getElementById('shop-preview-canvas-wrap');
-        previewScene = new THREE.Scene();
-        previewCamera = new THREE.PerspectiveCamera(40, wrap.clientWidth / wrap.clientHeight || 1, 0.1, 50);
-        previewCamera.position.set(0, 1.6, 4.2);
-        previewCamera.lookAt(0, 1.3, 0);
-        previewRenderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
-        previewRenderer.setSize(wrap.clientWidth || 260, wrap.clientHeight || 260);
-        previewRenderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-        previewRenderer.outputEncoding = THREE.sRGBEncoding;
-        previewRenderer.toneMapping = THREE.ACESFilmicToneMapping;
-        previewRenderer.toneMappingExposure = 1.12;
-        wrap.innerHTML = '';
-        wrap.appendChild(previewRenderer.domElement);
-        const amb = new THREE.AmbientLight(0xffffff, 0.8);
-        previewScene.add(amb);
-        const dir = new THREE.DirectionalLight(0xffffff, 1.0);
-        dir.position.set(3, 5, 4);
-        previewScene.add(dir);
-        const rim = new THREE.DirectionalLight(0x4ECDC4, 0.4);
-        rim.position.set(-3, 2, -3);
-        previewScene.add(rim);
-    }
-
-    // Build a standalone character mesh (mirrors g.setupCharacter, but for any char + any equips)
+    // Preview character: same painted textures/headwear as in-game,
+    // cosmetics layered on top from the effective (equipped + try-on) set.
     function buildPreviewCharacter(charId) {
         const charColors = {
             jake: { skin: 0xffccaa, shirt: 0xFF6B6B, pants: 0x3498db, shoes: 0xFFD700, hat: 0x7132F5 },
@@ -4110,12 +4181,12 @@ const game = new SubwaySurfers3D();
             ghost: { skin: 0x2a2438, shirt: 0xe8e6f0, pants: 0x3a3550, shoes: 0x9d6bff, hat: 0xe8e6f0 }
         };
         const colors = charColors[charId] || charColors.jake;
-        const charEquip = equipped[charId] || {};
+        const charEquip = effectiveEquip(charId);
         const group = new THREE.Group();
 
         const equippedItem = (slot) => {
             const id = charEquip[slot];
-            return id ? ITEMS.find(i => i.id === id) : null;
+            return id ? itemById(id) : null;
         };
 
         const shirtItem = equippedItem('shirt');
@@ -4223,18 +4294,12 @@ const game = new SubwaySurfers3D();
 
         // Arms (sleeve + skin texture; glove color overrides when equipped)
         const armMatsP = rsArmMats(colors, charId);
-        const gloveMatP = glovesItem ? new THREE.MeshStandardMaterial({ color: glovesItem.color, roughness: 0.7 }) : null;
+        const gloveMatP = null;
         const lArm = new THREE.Mesh(new THREE.BoxGeometry(0.19, 0.56, 0.19), gloveMatP || armMatsP.upper); lArm.position.set(-0.43, 1.42, 0); lArm.rotation.z = 0.07; group.add(lArm);
         const rArm = new THREE.Mesh(new THREE.BoxGeometry(0.19, 0.56, 0.19), gloveMatP || armMatsP.upper); rArm.position.set(0.43, 1.42, 0); rArm.rotation.z = -0.07; group.add(rArm);
         const lHand = new THREE.Mesh(new THREE.BoxGeometry(0.19, 0.13, 0.19), gloveMatP || armMatsP.hand); lHand.position.set(-0.45, 1.1, 0); group.add(lHand);
         const rHand = new THREE.Mesh(new THREE.BoxGeometry(0.19, 0.13, 0.19), gloveMatP || armMatsP.hand); rHand.position.set(0.45, 1.1, 0); group.add(rHand);
 
-        // Gloves (hands) — small cuff mesh layered at wrist if equipped
-        if (glovesItem) {
-            const gloveMat = new THREE.MeshStandardMaterial({ color: glovesItem.color });
-            const lGlove = new THREE.Mesh(new THREE.BoxGeometry(0.17, 0.16, 0.17), gloveMat); lGlove.position.set(-0.45, 1.22, 0); group.add(lGlove);
-            const rGlove = new THREE.Mesh(new THREE.BoxGeometry(0.17, 0.16, 0.17), gloveMat); rGlove.position.set(0.45, 1.22, 0); group.add(rGlove);
-        }
 
         // Legs (pants texture) + shoes (sole/laces texture)
         const legMatsP = rsLegMats(colors, charId);
@@ -4244,267 +4309,339 @@ const game = new SubwaySurfers3D();
         const lShoe = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.16, 0.34), shoeMatsP); lShoe.position.set(-0.145, 0.08, 0.05); group.add(lShoe);
         const rShoe = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.16, 0.34), shoeMatsP); rShoe.position.set(0.145, 0.08, 0.05); group.add(rShoe);
 
-        // Necklace
-        if (neckItem) {
-            const neckMat = new THREE.MeshStandardMaterial({ color: neckItem.color, metalness: 0.6, roughness: 0.3 });
-            const torus = new THREE.Mesh(new THREE.TorusGeometry(0.16, 0.025, 8, 16), neckMat);
-            torus.rotation.x = Math.PI / 2;
-            torus.position.set(0, 1.68, 0.16);
-            group.add(torus);
-            const pendant = new THREE.Mesh(new THREE.OctahedronGeometry(0.06), neckMat);
-            pendant.position.set(0, 1.55, 0.2);
-            group.add(pendant);
-        }
+        group.add(buildCosmetics(charEquip));
 
-        // Hat (style-aware)
-        if (hatItem) {
-            const hatMat = new THREE.MeshStandardMaterial({ color: hatItem.color });
-            buildHatMesh(group, hatItem.style, hatMat);
-        }
-
-        group.rotation.y = Math.PI + 0.5; // slight turn for nicer 3/4 view
+        group.rotation.y = 0.38; // front 3/4 view (face toward camera)
         return group;
     }
 
-    // Builds the actual hat geometry for a given style onto a parent group
-    function buildHatMesh(parent, style, mat) {
-        switch (style) {
-            case 'cap': {
-                const cap = new THREE.Mesh(new THREE.SphereGeometry(0.24, 12, 8, 0, Math.PI * 2, 0, Math.PI / 1.8), mat);
-                cap.position.y = 2.28;
-                parent.add(cap);
-                const brim = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.04, 0.2), mat);
-                brim.position.set(0, 2.18, 0.24);
-                parent.add(brim);
-                break;
-            }
-            case 'beanie': {
-                const beanie = new THREE.Mesh(new THREE.SphereGeometry(0.24, 10, 8, 0, Math.PI * 2, 0, Math.PI / 1.6), mat);
-                beanie.position.y = 2.27;
-                parent.add(beanie);
-                const cuff = new THREE.Mesh(new THREE.CylinderGeometry(0.23, 0.23, 0.08, 12), mat);
-                cuff.position.y = 2.12;
-                parent.add(cuff);
-                break;
-            }
-            case 'helmet': {
-                const dome = new THREE.Mesh(new THREE.SphereGeometry(0.27, 14, 10, 0, Math.PI * 2, 0, Math.PI / 1.7), mat);
-                dome.position.y = 2.28;
-                parent.add(dome);
-                const visor = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.08, 0.06), new THREE.MeshStandardMaterial({ color: 0x222222, metalness: 0.5 }));
-                visor.position.set(0, 2.12, 0.24);
-                parent.add(visor);
-                break;
-            }
-            case 'pirate': {
-                const tri = new THREE.Mesh(new THREE.ConeGeometry(0.28, 0.22, 4), mat);
-                tri.rotation.y = Math.PI / 4;
-                tri.position.y = 2.32;
-                parent.add(tri);
-                const band = new THREE.Mesh(new THREE.BoxGeometry(0.44, 0.06, 0.44), mat);
-                band.position.y = 2.18;
-                parent.add(band);
-                break;
-            }
-            case 'crown': {
-                const base = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.26, 0.16, 8), mat);
-                base.position.y = 2.26;
-                parent.add(base);
-                for (let i = 0; i < 5; i++) {
-                    const spike = new THREE.Mesh(new THREE.ConeGeometry(0.05, 0.12, 4), mat);
-                    const ang = (i / 5) * Math.PI * 2;
-                    spike.position.set(Math.cos(ang) * 0.2, 2.4, Math.sin(ang) * 0.2);
-                    parent.add(spike);
-                }
-                break;
-            }
-            case 'halo': {
-                const ring = new THREE.Mesh(new THREE.TorusGeometry(0.2, 0.03, 8, 16), new THREE.MeshStandardMaterial({ color: mat.color, emissive: mat.color, emissiveIntensity: 0.8 }));
-                ring.rotation.x = Math.PI / 2;
-                ring.position.y = 2.55;
-                parent.add(ring);
-                break;
-            }
-            default: {
-                const box = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.15, 0.45), mat);
-                box.position.y = 2.3;
-                parent.add(box);
-            }
-        }
-    }
+    // ──────────────────────────────────────────────────────────
+    //  PREVIEW SCENE (one extra WebGL context, reused)
+    // ──────────────────────────────────────────────────────────
+    let previewRenderer, previewScene, previewCamera, previewChar, previewAnimReq, previewT0 = 0;
+    const previewWrap = () => document.getElementById('shop-preview-canvas-wrap');
 
+    function fitPreview() {
+        if (!previewRenderer) return;
+        const wrap = previewWrap();
+        const w = wrap.clientWidth || 220, h = wrap.clientHeight || 300;
+        previewRenderer.setSize(w, h, false);
+        previewCamera.aspect = w / h;
+        previewCamera.updateProjectionMatrix();
+    }
+    function setupPreviewScene() {
+        const wrap = previewWrap();
+        previewScene = new THREE.Scene();
+        previewCamera = new THREE.PerspectiveCamera(38, 0.73, 0.1, 50);
+        previewCamera.position.set(0, 1.52, 4.15);
+        previewCamera.lookAt(0, 1.28, 0);
+        previewRenderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+        previewRenderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+        previewRenderer.outputEncoding = THREE.sRGBEncoding;
+        previewRenderer.toneMapping = THREE.ACESFilmicToneMapping;
+        previewRenderer.toneMappingExposure = 1.15;
+        wrap.innerHTML = '';
+        wrap.appendChild(previewRenderer.domElement);
+        previewScene.add(new THREE.AmbientLight(0xffffff, 0.85));
+        const dir = new THREE.DirectionalLight(0xffffff, 1.05);
+        dir.position.set(3, 5, 5); previewScene.add(dir);
+        const rim = new THREE.DirectionalLight(0x9d6bff, 0.65);
+        rim.position.set(-3, 2.5, -3); previewScene.add(rim);
+        // soft ground disc under the runner
+        const disc = new THREE.Mesh(new THREE.CircleGeometry(0.85, 28),
+            new THREE.MeshBasicMaterial({ color: 0x7132F5, transparent: true, opacity: 0.28 }));
+        disc.rotation.x = -Math.PI / 2; disc.position.y = 0.01;
+        previewScene.add(disc);
+        fitPreview();
+    }
     function rebuildPreviewCharacter(pop) {
         if (!previewScene) return;
-        if (previewChar) { previewScene.remove(previewChar); }
-        previewChar = buildPreviewCharacter(activeCharTab);
+        if (previewChar) previewScene.remove(previewChar);
+        previewChar = buildPreviewCharacter(activeChar);
         previewScene.add(previewChar);
         if (pop) {
-            const wrap = document.getElementById('shop-preview-canvas-wrap');
+            const wrap = previewWrap();
             wrap.classList.remove('equip-pop');
-            // restart animation
             void wrap.offsetWidth;
             wrap.classList.add('equip-pop');
         }
     }
-
-    function animatePreview() {
+    function animatePreview(ts) {
         previewAnimReq = requestAnimationFrame(animatePreview);
-        if (previewChar) previewChar.rotation.y += 0.01;
-        if (previewRenderer && previewScene && previewCamera) {
-            previewRenderer.render(previewScene, previewCamera);
+        if (!previewT0) previewT0 = ts || 0;
+        const t = ((ts || 0) - previewT0) / 1000;
+        if (previewChar) {
+            // Gentle sway around the front 3/4 view — never spins to the side/back.
+            previewChar.rotation.y = 0.38 + Math.sin(t * 0.9) * 0.34;
+            previewChar.position.y = Math.abs(Math.sin(t * 2.2)) * 0.035;
         }
+        if (previewRenderer) previewRenderer.render(previewScene, previewCamera);
     }
 
     // ──────────────────────────────────────────────────────────
-    //  OPEN / CLOSE SHOP
+    //  SHOP UI
     // ──────────────────────────────────────────────────────────
+    const shopScreen = document.getElementById('shop-screen');
+    const shopGrid = document.getElementById('shop-grid');
+    const shopTabsEl = document.getElementById('shop-tabs');
+    const shopCoinAmt = document.getElementById('shop-coin-amt');
+    const shopToast = document.getElementById('shop-toast');
+    const previewNameEl = document.getElementById('shop-preview-name');
+    const previewSlotsEl = document.getElementById('shop-preview-slots');
+    const tryonBar = document.getElementById('shop-tryon-bar');
+    const tryonName = document.getElementById('shop-tryon-name');
+    const tryonSub = document.getElementById('shop-tryon-sub');
+    const tryonBuy = document.getElementById('shop-tryon-buy');
+
+    function showToast(msg) {
+        shopToast.textContent = msg;
+        shopToast.classList.add('show');
+        clearTimeout(showToast._t);
+        showToast._t = setTimeout(() => shopToast.classList.remove('show'), 1700);
+    }
+
+    function buildCatTabs() {
+        shopTabsEl.innerHTML = '';
+        CATEGORIES.forEach(cat => {
+            const tab = document.createElement('div');
+            tab.className = 'shop-tab' + (activeCat === cat.id ? ' active' : '');
+            tab.textContent = cat.label;
+            tab.addEventListener('click', () => { activeCat = cat.id; buildCatTabs(); renderGrid(); });
+            shopTabsEl.appendChild(tab);
+        });
+    }
+
+    function tryingItem() {
+        const ids = Object.values(tryOn);
+        return ids.length ? itemById(ids[ids.length - 1]) : null;
+    }
+
+    function renderGrid() {
+        shopGrid.innerHTML = '';
+        const coins = getCoins();
+        shopCoinAmt.textContent = coins;
+        const charEquip = equipped[activeChar] || {};
+        ITEMS.filter(it => it.cat === activeCat).forEach(item => {
+            const slot = slotOf(item);
+            const own = isOwned(item.id);
+            const isEquipped = charEquip[slot] === item.id && tryOn[slot] !== item.id;
+            const isTrying = tryOn[slot] === item.id;
+            const afford = coins >= item.price;
+
+            const card = document.createElement('div');
+            card.className = 'shop-item-card' + (isTrying ? ' trying' : isEquipped ? ' equipped' : own ? ' owned-not-equipped' : '');
+            card.innerHTML =
+                '<div class="rarity-badge rarity-' + item.rarity + '">' + RARITY_LABEL[item.rarity] + '</div>' +
+                (isTrying ? '<div class="trying-tag">TRYING</div>' : isEquipped ? '<div class="equipped-tag">WORN</div>' : '') +
+                '<div class="shop-item-icon">' + iconSVG(item) + '</div>' +
+                '<div class="shop-item-name">' + item.name + '</div>' +
+                '<div class="shop-item-desc">' + item.desc + '</div>' +
+                '<div class="shop-item-price' + (!own && !afford ? ' cant-afford' : '') + '">' +
+                    (own ? '<span class="free-tag">OWNED</span>' : '💧 ' + item.price) + '</div>';
+            const btn = document.createElement('button');
+            if (!own) {
+                btn.className = 'shop-item-btn buy';
+                btn.textContent = afford ? 'BUY' : 'NEED 💧' + item.price;
+                btn.disabled = !afford;
+                btn.addEventListener('click', (e) => { e.stopPropagation(); buyItem(item); });
+            } else if (isEquipped) {
+                btn.className = 'shop-item-btn unequip';
+                btn.textContent = 'TAKE OFF';
+                btn.addEventListener('click', (e) => { e.stopPropagation(); unequipSlot(slot); });
+            } else {
+                btn.className = 'shop-item-btn equip';
+                btn.textContent = 'WEAR IT';
+                btn.addEventListener('click', (e) => { e.stopPropagation(); equipItem(item); });
+            }
+            card.appendChild(btn);
+            card.addEventListener('click', () => toggleTryOn(item));
+            shopGrid.appendChild(card);
+        });
+        renderTryOnBar();
+    }
+
+    function renderTryOnBar() {
+        const item = tryingItem();
+        if (!item) { tryonBar.classList.remove('show'); return; }
+        const own = isOwned(item.id);
+        const coins = getCoins();
+        tryonBar.classList.add('show');
+        tryonName.textContent = item.name;
+        tryonSub.textContent = own
+            ? 'Trying it on — wear it for real?'
+            : 'Trying it on · 💧 ' + item.price + (coins >= item.price ? '' : ' · you have 💧 ' + coins);
+        tryonBuy.textContent = own ? 'WEAR IT' : (coins >= item.price ? 'BUY 💧 ' + item.price : 'NOT ENOUGH 💧');
+        tryonBuy.disabled = !own && coins < item.price;
+        tryonBuy.onclick = () => { if (own) equipItem(item); else buyItem(item); };
+    }
+
+    function renderPreviewSlots() {
+        const charInfo = CHAR_LIST.find(c => c.id === activeChar);
+        previewNameEl.textContent = charInfo ? charInfo.name : '';
+        previewSlotsEl.innerHTML = '';
+        const eff = effectiveEquip(activeChar);
+        CATEGORIES.forEach(cat => {
+            const item = eff[cat.slot] ? itemById(eff[cat.slot]) : null;
+            const isTrying = item && tryOn[cat.slot] === item.id;
+            const row = document.createElement('div');
+            row.className = 'preview-slot-row';
+            row.innerHTML = '<span class="slot-label">' + cat.label + '</span>' +
+                '<span class="slot-val' + (isTrying ? ' trying' : '') + '">' + (item ? item.name + (isTrying ? ' (trying)' : '') : '—') + '</span>';
+            if (item) {
+                const clr = document.createElement('span');
+                clr.className = 'slot-clear';
+                clr.textContent = '✕';
+                clr.title = isTrying ? 'Stop trying' : 'Take off';
+                clr.addEventListener('click', () => { if (isTrying) { delete tryOn[cat.slot]; refreshShop(true); } else unequipSlot(cat.slot); });
+                row.appendChild(clr);
+            }
+            previewSlotsEl.appendChild(row);
+        });
+    }
+
+    function refreshShop(pop) {
+        renderGrid();
+        renderPreviewSlots();
+        rebuildPreviewCharacter(pop);
+    }
+
+    function toggleTryOn(item) {
+        const slot = slotOf(item);
+        if (tryOn[slot] === item.id) delete tryOn[slot];
+        else tryOn[slot] = item.id;
+        refreshShop(true);
+    }
+
+    function buyItem(item) {
+        const coins = getCoins();
+        if (isOwned(item.id)) { equipItem(item); return; }
+        if (coins < item.price) { showToast('Not enough drops 💧'); return; }
+        setCoins(coins - item.price);
+        owned.push(item.id);
+        saveOwned();
+        showToast('Bought ' + item.name + ' 💧');
+        equipItem(item); // wear it right away
+    }
+
+    function equipItem(item) {
+        const slot = slotOf(item);
+        if (!equipped[activeChar]) equipped[activeChar] = {};
+        equipped[activeChar][slot] = item.id;
+        delete tryOn[slot];
+        saveEquipped();
+        showToast(activeCharName() + ' wears ' + item.name);
+        refreshShop(true);
+        syncGameCharacter();
+    }
+
+    function unequipSlot(slot) {
+        if (equipped[activeChar]) delete equipped[activeChar][slot];
+        delete tryOn[slot];
+        saveEquipped();
+        refreshShop(true);
+        syncGameCharacter();
+    }
+
+    const activeCharName = () => (CHAR_LIST.find(c => c.id === activeChar) || {}).name || '';
+
+    function switchChar(dir) {
+        const idx = CHAR_LIST.findIndex(c => c.id === activeChar);
+        activeChar = CHAR_LIST[(idx + dir + CHAR_LIST.length) % CHAR_LIST.length].id;
+        tryOn = {};
+        refreshShop(true);
+    }
+    document.getElementById('shop-char-prev').addEventListener('click', () => switchChar(-1));
+    document.getElementById('shop-char-next').addEventListener('click', () => switchChar(1));
+    document.getElementById('shop-tryon-clear').addEventListener('click', () => { tryOn = {}; refreshShop(true); });
+
     function openShop() {
         document.getElementById('start-screen').style.display = 'none';
         shopScreen.style.display = 'flex';
-        activeCharTab = g.selectedChar || 'jake';
-        buildCharTabs();
+        if (g.selectedChar && CHAR_LIST.some(c => c.id === g.selectedChar)) activeChar = g.selectedChar;
+        tryOn = {};
         buildCatTabs();
-        renderGrid();
-        renderPreviewSlots();
         if (!previewRenderer) setupPreviewScene();
-        rebuildPreviewCharacter();
-        if (!previewAnimReq) animatePreview();
+        refreshShop(false);
+        requestAnimationFrame(fitPreview); // layout settled -> correct aspect
+        previewT0 = 0;
+        if (!previewAnimReq) previewAnimReq = requestAnimationFrame(animatePreview);
     }
-
     function closeShop() {
         shopScreen.style.display = 'none';
         document.getElementById('start-screen').style.display = 'flex';
+        tryOn = {};
         if (previewAnimReq) { cancelAnimationFrame(previewAnimReq); previewAnimReq = null; }
     }
-
     document.getElementById('btn-shop').addEventListener('click', openShop);
     document.getElementById('shop-close').addEventListener('click', closeShop);
-
-    // Resize preview renderer along with window
-    window.addEventListener('resize', () => {
-        if (!previewRenderer) return;
-        const wrap = document.getElementById('shop-preview-canvas-wrap');
-        const w = wrap.clientWidth || 260, h = wrap.clientHeight || 260;
-        previewRenderer.setSize(w, h);
-        previewCamera.aspect = w / h;
-        previewCamera.updateProjectionMatrix();
-    });
+    window.addEventListener('resize', fitPreview);
 
     // ──────────────────────────────────────────────────────────
-    //  INTEGRATE EQUIPPED ITEMS INTO MAIN GAME CHARACTER
-    //  Non-destructive monkey-patch of setupCharacter(): call the
-    //  original first, then layer equipped cosmetics on top.
+    //  GAMEPLAY: worn cosmetics ride the animated body parts.
+    //  Hat/shirt/necklace anchor to upperBody (y offset -1),
+    //  gloves to the forearm pivots, shoes to the ankle pivots,
+    //  so everything follows the run cycle.
     // ──────────────────────────────────────────────────────────
+    function syncGameCharacter() {
+        if (activeChar === g.selectedChar && typeof g.setupCharacter === 'function') g.setupCharacter();
+    }
+
+    function applyEquippedCosmetics(charId) {
+        const character = g.character;
+        if (!character) return;
+        const equip = equipped[charId] || {};
+        const get = (slot) => equip[slot] ? itemById(equip[slot]) : null;
+        const hat = get('hat'), shirt = get('shirt'), shoes = get('shoes'),
+              gloves = get('gloves'), neck = get('necklace');
+
+        // Remove cosmetics from a previous build (parents vary per part).
+        if (g._shopCosmetics) {
+            g._shopCosmetics.forEach(entry => { if (entry.parent) entry.parent.remove(entry.obj); });
+        }
+        g._shopCosmetics = [];
+        const attach = (obj, parent) => { parent.add(obj); g._shopCosmetics.push({ obj: obj, parent: parent }); };
+
+        // Hide built-in headwear (cap/hair-top/bow/antenna sit above y≈1.18 in
+        // upperBody space) while a shop hat is worn; setupCharacter rebuilds
+        // fresh meshes on every change, so visibility never gets stuck.
+        if (g.upperBody) {
+            g.upperBody.children.forEach(child => {
+                if (child.position && child.position.y > 1.18) child.visible = !hat;
+            });
+        }
+
+        if ((hat || shirt || neck) && g.upperBody) {
+            const grp = new THREE.Group();
+            if (shirt) grp.add(buildShirt(shirt));
+            if (hat) grp.add(buildHat(hat));
+            if (neck) grp.add(buildNecklace(neck));
+            grp.position.y = -1.0; // character space -> upperBody space
+            attach(grp, g.upperBody);
+        }
+        if (gloves && g.leftForearm && g.rightForearm) {
+            [g.leftForearm, g.rightForearm].forEach(fore => {
+                const gl = buildGlove(gloves);
+                gl.position.set(0, -0.33, 0); // over the hand block
+                attach(gl, fore);
+            });
+        }
+        if (shoes && g.leftShoe && g.rightShoe) {
+            [[g.leftShoe, -1], [g.rightShoe, 1]].forEach(pair => {
+                const sh = buildShoe(shoes, pair[1]);
+                sh.position.set(0, -0.04, 0.03); // over the shoe block on the ankle pivot
+                attach(sh, pair[0]);
+            });
+        }
+    }
+
     const _setupCharacter = g.setupCharacter.bind(g);
-    g.setupCharacter = function() {
+    g.setupCharacter = function () {
         _setupCharacter();
         applyEquippedCosmetics(g.selectedChar);
     };
-
-    function applyEquippedCosmetics(charId) {
-        const charEquip = equipped[charId] || {};
-        const character = g.character;
-        if (!character) return;
-
-        const equippedItem = (slot) => {
-            const id = charEquip[slot];
-            return id ? ITEMS.find(i => i.id === id) : null;
-        };
-
-        const shirtItem = equippedItem('shirt');
-        const shoesItem = equippedItem('shoes');
-        const hatItem = equippedItem('hat');
-        const glovesItem = equippedItem('gloves');
-        const neckItem = equippedItem('necklace');
-
-        // Shirt: recolor every body-part mesh tagged in setupCharacter (torso, chest band, shoulders).
-        // Some of these share one material instance (e.g. torso+shoulders), so clone once per
-        // unique material and reassign it everywhere that material is used.
-        if (shirtItem) {
-            const cloneMap = new Map();
-            character.traverse(child => {
-                if (child.isMesh && child.userData && child.userData.isBodyMesh && child.material) {
-                    if (!cloneMap.has(child.material)) {
-                        const clone = child.material.clone();
-                        clone.color.setHex(shirtItem.color);
-                        cloneMap.set(child.material, clone);
-                    }
-                    child.material = cloneMap.get(child.material);
-                }
-            });
-        }
-
-        // Shoes: recolor every shoe mesh tagged in setupCharacter; base+toe share one material
-        // instance per foot, so the same clone-and-reassign approach applies.
-        if (shoesItem) {
-            const cloneMap = new Map();
-            character.traverse(child => {
-                if (child.isMesh && child.userData && child.userData.isShoeMesh && child.material) {
-                    if (!cloneMap.has(child.material)) {
-                        const clone = child.material.clone();
-                        clone.color.setHex(shoesItem.color);
-                        cloneMap.set(child.material, clone);
-                    }
-                    child.material = cloneMap.get(child.material);
-                }
-            });
-        }
-
-        // Hat: remove any cosmetic hat we previously added, then add the new one.
-        if (g._shopHatMesh) { character.remove(g._shopHatMesh); g._shopHatMesh = null; }
-        // The built-in default cap (jake/fresh) uses unique box dims (0.45,0.15,0.45) and
-        // its brim uses (0.45,0.05,0.2) — hide both whenever a shop hat takes over the slot,
-        // and show them again when no shop hat is equipped.
-        character.children.forEach(child => {
-            if (child.geometry && child.geometry.parameters) {
-                const p = child.geometry.parameters;
-                const isDefaultCap = (p.width === 0.45 && p.height === 0.15 && p.depth === 0.45);
-                const isDefaultBrim = (p.width === 0.45 && p.height === 0.05 && p.depth === 0.2);
-                if (isDefaultCap || isDefaultBrim) child.visible = !hatItem;
-            }
-        });
-        if (hatItem) {
-            const hatGroup = new THREE.Group();
-            const hatMat = new THREE.MeshStandardMaterial({ color: hatItem.color });
-            buildHatMesh(hatGroup, hatItem.style, hatMat);
-            character.add(hatGroup);
-            g._shopHatMesh = hatGroup;
-        }
-
-        // Gloves: add small cuff meshes at wrists (left/rightArm are tracked refs).
-        if (g._shopGloveMeshes) { g._shopGloveMeshes.forEach(m => character.remove(m)); g._shopGloveMeshes = null; }
-        if (glovesItem && g.leftArm && g.rightArm) {
-            const gloveMat = new THREE.MeshStandardMaterial({ color: glovesItem.color });
-            const lGlove = new THREE.Mesh(new THREE.BoxGeometry(0.17, 0.16, 0.17), gloveMat);
-            lGlove.position.set(g.leftArm.position.x, g.leftArm.position.y - 0.28, g.leftArm.position.z);
-            const rGlove = new THREE.Mesh(new THREE.BoxGeometry(0.17, 0.16, 0.17), gloveMat);
-            rGlove.position.set(g.rightArm.position.x, g.rightArm.position.y - 0.28, g.rightArm.position.z);
-            character.add(lGlove); character.add(rGlove);
-            g._shopGloveMeshes = [lGlove, rGlove];
-        }
-
-        // Necklace: torus + pendant near the neck, just below the head.
-        if (g._shopNeckMesh) { character.remove(g._shopNeckMesh); g._shopNeckMesh = null; }
-        if (neckItem) {
-            const neckGroup = new THREE.Group();
-            const neckMat = new THREE.MeshStandardMaterial({ color: neckItem.color, metalness: 0.6, roughness: 0.3 });
-            const torus = new THREE.Mesh(new THREE.TorusGeometry(0.16, 0.025, 8, 16), neckMat);
-            torus.rotation.x = Math.PI / 2;
-            torus.position.set(0, 1.68, 0.16);
-            neckGroup.add(torus);
-            const pendant = new THREE.Mesh(new THREE.OctahedronGeometry(0.06), neckMat);
-            pendant.position.set(0, 1.55, 0.2);
-            neckGroup.add(pendant);
-            character.add(neckGroup);
-            g._shopNeckMesh = neckGroup;
-        }
-    }
-
-    // Apply cosmetics immediately for the currently-loaded character (covers initial page load,
-    // since setupCharacter() already ran once before this patch was installed).
     applyEquippedCosmetics(g.selectedChar);
-
 })(game);
+
 
 // ════════════════════════════════════════════════════════════════
 //  CHARACTER-SELECT LIVE THUMBNAILS — purely additive, no existing
@@ -4540,11 +4677,10 @@ const game = new SubwaySurfers3D();
         } catch (e) { return {}; }
     }
     const SHOP_ITEM_COLORS = {
-        // Mirrors the shop catalog's color field for shirt/shoes/hat slots only — enough to
-        // keep the thumbnail visually in sync without importing the whole catalog.
-        shirt: { shirt_crimson:0xe74c3c, shirt_navy:0x2c3e50, shirt_emerald:0x2ecc71, shirt_hoodie:0xe67e22, shirt_jersey:0x1abc9c, shirt_gold:0xFFD700, shirt_galaxy:0x6c5ce7 },
-        shoes: { shoes_white:0xffffff, shoes_black:0x111111, shoes_red:0xe74c3c, shoes_neon:0x39ff14, shoes_boots:0x6e4b2a, shoes_gold:0xFFD700 },
-        hat:   { hat_cap_red:0xFF6B6B, hat_cap_blue:0x3498db, hat_beanie:0x9b59b6, hat_helmet:0xf1c40f, hat_pirate:0x2c3e50, hat_crown:0xFFD700, hat_halo:0x00ffff }
+        // Mirrors the Ink Shop catalog's color field for shirt/shoes/hat slots only.
+        shirt: { shirt_violet_tee:0x7132F5, shirt_ink_hoodie:0x2a1a5e, shirt_aurora:0x123a6e, shirt_void:0x0d0524 },
+        shoes: { shoes_drip:0x7132F5, shoes_neon:0x1c1033, shoes_hover:0xe6dcff, shoes_gold:0xffc21f },
+        hat:   { hat_ink_cap:0x7132F5, hat_drip_hood:0x4b1fa8, hat_neon_visor:0x19d3ff, hat_gold_crown:0xffc21f }
     };
 
     function buildThumbCharacter(charId) {
