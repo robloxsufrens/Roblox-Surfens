@@ -6233,7 +6233,16 @@ const game = new SubwaySurfers3D();
         '.cloud-msg.err{color:#ff8a8a}.cloud-msg.ok{color:#7dffb0}',
         '.cloud-btn{width:100%;background:linear-gradient(180deg,#b79cff,#7132F5 48%,#4b1fa8);color:#fff;border:none;border-radius:28px;font-family:Bangers,cursive;font-size:22px;letter-spacing:1px;padding:12px;cursor:pointer;box-shadow:0 4px 0 #2a1a5e;margin-top:8px}',
         '.cloud-btn:disabled{opacity:.55;cursor:wait}',
-        '.cloud-cancel{background:none;border:none;color:#b79cff;font-size:14px;margin-top:14px;cursor:pointer;text-decoration:underline}'
+        '.cloud-cancel{background:none;border:none;color:#b79cff;font-size:14px;margin-top:14px;cursor:pointer;text-decoration:underline}',
+        '.lb-login-note{text-align:center;font-size:12px;color:#cdb4ff;margin:-4px 0 12px;flex-shrink:0}',
+        '.lb-you.local{background:rgba(255,255,255,.16);border:1px solid rgba(167,139,250,.8);color:#e6dcff}',
+        '.lb-empty-title{font-family:Bangers,cursive;font-size:26px;letter-spacing:1px;color:#e6dcff;text-shadow:0 2px 0 #2a1a5e,0 0 16px rgba(113,50,245,.7);line-height:1.25}',
+        '.lb-empty-sub{font-size:13px;color:rgba(217,200,255,.8);margin:10px auto 20px;max-width:300px;line-height:1.5}',
+        '.lb-empty-actions{display:flex;flex-direction:column;gap:12px;align-items:center}',
+        '.lb-empty-btn{font-family:Bangers,cursive;font-size:21px;letter-spacing:1px;border-radius:28px;padding:11px 34px;cursor:pointer;min-width:250px;max-width:88vw}',
+        '.lb-empty-login{background:linear-gradient(180deg,#ffffff,#e6dcff);color:#2a1a5e;border:3px solid #9d6bff;box-shadow:0 4px 0 #2a1a5e,0 0 18px rgba(113,50,245,.55)}',
+        '.lb-empty-play{background:linear-gradient(180deg,#d3baff,#8a5cff 38%,#7132F5 62%,#4b1fa8);color:#fff;border:3px solid rgba(255,255,255,.55);box-shadow:0 4px 0 #2a1a5e,0 0 18px rgba(113,50,245,.55)}',
+        '.lb-empty-btn:active{transform:translateY(2px)}'
     ].join('');
     document.head.appendChild(style);
 
@@ -6325,6 +6334,7 @@ const game = new SubwaySurfers3D();
             var b = el(id);
             if (b) b.style.display = user ? 'none' : '';
         });
+        if (typeof renderMergedIfOpen === 'function') renderMergedIfOpen();
     }
 
     // ── profile: muat / buat / gabung ──
@@ -6494,11 +6504,22 @@ const game = new SubwaySurfers3D();
         };
     }
 
-    // ── leaderboard global ──
+    // ── leaderboard gabungan: global (tabel scores) + lokal (device ini) ──
+    // Panel tidak lagi kosong hanya karena belum ada pemain login: skor
+    // lokal pemain tetap tampil, ditandai YOU · LOCAL. Nama/skor pemain
+    // lain tidak pernah dikarang — hanya data global asli + lokal asli.
     var lbList = el('leaderboard-list');
     var lbFooter = el('leaderboard-footer');
     var lbSearch = el('lb-search');
-    var globalRows = null; // cache hasil fetch terakhir
+    var lbScreenEl = el('leaderboard-screen');
+    var globalRows = null; // cache hasil fetch terakhir (null = belum fetch)
+    var globalFailed = false;
+    // baris kecil status simpan skor, di atas daftar
+    var lbNote = document.createElement('div');
+    lbNote.id = 'lb-login-note';
+    lbNote.className = 'lb-login-note';
+    var lbWrap = el('leaderboard-list-wrap');
+    if (lbWrap && lbWrap.parentNode) lbWrap.parentNode.insertBefore(lbNote, lbWrap);
     function esc(t) { var d = document.createElement('div'); d.textContent = t == null ? '' : String(t); return d.innerHTML; }
     function relDate(ts) {
         var days = Math.round((new Date().setHours(0,0,0,0) - new Date(ts).setHours(0,0,0,0)) / 86400000);
@@ -6507,69 +6528,150 @@ const game = new SubwaySurfers3D();
         if (days < 30) return days + 'd ago';
         return new Date(ts).toLocaleDateString();
     }
-    function renderGlobal() {
-        if (!globalRows || !lbList) return false;
+    function activeFilter() {
         var tab = document.querySelector('.lb-tab.active');
-        var filter = tab ? tab.dataset.filter : 'all';
-        var now = Date.now();
-        var rows = globalRows.filter(function (r) {
-            var t = new Date(r.created_at).getTime();
-            if (filter === 'today') return t >= new Date().setHours(0,0,0,0);
-            if (filter === 'week') return t >= now - 7 * 86400000;
-            return true;
-        });
-        // satu baris per pemain: skor terbaiknya
+        return tab ? tab.dataset.filter : 'all';
+    }
+    function inFilter(ts, filter) {
+        var t = Number(ts);
+        if (!isFinite(t)) return filter === 'all';
+        if (filter === 'today') return t >= new Date().setHours(0,0,0,0);
+        if (filter === 'week') return t >= Date.now() - 7 * 86400000;
+        return true;
+    }
+    // skor lokal device ini (surfens_leaderboard_v2): best per username,
+    // buang yang >30 hari — sama seperti cleanLeaderboard modul lokal.
+    function localRows() {
+        var raw = [];
+        try { raw = JSON.parse(localStorage.getItem('surfens_leaderboard_v2')) || []; } catch (e) { raw = []; }
+        if (!Array.isArray(raw)) return [];
+        var cutoff = Date.now() - 30 * 86400000;
         var best = {};
-        rows.forEach(function (r) {
-            var key = (r.username || '').trim().toLowerCase();
-            if (!key) return;
-            if (!best[key] || r.score > best[key].score) best[key] = r;
+        raw.forEach(function (e) {
+            if (!e || typeof e.username !== 'string' || !e.username.trim()) return;
+            var score = Math.floor(Number(e.score));
+            var date = Number(e.date);
+            if (!isFinite(score) || score <= 0 || !isFinite(date) || date < cutoff) return;
+            var key = e.username.trim().toLowerCase();
+            var row = {
+                username: e.username.trim(), score: score,
+                character: typeof e.character === 'string' ? e.character : 'jake',
+                distance: Math.max(0, Math.floor(Number(e.distance) || 0)),
+                coins: Math.max(0, Math.floor(Number(e.coins) || 0)),
+                date: date, source: 'local', user_id: null
+            };
+            if (!best[key] || row.score > best[key].score) best[key] = row;
         });
-        rows = Object.keys(best).map(function (k) { return best[k]; }).sort(function (a, b) { return b.score - a.score; }).slice(0, 50);
+        return Object.keys(best).map(function (k) { return best[k]; });
+    }
+    function mergedRows() {
+        var filter = activeFilter();
+        var byName = {};
+        var inGlobal = {};
+        (globalRows || []).forEach(function (r) {
+            var name = (r.username || '').trim();
+            var score = Math.floor(Number(r.score));
+            if (!name || !isFinite(score) || score <= 0) return;
+            var date = new Date(r.created_at).getTime();
+            if (!inFilter(date, filter)) return;
+            var key = name.toLowerCase();
+            inGlobal[key] = true;
+            var row = { username: name, score: score, character: r.character || 'jake', date: date, source: 'global', user_id: r.user_id || null };
+            if (!byName[key] || row.score > byName[key].score) byName[key] = row;
+        });
+        localRows().forEach(function (r) {
+            if (!inFilter(r.date, filter)) return;
+            var key = r.username.toLowerCase();
+            r.inGlobal = !!inGlobal[key];
+            // duplikat username: ambil skor tertinggi; seri -> global menang
+            if (!byName[key] || r.score > byName[key].score) byName[key] = r;
+        });
+        return Object.keys(byName).map(function (k) { return byName[k]; })
+            .sort(function (a, b) { return b.score - a.score; }).slice(0, 50);
+    }
+    function renderMerged() {
+        if (!lbList) return;
+        lbNote.textContent = user ? '☁️ Your scores save globally' : '💧 Login to save your score globally';
+        var rows = mergedRows();
         var term = lbSearch ? lbSearch.value.toLowerCase().trim() : '';
-        if (term) rows = rows.filter(function (r) { return (r.username || '').toLowerCase().indexOf(term) !== -1; });
-        if (!rows.length) {
-            lbList.innerHTML = '<div class="lb-empty"><div class="lb-empty-icon">🏆</div>No global scores yet!<br>Login with Gmail and set the first record.</div>';
+        var shown = term ? rows.filter(function (r) { return r.username.toLowerCase().indexOf(term) !== -1; }) : rows;
+        if (!shown.length && term) {
+            lbList.innerHTML = '<div class="lb-empty"><div class="lb-empty-icon">🔍</div>No runners match &ldquo;' + esc(lbSearch.value.trim()) + '&rdquo;.</div>';
+        } else if (!shown.length) {
+            lbList.innerHTML =
+                '<div class="lb-empty"><div class="lb-empty-icon">🏆</div>' +
+                '<div class="lb-empty-title">No runners yet — be the first on the board</div>' +
+                '<div class="lb-empty-sub">Set a score, claim rank #1, and make the inspector dog chase your name.</div>' +
+                '<div class="lb-empty-actions">' +
+                (user ? '' : '<button type="button" class="lb-empty-btn lb-empty-login" id="lb-empty-login">LOGIN WITH GMAIL</button>') +
+                '<button type="button" class="lb-empty-btn lb-empty-play" id="lb-empty-play">▶ PLAY</button>' +
+                '</div></div>';
         } else {
             var myName = (localData().username || '').trim().toLowerCase();
-            lbList.innerHTML = rows.map(function (r, i) {
+            lbList.innerHTML = shown.map(function (r, i) {
                 var rank = i + 1;
                 var rankClass = rank === 1 ? 'gold' : rank === 2 ? 'silver' : rank === 3 ? 'bronze' : '';
-                var isMe = (user && r.user_id === user.id) || (myName && (r.username || '').trim().toLowerCase() === myName);
+                var isMe = (user && r.user_id && r.user_id === user.id) || (myName && r.username.toLowerCase() === myName);
                 var rowClass = (rank === 1 ? 'top-1' : rank === 2 ? 'top-2' : rank === 3 ? 'top-3' : '') + (isMe ? ' me' : '');
+                var badge = '';
+                if (r.source === 'local' && isMe && (!user || !r.inGlobal)) badge = '<span class="lb-you local">YOU · LOCAL</span>';
+                else if (isMe) badge = '<span class="lb-you">YOU</span>';
+                else if (r.source === 'local') badge = '<span class="lb-you local">LOCAL</span>';
                 var charName = r.character ? r.character.charAt(0).toUpperCase() + r.character.slice(1) : 'Jake';
+                var meta = '<span>' + esc(charName) + '</span>';
+                if (r.source === 'local') meta += ' • <span>' + (r.distance || 0) + 'm</span> • <span>' + (r.coins || 0) + ' coins</span>';
+                meta += ' • <span>' + relDate(r.date) + '</span>';
                 return '<div class="lb-row ' + rowClass + '">' +
                     '<div class="lb-rank ' + rankClass + '">' + rank + '</div>' +
-                    '<div class="lb-info"><div class="lb-name">' + esc(r.username) + (isMe ? '<span class="lb-you">YOU</span>' : '') + '</div>' +
-                    '<div class="lb-meta"><span>' + esc(charName) + '</span> • <span>' + relDate(r.created_at) + '</span></div></div>' +
+                    '<div class="lb-info"><div class="lb-name">' + esc(r.username) + badge + '</div>' +
+                    '<div class="lb-meta">' + meta + '</div></div>' +
                     '<div class="lb-score">' + Number(r.score).toLocaleString() + '</div></div>';
             }).join('');
         }
-        if (lbFooter) lbFooter.innerHTML = '💧 Global leaderboard — best score per runner' + (user ? '' : ' · login with Gmail to join');
-        return true;
+        if (lbFooter) {
+            lbFooter.innerHTML = globalFailed
+                ? '💧 Scores on this device — global board belum aktif'
+                : '💧 Global + this device — best score per runner' + (user ? '' : ' · login with Gmail to join the global board');
+        }
     }
+    function renderMergedIfOpen() {
+        if (lbList && lbScreenEl && lbScreenEl.style.display === 'flex') renderMerged();
+    }
+    if (lbList) lbList.addEventListener('click', function (e) {
+        if (e.target.closest('#lb-empty-login')) { openModal(); return; }
+        if (e.target.closest('#lb-empty-play')) {
+            if (lbScreenEl) lbScreenEl.style.display = 'none';
+            if (g && g.startGame) { if (g.resetGame) g.resetGame(); g.startGame(); }
+        }
+    });
     function fetchGlobal() {
-        if (!sb) return;
+        if (!sb) { renderMerged(); return; }
         sb.from('scores').select('user_id,username,score,character,created_at')
             .order('score', { ascending: false }).limit(200)
             .then(function (res) {
                 if (res.error) {
                     console.warn('[cloud] leaderboard global gagal (SQL sudah dijalankan?)', res.error.message);
-                    if (lbFooter) lbFooter.innerHTML = '💧 Scores on this device only — global board belum aktif';
-                    return; // biarkan render lokal yang sudah tampil
+                    globalFailed = true;
+                    renderMerged(); // lokal tetap tampil, tidak kosong melompong
+                    return;
                 }
+                globalFailed = false;
                 globalRows = res.data || [];
-                renderGlobal();
-            }).catch(function (e) { console.warn('[cloud] leaderboard global gagal', e); });
+                renderMerged();
+            }).catch(function (e) {
+                console.warn('[cloud] leaderboard global gagal', e);
+                globalFailed = true;
+                renderMerged();
+            });
     }
     ['btn-leaderboard', 'btn-gameover-leaderboard'].forEach(function (id) {
         var b = el(id);
-        if (b) b.addEventListener('click', function () { setTimeout(fetchGlobal, 30); });
+        if (b) b.addEventListener('click', function () { renderMerged(); fetchGlobal(); });
     });
     document.querySelectorAll('.lb-tab').forEach(function (tab) {
-        tab.addEventListener('click', function () { setTimeout(function () { if (globalRows) renderGlobal(); }, 30); });
+        tab.addEventListener('click', function () { renderMerged(); });
     });
-    if (lbSearch) lbSearch.addEventListener('input', function () { if (globalRows) renderGlobal(); });
+    if (lbSearch) lbSearch.addEventListener('input', function () { renderMerged(); });
 
     refreshStatus();
 })((function () { try { return game; } catch (e) { return null; } })());
