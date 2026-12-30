@@ -1,0 +1,35 @@
+{
+  "name": "SURFENS: INK RUNNERS #6",
+  "description": "1,111 SURFENS: INK RUNNERS. Every character you play as in the game, reborn onchain with its own aura. Free mint on Ink. Play free at surfens.fun",
+  "image": "6.jpg",
+  "attributes": [
+    {
+      "trait_type": "Character",
+      "value": "Fresh"
+    },
+    {
+      "trait_type": "Aura",
+      "value": "Shadow"
+    },
+    {
+      "trait_type": "Markings",
+      "value": "Circuit"
+    },
+    {
+      "trait_type": "Palette",
+      "value": "Mono"
+    },
+    {
+      "trait_type": "Background",
+      "value": "Black Void"
+    },
+    {
+      "trait_type": "Rarity",
+      "value": "1/1"
+    },
+    {
+      "trait_type": "Phase",
+      "value": "Team"
+    }
+  ]
+}
