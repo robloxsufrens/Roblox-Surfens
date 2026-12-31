@@ -10,7 +10,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Roblox Surfens">
 <meta property="og:title" content="Roblox Surfens — GTD Checker">
-<meta property="og:description" content="Paste your wallet. Are you GTD for the 1,111 free mint on Ink?">
+<meta property="og:description" content="Paste your wallet. Are you GTD for the 1,111 runners on Ink? GTD free, Public $1.">
 <meta property="og:url" content="https://surfens.fun/check/">
 <meta property="og:image" content="https://surfens.fun/icon-512.png">
 <meta name="twitter:card" content="summary_large_image">
@@ -82,7 +82,7 @@ button:active{transform:translateY(4px);box-shadow:0 3px 0 #2a1a5e}
       <button class="share" id="shareBtn" type="button">SHARE ON X 📣</button>
     </div>
   </div>
-  <p class="foot">Not GTD yet? <a href="../gtd/">Get GTD</a> · <a href="../">▶ Play the game</a> · <a href="https://x.com/RobloxSurfensIn" target="_blank" rel="noopener">Follow on X</a><br>1,111 runners · all free mint · mint date TBA</p>
+  <p class="foot">Not GTD yet? <a href="../gtd/">Get GTD</a> · <a href="../">▶ Play the game</a> · <a href="https://x.com/RobloxSurfensIn" target="_blank" rel="noopener">Follow on X</a><br>1,111 runners · GTD free · Public $1 in ETH · mint date TBA</p>
 </div>
 <script>
 var GTD=new Set([
@@ -608,14 +608,14 @@ function check(){
     show('gtd','✅ YOU\'RE GTD!','Your spot is locked, runner. <b>1 free mint</b> with your name on it.<br>Watch <b>@RobloxSurfensIn</b> for the mint date. Stay ready 🏃💧', w, true);
     confetti();
   }else{
-    show('no','NOT GTD… YET 😢','This wallet isn\'t on the GTD list.<br>Public mint (600 spots, max 3 per wallet) is still coming — and GTD lanes are still open at <a href="../gtd/" style="color:#d8b4fe;font-weight:700">surfens.fun/gtd</a>.', w, false);
+    show('no','NOT GTD… YET 😢','This wallet isn\'t on the GTD list.<br>Public mint (600 spots, $1 in ETH, max 11 per wallet) is still coming — and GTD lanes are still open at <a href="../gtd/" style="color:#d8b4fe;font-weight:700">surfens.fun/gtd</a>.', w, false);
   }
 }
 document.getElementById('checkBtn').addEventListener('click',check);
 input.addEventListener('keydown',function(e){if(e.key==='Enter')check();});
 input.addEventListener('paste',function(){setTimeout(check,50);});
 share.addEventListener('click',function(){
-  var t=encodeURIComponent('I\'m GTD for @RobloxSurfensIn 🏃💧\n1,111 runners, all free mint on Ink.\nCheck your wallet: surfens.fun/check');
+  var t=encodeURIComponent('I\'m GTD for @RobloxSurfensIn 🏃💧\n1,111 runners on Ink. GTD free, Public $1.\nCheck your wallet: surfens.fun/check');
   window.open('https://x.com/intent/tweet?text='+t,'_blank','noopener');
 });
 function confetti(){
